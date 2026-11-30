@@ -49,7 +49,7 @@ void ResourceManager::Init()
 	
 	// フォント
 	res = std::make_unique<RES>(RES_T::FONT, "851Gkktt_005.ttf", "851ゴチカクット", 24, -1, 1);
-	resourcesMap_.emplace(SRC::FONT_UI, std::move(res));
+	resourcesMap_.emplace(SRC::FONT_GAME, std::move(res));
 
 	// モデル
 	res = std::make_unique<RES>(RES_T::MODEL, "Stage/fruzer-city/city.mv1");
@@ -136,8 +136,10 @@ void ResourceManager::Init()
 	resourcesMap_.emplace(SRC::SHADER_SCREEN, std::move(res));
 
 	// Effekseer
-	res = std::make_unique<RES>(RES_T::EFFEKSEER, "BulletTrail.efk");
+	res = std::make_unique<RES>(RES_T::EFFEKSEER, "BulletTrail/BulletTrail.efk");
 	resourcesMap_.emplace(SRC::EFFEKSEER_BULLET, std::move(res));
+	res = std::make_unique<RES>(RES_T::EFFEKSEER, "MuzzleFlash/MuzzleFlash.efk");
+	resourcesMap_.emplace(SRC::EFFEKSEER_MUZZLE, std::move(res));
 	
 	// JSONファイル
 	res = std::make_unique<RES>(RES_T::JSON, "Enemies.json");
@@ -151,15 +153,17 @@ void ResourceManager::Init()
 
 	// 武器モデル
 	res = std::make_unique<RES>(RES_T::MODEL, "Weapon/sg553-assault-rifle/source/sg553.mv1");
-	resourcesMap_.emplace(SRC::MODEL_WPN_AR_SG553, std::move(res));
+	resourcesMap_.emplace(SRC::MODEL_WEAP_AR_SG553, std::move(res));
 	res = std::make_unique<RES>(RES_T::MODEL, "Weapon/low-poly-mp5k/mp5k.mv1");
-	resourcesMap_.emplace(SRC::MODEL_WPN_SMG_MP5K, std::move(res));
+	resourcesMap_.emplace(SRC::MODEL_WEAP_SMG_MP5K, std::move(res));
 	res = std::make_unique<RES>(RES_T::MODEL, "Weapon/low-poly-gl06/gl06.mv1");
-	resourcesMap_.emplace(SRC::MODEL_WPN_SG_GL06, std::move(res));
+	resourcesMap_.emplace(SRC::MODEL_WEAP_SG_GL06, std::move(res));
 	res = std::make_unique<RES>(RES_T::MODEL, "Weapon/low-poly_steyr_scout/steyr_scout.mv1");
-	resourcesMap_.emplace(SRC::MODEL_WPN_SR_SCOUT, std::move(res));
+	resourcesMap_.emplace(SRC::MODEL_WEAP_SR_SCOUT, std::move(res));
 	res = std::make_unique<RES>(RES_T::MODEL, "Weapon/mg-3-low-poly/MG3.mv1");
-	resourcesMap_.emplace(SRC::MODEL_WPN_MG_MG3, std::move(res));
+	resourcesMap_.emplace(SRC::MODEL_WEAP_MG_MG3, std::move(res));
+	res = std::make_unique<RES>(RES_T::MODEL, "Weapon/syringe-gun/syringe_gun_low.mv1");
+	resourcesMap_.emplace(SRC::MODEL_AUXI_SHOT, std::move(res));
 }
 
 void ResourceManager::UnLoad()

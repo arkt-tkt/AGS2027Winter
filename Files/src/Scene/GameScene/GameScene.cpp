@@ -125,6 +125,8 @@ void GameScene::Update()
     player_->SetGodMode(godMode_);
     player_->Update();
 
+    UpdateEffekseer3D();
+
     _PostEffect();
 }
 
@@ -192,6 +194,8 @@ void GameScene::DrawUI()
     ProjectileManager::GetInstance().DrawUI();
 
 #ifdef _DEBUG
+    player_->DrawUI();
+
     DrawFormatString(20, 200, 0xffffffu, "起動中の装置: %1d\n作戦進行度: %.1f%%",
         stage_->GetCaptureCount(), surviveTime_ / SURVIVAL_TIME * 100.0f);
 #endif

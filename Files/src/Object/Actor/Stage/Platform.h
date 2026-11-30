@@ -4,17 +4,17 @@
 class Platform : public ActorBase3D
 {
 public:
+	// 透過させるフレームの番号
+	static constexpr int NOHIT_FRAME_ARR[] = {
+		468, 493
+	};
+
 	Platform();
 
 	void Update() override;
 	void Draw() override;
 
 private:
-	// 透過させるフレームの番号
-	static constexpr int INVIS_FRAME_ARR[] = {
-		468, 493
-	};
-
 	// スカイドーム
 	Transform3D skyDome_;
 

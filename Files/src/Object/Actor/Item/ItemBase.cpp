@@ -1,3 +1,4 @@
+#include <EffekseerForDXLib.h>
 #include "../../../Common/DxLibUtil.h"
 #include "../../../Common/MathUtil.h"
 #include "../../../Manager/AudioManager.h"
@@ -7,6 +8,7 @@
 #include "../../../Manager/SceneManager.h"
 #include "../../../Utility/RNG.h"
 #include "../../../Application.h"
+#include "../Character/CharacterBase3D.h"
 #include "../Projectile/Projectile.h"
 #include "ItemBase.h"
 
@@ -17,6 +19,30 @@ void ItemBase::Update()
 	if (shotTimer_ > 0.0f)
 	{
 		shotTimer_ -= dt;
+	}
+
+	// 座標
+	auto lPos = VScale(Vec3ToVEC(HAND_OFFSET), 0.4f);
+	auto oPos = MV1GetFramePosition(parent_.GetTransform().modelId, 35);
+	auto lwMat = MV1GetFrameLocalWorldMatrix(parent_.GetTransform().modelId, 35);
+	auto pos = VTransformSR(lPos, lwMat);
+	transform_.position = VECToVec3(VAdd(oPos, pos));
+
+	// 銃口の位置を取得しておく
+	muzzlePos_ = transform_.position + Quaternion().Euler(transform_.rotation) * baseData_.muzzle;
+
+	for (auto it = muzzleFlash_.begin(); it != muzzleFlash_.end(); )
+	{
+		if (IsEffekseer3DEffectPlaying(*it) == -1)
+		{
+			it = muzzleFlash_.erase(it);
+			continue;
+		}
+
+		SetPosPlayingEffekseer3DEffect(*it,
+			muzzlePos_.x, muzzlePos_.y, muzzlePos_.z);
+
+		++it;
 	}
 
 	if (fireCount_ > 0 && fireCount_ < fireCountTarget_)
@@ -78,8 +104,8 @@ void ItemBase::Draw()
 
 	// オフセット位置
 	auto lPos = VScale(Vec3ToVEC(HAND_OFFSET), 0.4f);
-	auto oPos = MV1GetFramePosition(parent_->modelId, 35);
-	auto lwMat = MV1GetFrameLocalWorldMatrix(parent_->modelId, 35);
+	auto oPos = MV1GetFramePosition(parent_.GetTransform().modelId, 35);
+	auto lwMat = MV1GetFrameLocalWorldMatrix(parent_.GetTransform().modelId, 35);
 
 	auto pos = VTransformSR(lPos, lwMat);
 	auto vx = VTransformSR(VAdd(lPos, VECTOR(40, 0, 0)), lwMat);
@@ -137,14 +163,219 @@ bool ItemBase::Main(int pad_num, InputManager::TAGS tag)
 		return ret;
 	}
 
-	// 乱数生成器の参照
-	auto& rng = Application::GetInstance().GetRNGPointer();
-
 	// 弾-1
 	--ammoClip_;
 
 	// 発射クールタイム
 	shotTimer_ += _FireRate();
+
+	// 発射
+	if (baseData_.type == 0)
+	{
+		_Shoot();
+	}
+	else
+	{
+		parent_.TakeStatEffect(baseData_.script);
+	}
+
+	return ret;
+}
+
+bool ItemBase::Sub(int pad_num, InputManager::TAGS tag)
+{
+	auto ret = false;
+	auto zoom = scnMng_.GetCameraPtr().GetZoom();
+	auto dt = scnMng_.GetDeltaTime();
+
+	auto zoomPerSec = (baseData_.zoom - 1.0f) / baseData_.aimDown;
+
+	// ADS処理
+	if (reloadProg_)
+	{
+		adsRatio_ = 0.0f;
+	}
+	else if (InputManager::GetInstance().CheckNowMap(pad_num, tag))
+	{
+		adsRatio_ = (std::min)(adsRatio_ + zoomPerSec * dt, 1.0f);
+		ret = true;
+	}
+	else
+	{
+		adsRatio_ = (std::max)(adsRatio_ - zoomPerSec * dt, 0.0f);
+	}
+
+	auto targetZoom = MathUtil::Lerp(1.0f, baseData_.zoom, adsRatio_);
+
+	if (zoom > targetZoom)
+	{
+		zoom = (std::max)(zoom - zoomPerSec * 2.0f * dt, targetZoom);
+	}
+	else if (zoom < targetZoom)
+	{
+		zoom = (std::min)(zoom + zoomPerSec * 2.0f * dt, targetZoom);
+	}
+
+	scnMng_.GetCameraPtr().SetZoom(zoom);
+
+	return ret;
+}
+
+void ItemBase::Alt()
+{
+}
+
+void ItemBase::Reload()
+{
+	if (ammoClip_ >= baseData_.clipSize + baseData_.chambering ||
+		ammoReserve_ == 0) return;
+
+	if (!reloadProg_)
+	{
+		reloadProg_ = baseData_.reloadTime;
+	}
+}
+
+void ItemBase::CycleFiremode()
+{
+	if (fireCount_ < fireCountTarget_ ||
+		shotTimer_ > 0.0f) return;
+
+	firemode_ = (firemode_ + 1) % (unsigned int)baseData_.fireMode.size();
+
+	_SetFiremodeLabel();
+
+	AudioManager::GetInstance().Play(ResourceManager::SRC::SE_SWITCH_FIREMODE);
+}
+
+void ItemBase::Refill()
+{
+	ammoReserve_ = baseData_.reserve;
+}
+
+void ItemBase::Switch()
+{
+	adsRatio_ = 0.0f;
+
+	for (auto it = muzzleFlash_.begin(); it != muzzleFlash_.end(); ++it)
+	{
+		StopEffekseer3DEffect(*it);
+	}
+
+	muzzleFlash_.clear();
+}
+
+float ItemBase::GetReloadProg() const
+{
+	if (!reloadProg_)
+	{
+		return 0.0f;
+	}
+	else
+	{
+		return (baseData_.reloadTime - reloadProg_) / baseData_.reloadTime;
+	}
+}
+
+void ItemBase::InitParam()
+{
+	ammoClip_ = baseData_.clipSize +
+		baseData_.chambering;
+
+	ammoReserve_ = baseData_.reserve;
+
+	_SetFiremodeLabel();
+}
+
+void ItemBase::InitModel()
+{
+	transform_.modelId = resMng_.LoadModelDuplicate(
+		static_cast<ResourceManager::SRC>(
+			static_cast<int>(ResourceManager::SRC::MODEL_WEAP_AR_SG553) + baseData_.model));
+	transform_.scale = baseData_.scale;
+	transform_.position = 0.0f;
+	transform_.localPosition = baseData_.offset;
+
+	transform_.Update();
+}
+
+void ItemBase::Collision()
+{
+	muzzleLock_ = false;
+
+	for (const auto& c : awayColliders_)
+	{
+		auto& dat = c.lock()->GetColliderData();
+
+		if (dat.type != Collider3D::TYPE::STAGE || dat.modelId == -1) continue;
+
+		// 銃口
+		auto muzzlePos = transform_.position + Quaternion().Euler(transform_.rotation) * baseData_.muzzle;
+
+		// 手
+		auto lPos = VScale(Vec3ToVEC(HAND_OFFSET), 0.4f);
+		auto oPos = MV1GetFramePosition(parent_.GetTransform().modelId, 35);
+		auto lwMat = MV1GetFrameLocalWorldMatrix(parent_.GetTransform().modelId, 35);
+		auto hPos = VAdd(oPos, VTransformSR(lPos, lwMat));
+
+		auto hits = MV1CollCheck_Capsule(
+			dat.modelId, -1,
+			Vec3ToVEC(muzzlePos),
+			hPos,
+			2.0f);
+
+		if (hits.HitNum)
+		{
+			muzzleLock_ = true;
+		}
+
+		// 検出した地面ポリゴン情報の後始末
+		MV1CollResultPolyDimTerminate(hits);
+	}
+}
+
+void ItemBase::TurnVisual()
+{
+	if (parent_.GetTransform().modelId == -1) return;
+
+	using namespace DxLibUtil;
+
+	// 一般的なmixamorigの35番は右手首
+	auto lPos = VScale(Vec3ToVEC(HAND_OFFSET), 0.4f);
+	auto oPos = MV1GetFramePosition(parent_.GetTransform().modelId, 35);
+	auto lwMat = MV1GetFrameLocalWorldMatrix(parent_.GetTransform().modelId, 35);
+	auto pos = VTransformSR(lPos, lwMat);
+	transform_.position = VECToVec3(VAdd(oPos, pos));
+
+	auto basePos = VECToVec3(MV1GetFramePosition(parent_.GetTransform().modelId, 35));
+	Vector3 forward;
+
+	if (reloadProg_)
+	{
+		// ※行列はジンバルロックか何かを起こしてそうだったので、
+		// 多少強引だがLookRotation関数で銃口の方向を向かせる
+		auto vec = VECTOR(0, 1, 0);
+		vec = VTransformSR(vec, lwMat);
+
+		forward = (basePos + VECToVec3(vec) - basePos).Normalized();
+	}
+	else
+	{
+		// 右手から注視点へのベクトルを取り、
+		// その方向に銃口を向ける
+		auto& lookPos = scnMng_.GetCameraPtr().GetTargetPosition();
+
+		forward = (lookPos - basePos).Normalized();
+	}
+
+	Quaternion qRot = LookRotation(forward);
+	transform_.rotation = qRot.ToEuler();
+}
+
+void ItemBase::_Shoot()
+{
+	// 乱数生成器の参照
+	auto& rng = Application::GetInstance().GetRNGPointer();
 
 	// 反動
 	Vector3 recShake = {
@@ -152,7 +383,10 @@ bool ItemBase::Main(int pad_num, InputManager::TAGS tag)
 		baseData_.recoilShake.y * rng.GetRandReal(-1.0f, 1.0f),
 		baseData_.recoilShake.z * rng.GetRandReal(-1.0f, 1.0f)
 	};
-	scnMng_.GetCameraPtr().Kick(baseData_.recoilKick + recShake);
+
+	auto kMult = 1.0f - adsRatio_ * 0.35f;
+
+	scnMng_.GetCameraPtr().Kick((baseData_.recoilKick + recShake) * kMult);
 
 	// 銃口の位置を取得しておく
 	auto muzzlePos = transform_.position + Quaternion().Euler(transform_.rotation) * baseData_.muzzle;
@@ -201,6 +435,9 @@ bool ItemBase::Main(int pad_num, InputManager::TAGS tag)
 		{
 			AudioManager::GetInstance().Play(ResourceManager::SRC::SE_FIRE_AR);
 
+			muzzleFlash_.emplace_back(
+				PlayEffekseer3DEffect(resMng_.Load(ResourceManager::SRC::EFFEKSEER_MUZZLE).handleId_));
+
 			EnemyManager::GetInstance().TriggerSoundEvent(transform_.position, EnemyManager::SOUND_EVENT::GUNFIRE);
 		}
 		else
@@ -209,154 +446,6 @@ bool ItemBase::Main(int pad_num, InputManager::TAGS tag)
 			break;
 		}
 	}
-
-	return ret;
-}
-
-void ItemBase::Sub()
-{
-	if (reloadProg_) return;
-
-	// ADS処理
-}
-
-void ItemBase::Alt()
-{
-}
-
-void ItemBase::Reload()
-{
-	if (ammoClip_ >= baseData_.clipSize + baseData_.chambering ||
-		ammoReserve_ == 0) return;
-
-	if (!reloadProg_)
-	{
-		reloadProg_ = baseData_.reloadTime;
-	}
-}
-
-void ItemBase::CycleFiremode()
-{
-	if (fireCount_ < fireCountTarget_ ||
-		shotTimer_ > 0.0f) return;
-
-	firemode_ = (firemode_ + 1) % (unsigned int)baseData_.fireMode.size();
-
-	_SetFiremodeLabel();
-
-	AudioManager::GetInstance().Play(ResourceManager::SRC::SE_SWITCH_FIREMODE);
-}
-
-void ItemBase::Refill()
-{
-	ammoReserve_ = baseData_.reserve;
-}
-
-float ItemBase::GetReloadProg() const
-{
-	if (!reloadProg_)
-	{
-		return 0.0f;
-	}
-	else
-	{
-		return (baseData_.reloadTime - reloadProg_) / baseData_.reloadTime;
-	}
-}
-
-void ItemBase::InitParam()
-{
-	ammoClip_ = baseData_.clipSize +
-		baseData_.chambering;
-
-	ammoReserve_ = baseData_.reserve;
-
-	_SetFiremodeLabel();
-}
-
-void ItemBase::InitModel()
-{
-	transform_.modelId = resMng_.LoadModelDuplicate(
-		static_cast<ResourceManager::SRC>(
-			static_cast<int>(ResourceManager::SRC::MODEL_WPN_AR_SG553) + baseData_.model));
-	transform_.scale = baseData_.scale;
-	transform_.position = 0.0f;
-	transform_.localPosition = baseData_.offset;
-
-	transform_.Update();
-}
-
-void ItemBase::Collision()
-{
-	muzzleLock_ = false;
-
-	for (const auto& c : awayColliders_)
-	{
-		auto& dat = c.lock()->GetColliderData();
-
-		if (dat.type != Collider3D::TYPE::STAGE || dat.modelId == -1) continue;
-
-		// 銃口
-		auto muzzlePos = transform_.position + Quaternion().Euler(transform_.rotation) * baseData_.muzzle;
-
-		// 手
-		auto lPos = VScale(Vec3ToVEC(HAND_OFFSET), 0.4f);
-		auto oPos = MV1GetFramePosition(parent_->modelId, 35);
-		auto lwMat = MV1GetFrameLocalWorldMatrix(parent_->modelId, 35);
-		auto hPos = VAdd(oPos, VTransformSR(lPos, lwMat));
-
-		auto hits = MV1CollCheck_Capsule(
-			dat.modelId, -1,
-			Vec3ToVEC(muzzlePos),
-			hPos,
-			2.0f);
-
-		if (hits.HitNum)
-		{
-			muzzleLock_ = true;
-		}
-
-		// 検出した地面ポリゴン情報の後始末
-		MV1CollResultPolyDimTerminate(hits);
-	}
-}
-
-void ItemBase::TurnVisual()
-{
-	if (parent_->modelId == -1) return;
-
-	using namespace DxLibUtil;
-
-	// 一般的なmixamorigの35番は右手首
-	auto lPos = VScale(Vec3ToVEC(HAND_OFFSET), 0.4f);
-	auto oPos = MV1GetFramePosition(parent_->modelId, 35);
-	auto lwMat = MV1GetFrameLocalWorldMatrix(parent_->modelId, 35);
-	auto pos = VTransformSR(lPos, lwMat);
-	transform_.position = VECToVec3(VAdd(oPos, pos));
-
-	auto basePos = VECToVec3(MV1GetFramePosition(parent_->modelId, 35));
-	Vector3 forward;
-
-	if (reloadProg_)
-	{
-		// ※行列はジンバルロックか何かを起こしてそうだったので、
-		// 多少強引だがLookRotation関数で銃口の方向を向かせる
-		auto vec = VECTOR(0, 1, 0);
-		vec = VTransformSR(vec, lwMat);
-
-		forward = (basePos + VECToVec3(vec) - basePos).Normalized();
-	}
-	else
-	{
-		// 右手から注視点へのベクトルを取り、
-		// その方向に銃口を向ける
-		auto& lookPos = scnMng_.GetCameraPtr().GetTargetPosition();
-
-		forward = (lookPos - basePos).Normalized();
-	}
-
-	Quaternion qRot = LookRotation(forward);
-	transform_.rotation = qRot.ToEuler();
 }
 
 void ItemBase::_SetFiremodeLabel()
@@ -388,13 +477,4 @@ float ItemBase::_FireRate()
 	}
 
 	return baseData_.fireRate[0];
-}
-
-Vector3 ItemBase::GetEuler(const Matrix4x4& m)
-{
-	return {
-		   std::asin(MathUtil::Clamp(m.m[2][1], -1.0f, 1.0f)),
-		   -std::atan2(m.m[2][0], m.m[2][2]),
-		   -std::atan2(m.m[0][1], m.m[1][1])
-	};
 }

@@ -42,7 +42,7 @@ public:
 	void Add(SLOT slot, const std::string& name, bool replace = false);
 
 private:
-	Player& player_;
+	Player* const player_;
 	std::map<SLOT, std::unique_ptr<ItemBase>> inv_;
 
 	std::vector<std::weak_ptr<Collider3D>> sharedAwayCol_;

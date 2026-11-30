@@ -19,7 +19,14 @@ void Player::Draw()
 {
 	if (!isAlive_) return;
 
+	inv_->Draw();
+
+	CharacterBase3D::Draw();
+}
+
 #ifdef _DEBUG
+void Player::DrawUI()
+{
 	DrawLine3D(
 		Vec3ToVEC(transform_.position + lineCollider_.first),
 		Vec3ToVEC(transform_.position + lineCollider_.second),
@@ -32,12 +39,8 @@ void Player::Draw()
 
 	DrawFormatString(POS_X, 480, 0xffffffu, "Rotation: %.3f, %.3f, %.3f",
 		transform_.rotation.x, transform_.rotation.y, transform_.rotation.z);
-#endif
-
-	inv_->Draw();
-
-	CharacterBase3D::Draw();
 }
+#endif
 
 void Player::Release()
 {
@@ -126,12 +129,6 @@ void Player::Move()
 
 	auto dt = scnMng_.GetDeltaTime();
 
-	// 毎秒1HP回復
-	if (!damageTimer_)
-	{
-		hp_ = std::clamp(hp_ + dt, 0.0f, baseStats_.hp);
-	}
-
 	// 別名
 	using tag = InputManager::TAGS;
 
@@ -179,8 +176,8 @@ void Player::Move()
 		Vector2(toTarget.x, toTarget.z).Normalized());
 	const auto DIR_MOVE_MULT = 1.0f - 0.1f + DOT * 0.1f;
 
-	const auto SPRINT_MULT = 1.0f + sprintRate_ * (baseStats_.sprint - 1.0f);
-	auto maxSpd_ = baseStats_.movement * SPRINT_MULT * dt * inv_->GetData().movement;
+	const auto SPRINT_MULT = 1.0f + sprintRate_ * (stats_.sprint - 1.0f);
+	auto maxSpd_ = stats_.movement * SPRINT_MULT * dt * inv_->GetData().movement;
 
 	maxSpd_ *= (godMode_ ? 1.75f : 1.0f);
 
@@ -192,14 +189,14 @@ void Player::Move()
 	{
 		// 移動方向をカメラの向きに合わせて回転
 		Quaternion quaMat = AngleAxis(Vector3(0, 1, 0), CAMERA.GetAngles().y);
-		moveSpeed = (quaMat * moveDir_).Normalized() * len * baseStats_.accel * dt;
+		moveSpeed = (quaMat * moveDir_).Normalized() * len * stats_.accel * dt;
 
 		// 移動方向と速度の内積を計算して、減速率を調整
 		dotRate = (Dot(moveSpeed.XZ(), velocity_.XZ()) + 1.0f) * 0.5f;
 	}
 
 	// 緩やかに減速、多少滑る
-	float decaySpeed = MathUtil::Lerp(std::exp(-baseStats_.deccel * dt), 1.0f, dotRate);
+	float decaySpeed = MathUtil::Lerp(std::exp(-stats_.deccel * dt), 1.0f, dotRate);
 	velocity_.x *= decaySpeed;
 	velocity_.z *= decaySpeed;
 
@@ -231,7 +228,11 @@ void Player::Move()
 	// マップから落下した場合
 	if (!MathUtil::Within(transform_.position.y, -1000.0f, 1000.0f))
 	{
-		transform_.position.y = 0.0f;
+#ifdef _DEBUG
+		transform_.position.y = 150.0f;
+#else
+		hp_ = 0.0f; // リリース版だと即死なので注意
+#endif
 	}
 }
 
@@ -258,11 +259,13 @@ void Player::AnimationSwitch()
 		Vector3(1, 0, -1)
 	};
 
+	auto src = int(ResourceManager::SRC::ANIME_PL_RF_WALK_F);
+
 	if (isLanding_)
 	{
 		animation_->Stop(ResourceManager::SRC::ANIME_PL_RF_JUMP, 0);
 
-		auto src = int(ResourceManager::SRC::ANIME_PL_RF_WALK_F);
+		auto speed = velocity_.Length() / scnMng_.GetDeltaTime() / baseStats_.movement;
 
 		for (auto i = 0; i <= 7; ++i)
 		{
@@ -272,7 +275,7 @@ void Player::AnimationSwitch()
 			if (dot > 0.0f)
 			{
 				animation_->Play(ResourceManager::SRC(src + i), 0,
-					true, dot, dot);
+					true, dot, dot * speed);
 			}
 			else
 			{
@@ -283,8 +286,6 @@ void Player::AnimationSwitch()
 	else
 	{
 		animation_->Play(ResourceManager::SRC::ANIME_PL_RF_JUMP, 0, false, 1.0f, 1.0f, false);
-
-		auto src = int(ResourceManager::SRC::ANIME_PL_RF_WALK_F);
 
 		for (auto i = 0; i <= 7; ++i)
 		{

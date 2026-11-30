@@ -14,6 +14,8 @@ class Resupply;
 class Stage
 {
 public:
+	static constexpr Vector2 INTERACTIVE_UI_POS = { 1200, 900 };
+
 	Stage(GameScene* ptr);
 
 	void Init();

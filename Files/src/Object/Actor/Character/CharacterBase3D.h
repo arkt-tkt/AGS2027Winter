@@ -1,4 +1,5 @@
 #pragma once
+#include <list>
 #include "../../Common/AnimationController.h"
 #include "../ActorBase3D.h"
 
@@ -13,22 +14,34 @@ public:
 
 	static constexpr float DAMAGE_TIMER_MAX = 0.5f;
 
+	// ステータス構造体
 	struct Stats
 	{
 		int model = 0;
 		Vector3 scale = { 1.0f, 1.0f, 1.0f };
 		int bounty = 0;
+
 		float hp = 100;
-		float regen = 1.0f;
+		float regen = 1.0f; // HP自然回復量
+		float heal = 0; // HP回復量
 		float shield = 0;
 		float recharge = 0.0f;
-		float armor = 0;
-		float damage = 5;
+		float armor = 0; // 装甲値(敵専用)
+		float damage = 5; // 攻撃力(敵専用)
 		float attackSpeed = 1.0f;
 		float movement = 120;
 		float sprint = 1.8f;
-		float accel = 9.0f;
-		float deccel = 9.0f;
+		float accel = 9.0f; // 加速度
+		float deccel = 9.0f; // 減速度
+	};
+
+	// ステータス効果構造体
+	struct StatEffects
+	{
+		float duration = 0.0f;
+
+		float healAdd = 0.0f;
+		float shieldAdd = 0.0f;
 	};
 
 	CharacterBase3D() : ActorBase3D() {}
@@ -52,6 +65,8 @@ public:
 	bool IsInvincible() const { return invincible_ < 0.0f; }
 	// スコアの値を取得
 	const int GetScoreValue() const { return scoreValue_; }
+	//
+	void TakeStatEffect(int num);
 
 protected:
 	// アニメータ
@@ -61,10 +76,14 @@ protected:
 
 	// 基礎ステータス
 	Stats baseStats_;
+	// ステータス効果
+	std::list<StatEffects> statEffects_;
+	// 現在のステータス
+	Stats stats_;
 	// 生存フラグ
 	bool isAlive_ = true;
 
-	// HP
+	// 現在のHP
 	float hp_ = 100.0f;
 	// ダメージを受けると作動するタイマ
 	float damageTimer_ = 0.0f;
@@ -86,7 +105,10 @@ protected:
 
 	// ジャンプ入力への反応
 	void Jump();
-	
+
+	// 状態効果処理
+	void UpdateStatEffects();
+
 	// アニメーション変更
 	virtual void AnimationSwitch() {}
 

@@ -192,7 +192,7 @@ void Camera::UpdateDxLibCamera()
 
 	/// カメラ
 	// 遠近法カメラ(FOV)を設定する
-	SetupCamera_Perspective(CAMERA_FOV);
+	SetupCamera_Perspective(CAMERA_FOV / zoomRatio_);
 
 	// カメラのNearとFarを設定する
 	SetCameraNearFar(CAMERA_NEAR_RANGE, CAMERA_FAR_RANGE);
@@ -282,8 +282,8 @@ void Camera::UpdateAngles()
 	if (mouseCamControl_)
 	{
 		Vector2 mVec = ins.GetMouseMoveLength() * mouseSensitivity_ * dt;
-		angles_.x += mVec.y;
-		angles_.y += mVec.x;
+		angles_.x += mVec.y / zoomRatio_;
+		angles_.y += mVec.x / zoomRatio_;
 	}
 
 	const float stickSensitivity = 1.8f / float(Gamepad::DINPUT_STICK_MAX) * dt;
@@ -296,8 +296,8 @@ void Camera::UpdateAngles()
 	pVec.Normalize();
 	pVec *= pLen;
 
-	angles_.x += pVec.y;
-	angles_.y += pVec.x;
+	angles_.x += pVec.y / zoomRatio_;
+	angles_.y += pVec.x / zoomRatio_;
 
 	angles_.x = MathUtil::Clamp(angles_.x, UP_ANGLE_LIMIT, DOWN_ANGLE_LIMIT);
 	angles_.y = MathUtil::RadIn2PI(angles_.y);

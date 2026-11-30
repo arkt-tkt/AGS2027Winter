@@ -4,7 +4,7 @@
 
 Inventory::Inventory(Player* player)
 	:
-	player_(*player)
+	player_(player)
 {
 }
 
@@ -18,8 +18,9 @@ void Inventory::Init()
 	Add(SLOT::SLOT_PRIMARY1, "Weap_SG553");
 	Add(SLOT::SLOT_PRIMARY2, "Weap_MP5K");
 	Add(SLOT::SLOT_SECONDARY, "Weap_GL06");
-	Add(SLOT::SLOT_BATTERY, "Weap_Scout");
-	Add(SLOT::SLOT_AUXILIARY1, "Weap_MG3");
+	Add(SLOT::SLOT_BATTERY, "Auxi_ShotHP");
+	Add(SLOT::SLOT_AUXILIARY1, "Weap_Scout");
+	Add(SLOT::SLOT_AUXILIARY2, "Weap_MG3");
 
 	Switch(SLOT::SLOT_PRIMARY1);
 }
@@ -32,7 +33,7 @@ void Inventory::Update()
 	}
 
 	const auto& INS = InputManager::GetInstance();
-	const int INPUT_NUM = player_.GetInputNumber();
+	const int INPUT_NUM = player_->GetInputNumber();
 
 	if (INS.CheckDownMap(INPUT_NUM, InputManager::TAGS::WEAPON_SWITCH_F))
 	{
@@ -74,17 +75,12 @@ void Inventory::Update()
 		inv_[nowSlot_]->Reload();
 	}
 
-	if (INS.CheckNowMap(INPUT_NUM, InputManager::TAGS::ATTACK_SUB))
-	{
-		inv_[nowSlot_]->Sub();
-
-		isActed_ = true;
-	}
-
 	if (INS.CheckDownMap(INPUT_NUM, InputManager::TAGS::ATTACK_CHANGE))
 	{
 		inv_[nowSlot_]->CycleFiremode();
 	}
+
+	isActed_ = inv_[nowSlot_]->Sub(INPUT_NUM, InputManager::TAGS::ATTACK_SUB) ? true : isActed_;
 
 	isActed_ = inv_[nowSlot_]->Main(INPUT_NUM, InputManager::TAGS::ATTACK_MAIN) ? true : isActed_;
 }
@@ -108,7 +104,11 @@ void Inventory::Release()
 {
 	for (auto& [slot, item] : inv_)
 	{
-		if (item != nullptr) item->Release();
+		if (item != nullptr)
+		{
+			item->Switch();
+			item->Release();
+		}
 	}
 
 	inv_.clear();
@@ -121,6 +121,7 @@ void Inventory::Switch(SLOT slot)
 	if (inv_[slot] == nullptr) return;
 	if (inv_[slot]->IsFiring()) return;
 
+	inv_[slot]->Switch();
 	nowSlot_ = slot;
 }
 
@@ -134,8 +135,8 @@ void Inventory::Add(SLOT slot, const std::string& name, bool replace)
 
 	ItemBase::ItemData data = ItemManager::GetInstance().GetItemData(name);
 
-	std::unique_ptr<ItemBase> newItem = std::make_unique<ItemBase>(data);
-	newItem->SetParentTransform(player_.GetTransform());
+	auto parent = dynamic_cast<CharacterBase3D*>(player_);
+	std::unique_ptr<ItemBase> newItem = std::make_unique<ItemBase>(parent, data);
 	newItem->AddAwayColliders(sharedAwayCol_);
 	newItem->Init();
 

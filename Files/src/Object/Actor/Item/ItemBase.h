@@ -1,8 +1,11 @@
 #pragma once
+#include <list>
 #include <string>
 #include "../../../Common/Geometry.h"
 #include "../../../Manager/InputManager.h"
 #include "../ActorBase3D.h"
+
+class CharacterBase3D;
 
 class ItemBase : public ActorBase3D
 {
@@ -18,6 +21,7 @@ public:
 		std::string name = "_NAME_";
 		std::string description = "_DESC_";
 
+		int type = 0;
 		int model = 0;
 		Vector3 scale = { 1.0f, 1.0f, 1.0f };
 		Vector3 offset = { 0.0f, 0.0f, 0.0f };
@@ -39,27 +43,31 @@ public:
 		float reloadTime = 2.0f;
 		Vector3 recoilKick = { 0.0f, 0.0f, 0.0f };
 		Vector3 recoilShake = { 0.0f, 0.0f, 0.0f };
+		float zoom = 1.5f;
+		float aimDown = 0.2f;
+
+		int script = -1;
 	};
 
-	ItemBase(ItemData data) : baseData_(data) {}
+	ItemBase(CharacterBase3D* parent, ItemData data) : parent_(*parent), baseData_(data) {}
 
 	void Update() override;
 	void LateUpdate() override;
 	void Draw() override;
 
 	virtual bool Main(int pad_num, InputManager::TAGS tag);
-	virtual void Sub();
+	virtual bool Sub(int pad_num, InputManager::TAGS tag);
 	virtual void Alt();
 	virtual void Reload();
 	virtual void CycleFiremode();
 
 	void Refill();
+	void Switch();
 
 	const std::pair<const int&, const int&> GetAmmo() const { return { ammoClip_, ammoReserve_ }; }
 	const std::string& GetFiremodeLabel() const { return firemodeLabel_; }
 	const ItemData& GetData() const { return baseData_; }
 	bool IsFiring() const { return fireCount_ < fireCountTarget_; }
-	void SetParentTransform(Transform3D& parent) { parent_ = &parent; }
 	float GetReloadProg() const;
 
 protected:
@@ -69,16 +77,19 @@ protected:
 	static constexpr const char* FIREMODE_LABEL_SEMI = "SEMI";
 	static constexpr Position3 HAND_OFFSET = { 3.5f, 22.5f, -12.0f };
 
-	Transform3D* parent_;
+	CharacterBase3D& parent_;
 
 	Vector3 muzzlePos_;
 
 	ItemData baseData_;
 
+	std::list<int> muzzleFlash_;
+
 	int ammoClip_;
 	int ammoReserve_;
 	float shotTimer_ = 0.0f;
 	float reloadProg_ = 0.0f;
+	float adsRatio_ = 0.0f;
 
 	bool muzzleLock_ = false;
 	unsigned int firemode_ = 0u;
@@ -94,10 +105,10 @@ protected:
 
 	void TurnVisual() override;
 
+	void _Shoot();
+
 	void _SetFiremodeLabel();
 
 	float _FireRate();
-
-	Vector3 GetEuler(const Matrix4x4& m);
 
 };

@@ -1,13 +1,25 @@
 #include "../../../Common/DxLibUtil.h"
 #include "../../../Common/MathUtil.h"
 #include "../../../Manager/EnemyManager.h"
+#include "../../../Manager/ItemManager.h"
 #include "../../../Manager/ProjectileManager.h"
 #include "../../../Manager/SceneManager.h"
+#include "../Stage/Platform.h"
 #include "CharacterBase3D.h"
 
 void CharacterBase3D::Update()
 {
-	damageTimer_ = (std::max)(damageTimer_ - scnMng_.GetDeltaTime(), 0.0f);
+	auto dt = scnMng_.GetDeltaTime();
+
+	UpdateStatEffects();
+
+	damageTimer_ = (std::max)(damageTimer_ - dt, 0.0f);
+
+	// 毎秒HP回復
+	if (hp_ > 0.0f)
+	{
+		hp_ = MathUtil::Clamp(hp_ + dt * (stats_.regen + stats_.heal), 0.0f, baseStats_.hp);
+	}
 
 	// 移動
 	{
@@ -85,6 +97,12 @@ void CharacterBase3D::CalcHP(float add)
 	}
 }
 
+void CharacterBase3D::TakeStatEffect(int num)
+{
+	statEffects_.emplace_back(
+		ItemManager::GetInstance().GetScriptData(num));
+}
+
 void CharacterBase3D::Jump()
 {
 	if (!isLanding_) return;
@@ -92,6 +110,37 @@ void CharacterBase3D::Jump()
 	transform_.position.y += JUMP_OFFSET;
 	velocity_.y = JUMP_POW;
 	isLanding_ = false;
+}
+
+void CharacterBase3D::UpdateStatEffects()
+{
+	stats_ = baseStats_;
+
+	StatEffects tmp;
+	if (!statEffects_.empty())
+	{
+		for (auto it = statEffects_.begin(); it != statEffects_.end(); )
+		{
+			if (it->duration > 0.0f)
+			{
+				tmp.healAdd += it->healAdd;
+				tmp.shieldAdd += it->shieldAdd;
+			}
+
+			it->duration -= scnMng_.GetDeltaTime();
+
+			if (it->duration <= 0.0f)
+			{
+				it = statEffects_.erase(it);
+				continue;
+			}
+
+			++it;
+		}
+
+		stats_.heal += tmp.healAdd;
+		stats_.shield += tmp.shieldAdd;
+	}
 }
 
 bool CharacterBase3D::CollisionStage()
@@ -132,6 +181,17 @@ bool CharacterBase3D::CollisionStage()
 
 			auto hit = hits.Dim[i];
 
+			auto avoidHit = false;
+			for (auto& val : Platform::NOHIT_FRAME_ARR)
+			{
+				if (hit.FrameIndex == val)
+				{
+					avoidHit = true;
+					break;
+				}
+			}
+			if (avoidHit) break;
+
 			// 衝突判定後１度だけ行う分岐
 			if (VDot(hit.Normal, VGet(0, -1, 0)) >= 0.8f || // 衝突対象が天井と思しき場合
 				VDot(hit.Normal, VGet(0, 1, 0)) >= 0.8f || // 衝突対象が床と思しき場合
@@ -142,7 +202,7 @@ bool CharacterBase3D::CollisionStage()
 			}
 
 			// 衝突しないギリギリになるまで繰り返す
-			for (int tryCnt = 0; tryCnt < 30; tryCnt++)
+			for (int tryCnt = 0; tryCnt < 24; tryCnt++)
 			{
 				int pHit = HitCheck_Capsule_Triangle(
 					Vec3ToVEC(col->GetColliderData().pos1),
@@ -153,7 +213,7 @@ bool CharacterBase3D::CollisionStage()
 				if (pHit)
 				{
 					// ほんの少しずつ法線方向にズラす
-					transform_.position += VECToVec3(hit.Normal) * 0.07f;
+					transform_.position += VECToVec3(hit.Normal) * 0.1f;
 					UpdateColliders();
 					continue;
 				}
@@ -205,6 +265,17 @@ void CharacterBase3D::CollisionGravity()
 			for (int i = 0; i < hits.HitNum; ++i)
 			{
 				auto hit = hits.Dim[i];
+
+				auto avoidHit = false;
+				for (auto& val : Platform::NOHIT_FRAME_ARR)
+				{
+					if (hit.FrameIndex == val)
+					{
+						avoidHit = true;
+						break;
+					}
+				}
+				if (avoidHit) break;
 
 				// 衝突対象が天井と思しき場合
 				if (VDot(hit.Normal, VGet(0, -1, 0)) >= 0.5f)

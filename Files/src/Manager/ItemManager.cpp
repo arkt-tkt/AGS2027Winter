@@ -1,3 +1,4 @@
+#include "../Common/MathUtil.h"
 #include "ResourceManager.h"
 #include "ItemManager.h"
 
@@ -5,6 +6,8 @@ ItemManager* ItemManager::instance_ = nullptr;
 
 void ItemManager::LoadItemData()
 {
+	_LoadScript();
+
 	_LoadValue();
 
 	_LoadDesc();
@@ -20,6 +23,31 @@ ItemBase::ItemData ItemManager::GetItemData(const std::string& name) const
 	}
 
 	return ItemBase::ItemData();
+}
+
+CharacterBase3D::StatEffects ItemManager::GetScriptData(int num) const
+{
+	if (!MathUtil::Within(num, 0, static_cast<int>(script_.size()))) return {};
+
+	return script_[num];
+}
+
+void ItemManager::_LoadScript()
+{
+	script_.reserve(2);
+
+	{ // [0]
+		auto& script = script_.emplace_back();
+
+		script.duration = 2.0f;
+		script.healAdd = 25.0f;
+	}
+	{ // [1]
+		auto& script = script_.emplace_back();
+
+		script.duration = 0.0001f;
+		script.shieldAdd = 200.0f;
+	}
 }
 
 void ItemManager::_LoadValue()
@@ -43,8 +71,12 @@ void ItemManager::_LoadValue()
 				}
 			}
 
-			//if (ci == _countof(CAT_NAME)) continue;
-			if (ci != 0) continue;
+			if (ci == _countof(CAT_NAME))
+			{
+				continue;
+			}
+
+			item.type = ci;
 		}
 		else continue;
 
@@ -187,6 +219,25 @@ void ItemManager::_LoadValue()
 					data[keyName][0].get<float>(),
 					data[keyName][1].get<float>(),
 					data[keyName][2].get<float>());
+			}
+		}
+
+		keyName = "Zoom";
+		if (data.contains(keyName))
+			item.zoom = data[keyName].get<float>();
+
+		keyName = "AimDown";
+		if (data.contains(keyName))
+			item.aimDown = data[keyName].get<float>();
+
+		keyName = "Script";
+		if (data.contains(keyName))
+		{
+			auto tmp = data[keyName].get<int>();
+
+			if (MathUtil::Within(tmp, 0, static_cast<int>(script_.size()) - 1))
+			{
+				item.script = tmp;
 			}
 		}
 

@@ -45,7 +45,7 @@ void Platform::InitModel()
 	// ステージ
 	transform_.modelId = ResourceManager::GetInstance().LoadModelDuplicate(ResourceManager::SRC::MODEL_STAGE);
 
-	for (const int& IDX : INVIS_FRAME_ARR)
+	for (const int& IDX : NOHIT_FRAME_ARR)
 	{
 		MV1SetFrameVisible(transform_.modelId, IDX, FALSE);
 	}

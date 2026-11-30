@@ -2,6 +2,7 @@
 #include <map>
 #include <string>
 #include "../Object/Actor/Item/ItemBase.h"
+#include "../Object/Actor/Character/CharacterBase3D.h"
 
 class ItemManager
 {
@@ -48,18 +49,21 @@ public:
 		"Weap", "Thro" ,"Auxi", "Batt"
 	};
 
-	static constexpr const char* BUFF_NAME[] =
-	{
-		"HP", "Shield"
-	};
-
 	void LoadItemData();
 	ItemBase::ItemData GetItemData(const std::string& name) const;
 
+	CharacterBase3D::StatEffects GetScriptData(int num) const;
+
 private:
 	std::map<std::string, ItemBase::ItemData> data_;
+	// 効果スクリプト(添え字アクセス必須のため、listは禁止)
+	std::vector<CharacterBase3D::StatEffects> script_;
 
+	// スクリプト(ハードコード)
+	void _LoadScript();
+	// 数値
 	void _LoadValue();
+	// 名称および説明文
 	void _LoadDesc();
 
 };

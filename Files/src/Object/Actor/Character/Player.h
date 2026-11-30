@@ -11,6 +11,9 @@ public:
 	Player(int player_num);
 
 	void Draw() override;
+#ifdef _DEBUG
+	void DrawUI() override;
+#endif
 	void Release() override;
 
 	// プレイヤー番号（0始まり）

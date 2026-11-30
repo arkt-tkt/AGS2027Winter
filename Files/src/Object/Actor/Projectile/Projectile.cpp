@@ -40,8 +40,6 @@ void Projectile::Update()
 	SetPosPlayingEffekseer3DEffect(effectPId_,
 		transform_.position.x, transform_.position.y, transform_.position.z);
 
-	UpdateEffekseer3D();
-
 	UpdateColliders();
 }
 

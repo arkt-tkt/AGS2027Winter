@@ -30,7 +30,7 @@ bool Application::Init()
 	ResourceManager::GetInstance().Init();
 	ResourceManager::GetInstance().LoadAllResourcesAsync();
 
-	ChangeFontFromHandle(ResourceManager::GetInstance().Load(ResourceManager::SRC::FONT_UI).handleId_);
+	ChangeFontFromHandle(ResourceManager::GetInstance().Load(ResourceManager::SRC::FONT_GAME).handleId_);
 
 	// AudioManager
 	AudioManager::CreateInstance();
