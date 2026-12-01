@@ -1,5 +1,44 @@
 #include <Windows.h>
+#include "../External/nlohmann/json.hpp"
 #include "Utility.h"
+
+using json = nlohmann::json;
+
+// Shift-JIS -> UTF-8 変換
+std::string Utility::SJIStoUTF8(const std::string& sjis)
+{
+    if (sjis.empty()) return "";
+
+    // Shift-JIS -> UTF-16
+    int wide_len = MultiByteToWideChar(CP_ACP, 0, sjis.c_str(), -1, nullptr, 0);
+    std::wstring wide(wide_len, 0);
+    MultiByteToWideChar(CP_ACP, 0, sjis.c_str(), -1, &wide[0], wide_len);
+
+    // UTF-16 -> UTF-8
+    int utf8_len = WideCharToMultiByte(CP_UTF8, 0, wide.c_str(), -1, nullptr, 0, nullptr, nullptr);
+    std::string utf8(utf8_len - 1, 0); // 終端のnull文字を除く
+    WideCharToMultiByte(CP_UTF8, 0, wide.c_str(), -1, &utf8[0], utf8_len, nullptr, nullptr);
+
+    return utf8;
+}
+
+// UTF-8 -> Shift-JIS 変換
+std::string Utility::UTF8toSJIS(const std::string& utf8)
+{
+    if (utf8.empty()) return "";
+
+    // UTF-8 -> UTF-16
+    int wide_len = MultiByteToWideChar(CP_UTF8, 0, utf8.c_str(), -1, nullptr, 0);
+    std::wstring wide(wide_len, 0);
+    MultiByteToWideChar(CP_UTF8, 0, utf8.c_str(), -1, &wide[0], wide_len);
+
+    // UTF-16 -> Shift-JIS
+    int sjis_len = WideCharToMultiByte(CP_ACP, 0, wide.c_str(), -1, nullptr, 0, nullptr, nullptr);
+    std::string sjis(sjis_len - 1, 0); // 終端のnull文字を除く
+    WideCharToMultiByte(CP_ACP, 0, wide.c_str(), -1, &sjis[0], sjis_len, nullptr, nullptr);
+
+    return sjis;
+}
 
 std::wstring Utility::GetWideStringFromString(const std::string& str)
 {

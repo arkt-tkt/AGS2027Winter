@@ -44,12 +44,21 @@ private:
 	virtual ~ItemManager() {}
 
 public:
-	static constexpr const char* CAT_NAME[] =
+	enum TYPE : int
 	{
-		"Weap", "Thro" ,"Auxi", "Batt"
+		WEAP = 0,
+		THRO,
+		AUXI,
+		BATT,
+	};
+
+	static constexpr const char* TYPE_NAME[] =
+	{
+		"Weap_", "Thro_", "Auxi_", "Batt_"
 	};
 
 	void LoadItemData();
+	const std::map<std::string, ItemBase::ItemData>& GetItemsData() const { return data_; }
 	ItemBase::ItemData GetItemData(const std::string& name) const;
 
 	CharacterBase3D::StatEffects GetScriptData(int num) const;

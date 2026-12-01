@@ -1,4 +1,5 @@
 #include "../Common/MathUtil.h"
+#include "../Utility/Utility.h"
 #include "ResourceManager.h"
 #include "ItemManager.h"
 
@@ -58,27 +59,16 @@ void ItemManager::_LoadValue()
 	{
 		ItemBase::ItemData item;
 
-		if (data.contains("Type"))
+		int ci = 0;
+		for (; ci < _countof(TYPE_NAME); ++ci)
 		{
-			auto cat = data["Type"].get<std::string>();
-
-			int ci = 0;
-			for (; ci < _countof(CAT_NAME); ++ci)
-			{
-				if (cat == std::string(CAT_NAME[ci]))
-				{
-					break;
-				}
-			}
-
-			if (ci == _countof(CAT_NAME))
-			{
-				continue;
-			}
-
-			item.type = ci;
+			if (key.find(TYPE_NAME[ci]) != std::string::npos) break;
 		}
-		else continue;
+
+		if (ci == _countof(TYPE_NAME))
+			continue;
+
+		item.type = ci;
 
 		std::string keyName = "Model";
 		if (data.contains(keyName))
@@ -256,10 +246,12 @@ void ItemManager::_LoadDesc()
 			auto& data = rawData[key.c_str()];
 
 			if (data.contains("Name"))
-				value.name = data["Name"].get<std::string>();
+				value.name = Utility::UTF8toSJIS(
+					data["Name"].get<std::string>());
 
 			if (data.contains("Description"))
-				value.description = data["Description"].get<std::string>();
+				value.description = Utility::UTF8toSJIS(
+					data["Description"].get<std::string>());
 		}
 	}
 }

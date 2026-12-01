@@ -1,7 +1,7 @@
 #pragma once
 #include <string>
 #include <vector>
-#include "../External/json/json.hpp"
+#include "../External/nlohmann/json.hpp"
 
 class Resource
 {

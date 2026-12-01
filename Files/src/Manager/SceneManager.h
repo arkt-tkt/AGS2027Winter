@@ -84,4 +84,6 @@ private:
 	// ƒV[ƒ“Ø‚è‘Ö‚¦ˆ—
 	void DoChangeScene(SceneBase::SCENE);
 
+	void _MouseDisp();
+
 };

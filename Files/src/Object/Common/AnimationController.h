@@ -11,6 +11,7 @@ public:
 		FULL_BODY,
 		UPPER_BODY,
 		LOWER_BODY,
+		MASTER,
 	};
 
 	struct Animation

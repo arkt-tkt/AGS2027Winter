@@ -58,7 +58,7 @@ void Application::GameLoop()
 
 		// 描画処理
 		Draw();
-		
+
 		// 待機チェック
 		FPSManager::GetInstance().CheckWait();
 	}
@@ -107,10 +107,10 @@ RNG& Application::GetRNGPointer() const
 bool Application::InitSystem()
 {
 	// ウインドウの名称
-	(SetWindowText)("Project: UNKNOWN");
+	SetWindowText("Project: UNKNOWN");
 
 	// 画面設定
-	screenSize_= Vector2(float(GetSystemMetrics(SM_CXSCREEN)), float(GetSystemMetrics(SM_CYSCREEN)));
+	screenSize_ = Vector2(float(GetSystemMetrics(SM_CXSCREEN)), float(GetSystemMetrics(SM_CYSCREEN)));
 	SetGraphMode(GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN), 32);
 
 #if defined(_WIN32) || defined(_WIN64)
@@ -120,7 +120,7 @@ bool Application::InitSystem()
 
 	// ウィンドウモード
 	ChangeWindowMode(TRUE);
-	
+
 	// ボーダーレス化
 	SetWindowStyleMode(1);
 
@@ -200,7 +200,7 @@ void Application::Draw()
 #endif
 
 	SetDrawScreen(DX_SCREEN_BACK);
-	
+
 	ClearDrawScreen();
 
 	DrawRotaGraphF(screenSize_.x / 2.0f, screenSize_.y / 2.0f,

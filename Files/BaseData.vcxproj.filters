@@ -43,6 +43,7 @@
     <ClCompile Include="src\Object\Common\AnimationController.cpp" />
     <ClCompile Include="src\Object\Actor\Character\Inventory.cpp" />
     <ClCompile Include="src\Manager\ItemManager.cpp" />
+    <ClCompile Include="src\Scene\GameScene\BuyMenu.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\Object\Actor\ActorBase3D.h" />
@@ -87,6 +88,7 @@
     <ClInclude Include="src\Object\Common\AnimationController.h" />
     <ClInclude Include="src\Object\Actor\Character\Inventory.h" />
     <ClInclude Include="src\Manager\ItemManager.h" />
+    <ClInclude Include="src\Scene\GameScene\BuyMenu.h" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="src\Shader\PostEffect\ScreenEffect.hlsl" />

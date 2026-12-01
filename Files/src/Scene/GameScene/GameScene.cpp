@@ -38,6 +38,8 @@ bool GameScene::Init()
     // ステージ
     stage_->SetPlayerPtr(player_);
 
+    buyMenu_ = std::make_unique<BuyMenu>(player_);
+
     // カメラ
     auto& cam = SceneManager::GetInstance().GetCameraPtr();
     cam.SetFollowTransform(&player_->GetTransform());
@@ -96,11 +98,13 @@ void GameScene::Update()
         nextScene_ = SceneBase::SCENE::END;
     }
 
+#ifdef _DEBUG
     if (input.CheckNowKey(KEY_INPUT_LCONTROL) && input.CheckNowKey(KEY_INPUT_LSHIFT) &&
         input.CheckDownKey(KEY_INPUT_G))
     {
         godMode_ = !godMode_;
     }
+#endif
 
     _StageProgress();
 
@@ -124,6 +128,8 @@ void GameScene::Update()
 
     player_->SetGodMode(godMode_);
     player_->Update();
+
+    buyMenu_->Update();
 
     UpdateEffekseer3D();
 
@@ -208,6 +214,8 @@ void GameScene::DrawUI()
         ammo.first, ammo.second);
 
     DrawFormatString(100, 900, 0xffffffu, "空間安定度\n   %3d", MathUtil::Round(stage_->GetSpStability()));
+
+    buyMenu_->Draw();
 }
 
 bool GameScene::Release()

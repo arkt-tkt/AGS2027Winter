@@ -169,6 +169,8 @@
 	"Auxi_ShotHP": {
 		"Type": "Auxi",
 		"Model": 20,
+		"Scale": 0.004,
+		"Offset": [ 0.0, 2.5, 2.0 ],
 		"Price": 100,
 		"Movement": 1.12,
 		"OneHanded": true,

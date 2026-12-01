@@ -1,7 +1,8 @@
 #include <memory>
-#include "../SceneBase.h"
 #include "../../Shader/PostEffect.h"
 #include "../../Object/Actor/Stage/Stage.h"
+#include "../SceneBase.h"
+#include "BuyMenu.h"
 
 class Player;
 
@@ -30,6 +31,7 @@ private:
 
     std::shared_ptr<Player> player_;
     std::unique_ptr<Stage> stage_;
+    std::unique_ptr<BuyMenu> buyMenu_;
 
     std::unique_ptr<PostEffect> gaussian_;
     std::unique_ptr<PostEffect> screenEffect_;

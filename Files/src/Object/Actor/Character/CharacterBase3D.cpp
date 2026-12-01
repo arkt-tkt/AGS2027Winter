@@ -19,11 +19,11 @@ void CharacterBase3D::Update()
 	if (hp_ > 0.0f)
 	{
 		hp_ = MathUtil::Clamp(hp_ + dt * (stats_.regen + stats_.heal), 0.0f, baseStats_.hp);
-	}
 
-	// 移動
-	{
-		Move();
+		// 移動
+		{
+			Move();
+		}
 	}
 
 	// アニメーション
@@ -42,7 +42,7 @@ void CharacterBase3D::Update()
 
 		CollisionGravity();
 
-		CollisionProjectile();
+		if (hp_ > 0.0f) CollisionProjectile();
 	}
 
 	// 更新
@@ -52,9 +52,12 @@ void CharacterBase3D::Update()
 		UpdateColliders();
 	}
 
-	// 最終処理
+	if (hp_ > 0.0f)
 	{
-		LateMove();
+		// 最終処理
+		{
+			LateMove();
+		}
 	}
 }
 
@@ -89,7 +92,6 @@ void CharacterBase3D::CalcHP(float add)
 	if (hp_ <= 0.0f)
 	{
 		hp_ = 0.0f;
-		isAlive_ = false;
 	}
 	else if (hp_ > baseStats_.hp)
 	{

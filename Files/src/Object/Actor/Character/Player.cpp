@@ -89,9 +89,11 @@ void Player::InitModel()
 void Player::InitAnim()
 {
 	animation_ = std::make_unique<AnimationController>(transform_.modelId);
+	
+	animation_->AddFromOther(ResourceManager::SRC::ANIME_PL_RF_IDLE, 0, 30.0f);
 
-	animation_->AddFromOther(ResourceManager::SRC::ANIME_PL_RF_IDLE, 0, 30.0f,
-		AnimationController::BASE);
+	animation_->AddFromOther(ResourceManager::SRC::ANIME_UN_DEATH, 0, 40.0f,
+		AnimationController::MASTER);
 	animation_->AddFromOther(ResourceManager::SRC::ANIME_PL_RF_WALK_F, 0, 40.0f,
 		AnimationController::FULL_BODY);
 	animation_->AddFromOther(ResourceManager::SRC::ANIME_PL_RF_WALK_FL, 0, 30.0f,
@@ -125,8 +127,6 @@ void Player::InitOther()
 
 void Player::Move()
 {
-	if (!isAlive_) return;
-
 	auto dt = scnMng_.GetDeltaTime();
 
 	// •Ê–¼
@@ -240,6 +240,15 @@ void Player::AnimationSwitch()
 {
 	auto& ins = InputManager::GetInstance();
 	using tag = InputManager::TAGS;
+
+	if (hp_ <= 0.0f)
+	{
+		animation_->Play(ResourceManager::SRC::ANIME_UN_DEATH, 0, false, 1.0f, 1.0f, false);
+
+		if (!animation_->IsPlaying(ResourceManager::SRC::ANIME_UN_DEATH, 0)) isAlive_ = false;
+
+		return;
+	}
 
 	if (inv_->GetReloadProg())
 	{

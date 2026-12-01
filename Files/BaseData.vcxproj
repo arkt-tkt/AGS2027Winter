@@ -22,6 +22,7 @@
     <ClCompile Include="src\Manager\ItemManager.cpp" />
     <ClCompile Include="src\Object\Actor\Character\Inventory.cpp" />
     <ClCompile Include="src\Object\Common\AnimationController.cpp" />
+    <ClCompile Include="src\Scene\GameScene\BuyMenu.cpp" />
     <ClCompile Include="src\Scene\PauseLayer\PauseLayer.cpp" />
     <ClCompile Include="src\Algorithm\PathFind.cpp" />
     <ClCompile Include="src\Object\Actor\Stage\Resupply.cpp" />
@@ -66,6 +67,7 @@
     <ClInclude Include="src\Manager\ItemManager.h" />
     <ClInclude Include="src\Object\Actor\Character\Inventory.h" />
     <ClInclude Include="src\Object\Common\AnimationController.h" />
+    <ClInclude Include="src\Scene\GameScene\BuyMenu.h" />
     <ClInclude Include="src\Scene\PauseLayer\PauseLayer.h" />
     <ClInclude Include="src\Algorithm\PathFind.h" />
     <ClInclude Include="src\Object\Actor\Stage\CapturePoint.h" />

@@ -73,7 +73,7 @@ public:
 protected:
 	static constexpr const char* FIREMODE_LABEL_AUTO = "AUTO";
 	static constexpr const char* FIREMODE_LABEL_AUTO_ALT = "ADVERSE";
-	static constexpr const char* FIREMODE_LABEL_BURST = " BR";
+	static constexpr const char* FIREMODE_LABEL_BURST = "R. BURST";
 	static constexpr const char* FIREMODE_LABEL_SEMI = "SEMI";
 	static constexpr Position3 HAND_OFFSET = { 3.5f, 22.5f, -12.0f };
 

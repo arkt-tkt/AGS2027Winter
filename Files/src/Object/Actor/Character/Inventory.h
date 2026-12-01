@@ -16,7 +16,7 @@ public:
 		SLOT_BATTERY,
 		SLOT_AUXILIARY1,
 		SLOT_AUXILIARY2,
-		SLOT_MAX
+		MAX
 	};
 
 	Inventory(Player* player);
@@ -37,6 +37,7 @@ public:
 	const std::pair<const int&, const int&> GetAmmo() { return inv_[nowSlot_]->GetAmmo(); }
 	const std::string& GetFiremodeLabel() { return inv_[nowSlot_]->GetFiremodeLabel(); }
 	const ItemBase::ItemData& GetData() { return inv_[nowSlot_]->GetData(); }
+	const ItemBase::ItemData& GetSlotData(SLOT slot);
 
 	void Switch(SLOT slot);
 	void Add(SLOT slot, const std::string& name, bool replace = false);
@@ -44,6 +45,7 @@ public:
 private:
 	Player* const player_;
 	std::map<SLOT, std::unique_ptr<ItemBase>> inv_;
+	ItemBase::ItemData dummy_;
 
 	std::vector<std::weak_ptr<Collider3D>> sharedAwayCol_;
 

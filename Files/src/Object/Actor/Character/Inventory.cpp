@@ -40,7 +40,7 @@ void Inventory::Update()
 		while (true)
 		{
 			SLOT nextSlot = static_cast<SLOT>
-				((static_cast<int>(nowSlot_) + 1) % static_cast<int>(SLOT::SLOT_MAX));
+				((static_cast<int>(nowSlot_) + 1) % static_cast<int>(SLOT::MAX));
 
 			if (inv_[nextSlot] != nullptr)
 			{
@@ -56,7 +56,7 @@ void Inventory::Update()
 		while (true)
 		{
 			SLOT nextSlot = static_cast<SLOT>
-				((static_cast<int>(SLOT::SLOT_MAX) + static_cast<int>(nowSlot_) - 1) % static_cast<int>(SLOT::SLOT_MAX));
+				((static_cast<int>(SLOT::MAX) + static_cast<int>(nowSlot_) - 1) % static_cast<int>(SLOT::MAX));
 
 			if (inv_[nextSlot] != nullptr)
 			{
@@ -114,9 +114,17 @@ void Inventory::Release()
 	inv_.clear();
 }
 
+const ItemBase::ItemData& Inventory::GetSlotData(SLOT slot)
+{
+	auto it = inv_.find(slot);
+	if (it == inv_.end()) return dummy_;
+
+	return inv_[slot]->GetData();
+}
+
 void Inventory::Switch(SLOT slot)
 {
-	if (slot == SLOT::SLOT_MAX) return;
+	if (slot == SLOT::MAX) return;
 	if (slot == nowSlot_) return;
 	if (inv_[slot] == nullptr) return;
 	if (inv_[slot]->IsFiring()) return;

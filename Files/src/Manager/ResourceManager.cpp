@@ -73,6 +73,8 @@ void ResourceManager::Init()
 	resourcesMap_.emplace(SRC::MODEL_ENEMY_ARMOR, std::move(res));
 
 	// アニメーション
+	res = std::make_unique<RES>(RES_T::MODEL, "Chara/Animation/Falling_Back_Death.mv1");
+	resourcesMap_.emplace(SRC::ANIME_UN_DEATH, std::move(res));
 	res = std::make_unique<RES>(RES_T::MODEL, "Chara/Animation/rifle_aiming_idle.mv1");
 	resourcesMap_.emplace(SRC::ANIME_PL_RF_IDLE, std::move(res));
 	res = std::make_unique<RES>(RES_T::MODEL, "Chara/Animation/walking.mv1");

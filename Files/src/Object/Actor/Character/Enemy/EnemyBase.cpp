@@ -102,6 +102,9 @@ void EnemyBase::InitAnim()
 	animation_ = std::make_unique<AnimationController>(transform_.modelId);
 
 	animation_->AddFromOther(ResourceManager::SRC::ANIME_EN_IDLE, 0, 30.0f);
+
+	animation_->AddFromOther(ResourceManager::SRC::ANIME_UN_DEATH, 0, 40.0f,
+		AnimationController::MASTER);
 	animation_->AddFromOther(ResourceManager::SRC::ANIME_EN_MOVE, 0, 30.0f * baseStats_.movement / 160.0f,
 		AnimationController::PARTS::FULL_BODY);
 	animation_->AddFromOther(ResourceManager::SRC::ANIME_EN_JUMP, 0, 30.0f,
@@ -208,6 +211,15 @@ void EnemyBase::LateMove()
 
 void EnemyBase::AnimationSwitch()
 {
+	if (hp_ <= 0.0f)
+	{
+		animation_->Play(ResourceManager::SRC::ANIME_UN_DEATH, 0, false, 1.0f, 1.0f, false);
+
+		if (!animation_->IsPlaying(ResourceManager::SRC::ANIME_UN_DEATH, 0)) isAlive_ = false;
+
+		return;
+	}
+
 	if (isLanding_)
 	{
 		animation_->Stop(ResourceManager::SRC::ANIME_EN_JUMP, 0);

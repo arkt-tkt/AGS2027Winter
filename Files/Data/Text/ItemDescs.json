@@ -31,7 +31,7 @@
 		"Name": "N3-A Regenerative Stim",
 		"Description": "HPを回復する。"
 	},
-	"Batt_Normal": {
+	"Batt_Standard": {
 		"Name": "Charged Battery",
 		"Description": "シールドを回復する。"
 	}

@@ -23,11 +23,6 @@ void SceneManager::Update()
 	// Faderの更新
 	fader_->Update();
 
-	if (sceneList_.back()->GetMyScene() == SceneBase::SCENE::GAME)
-		InputManager::GetInstance().SetMouseVisibility(false); // 隠してロックする
-	else
-		InputManager::GetInstance().SetMouseVisibility(true); // 表示してフリーに
-
 	// Faderの状態を確認して次に進む／スキップする
 	if (!CheckFader())
 	{
@@ -266,6 +261,8 @@ void SceneManager::DoChangeScene(SceneBase::SCENE scene)
 			if (sceneList_.back()->GetMyScene() == scene)
 			{
 				sceneList_.back()->ResetNextScene();
+				_MouseDisp();
+
 				return;
 			}
 
@@ -295,14 +292,25 @@ void SceneManager::DoChangeScene(SceneBase::SCENE scene)
 
 	if (ret != nullptr)
 	{
-		ret->Assign(scene, var);
-		ret->Init();
-		sceneList_.push_back(std::move(ret));
+		const auto& scnPtr = sceneList_.emplace_back(std::move(ret)).get();
+
+		_MouseDisp();
+
+		scnPtr->Assign(scene, var);
+		scnPtr->Init();
 
 		nextSceneVariable_ = 0u;
 	}
 
 	return;
+}
+
+void SceneManager::_MouseDisp()
+{
+	if (sceneList_.back()->GetMyScene() == SceneBase::SCENE::GAME)
+		InputManager::GetInstance().SetMouseVisibility(false);
+	else
+		InputManager::GetInstance().SetMouseVisibility(true);
 }
 
 unsigned int SceneManager::GetNextSceneVariable() const
