@@ -108,16 +108,23 @@ void GameScene::Update()
 
     _StageProgress();
 
-    if (input.CheckDownMap(
-        player_->GetInputNumber(), InputManager::TAGS::VIEW_CHANGE_MODE))
+    if (player_->GetHP() > 0.0f)
     {
-        scnMng_.GetCameraPtr().SwitchFollowMode();
-    }
+        if (input.CheckDownMap(
+            player_->GetInputNumber(), InputManager::TAGS::VIEW_CHANGE_MODE))
+        {
+            scnMng_.GetCameraPtr().SwitchFollowMode();
+        }
 
-    if (input.CheckDownMap(
-        player_->GetInputNumber(), InputManager::TAGS::VIEW_SWITCH_SIDE))
+        if (input.CheckDownMap(
+            player_->GetInputNumber(), InputManager::TAGS::VIEW_SWITCH_SIDE))
+        {
+            scnMng_.GetCameraPtr().SwitchCameraSide();
+        }
+    }
+    else
     {
-        scnMng_.GetCameraPtr().SwitchCameraSide();
+        scnMng_.GetCameraPtr().ChangeCameraMode(Camera::MODE::FOLLOW_FP);
     }
 
     ProjectileManager::GetInstance().Update();
@@ -151,12 +158,12 @@ void GameScene::Draw()
 
     EnemyManager::GetInstance().Draw();
 
-    player_->Draw();
-
     ProjectileManager::GetInstance().Draw();
 
     //DrawEffekseer3D_End();
     DrawEffekseer3D();
+
+    player_->Draw();
 
     if (godMode_) return;
 

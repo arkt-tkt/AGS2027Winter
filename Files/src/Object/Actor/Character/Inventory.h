@@ -38,6 +38,7 @@ public:
 	const std::string& GetFiremodeLabel() { return inv_[nowSlot_]->GetFiremodeLabel(); }
 	const ItemBase::ItemData& GetData() { return inv_[nowSlot_]->GetData(); }
 	const ItemBase::ItemData& GetSlotData(SLOT slot);
+	std::pair<float&, float&> GetZoom() { return { zoomMult_, zoomLerp_ }; }
 
 	void Switch(SLOT slot);
 	void Add(SLOT slot, const std::string& name, bool replace = false);
@@ -51,5 +52,7 @@ private:
 
 	SLOT nowSlot_;
 	bool isActed_ = false;
+	float zoomMult_ = 1.0f;
+	float zoomLerp_ = 0.0f;
 
 };

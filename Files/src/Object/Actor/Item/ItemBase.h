@@ -6,26 +6,23 @@
 #include "../ActorBase3D.h"
 
 class CharacterBase3D;
+class Inventory;
 
 class ItemBase : public ActorBase3D
 {
 public:
-	enum class SHOT_TYPE
-	{
-		FULL_AUTO = -1,
-		SEMI_AUTO = 1,
-	};
-
 	struct ItemData
 	{
 		std::string name = "_NAME_";
 		std::string description = "_DESC_";
 
 		int type = 0;
+		int slot = 0;
 		int model = 0;
 		Vector3 scale = { 1.0f, 1.0f, 1.0f };
 		Vector3 offset = { 0.0f, 0.0f, 0.0f };
 		Vector3 muzzle = { 0.0f, 0.0f, 0.0f };
+		Vector3 sight = { 0.0f, 0.0f, 0.0f };
 
 		int price = 200;
 		float movement = 1.0f;
@@ -49,7 +46,8 @@ public:
 		int script = -1;
 	};
 
-	ItemBase(CharacterBase3D* parent, ItemData data) : parent_(*parent), baseData_(data) {}
+	ItemBase(CharacterBase3D* parent, ItemData data) :
+		parent_(*parent), baseData_(data) {}
 
 	void Update() override;
 	void LateUpdate() override;
@@ -67,6 +65,7 @@ public:
 	const std::pair<const int&, const int&> GetAmmo() const { return { ammoClip_, ammoReserve_ }; }
 	const std::string& GetFiremodeLabel() const { return firemodeLabel_; }
 	const ItemData& GetData() const { return baseData_; }
+	const Vector3& GetSightPos() const { return sightPos_; }
 	bool IsFiring() const { return fireCount_ < fireCountTarget_; }
 	float GetReloadProg() const;
 
@@ -80,6 +79,7 @@ protected:
 	CharacterBase3D& parent_;
 
 	Vector3 muzzlePos_;
+	Vector3 sightPos_;
 
 	ItemData baseData_;
 
@@ -89,7 +89,6 @@ protected:
 	int ammoReserve_;
 	float shotTimer_ = 0.0f;
 	float reloadProg_ = 0.0f;
-	float adsRatio_ = 0.0f;
 
 	bool muzzleLock_ = false;
 	unsigned int firemode_ = 0u;

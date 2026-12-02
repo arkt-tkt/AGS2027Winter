@@ -14,13 +14,6 @@
 
 void ItemBase::Update()
 {
-	auto dt = SceneManager::GetInstance().GetDeltaTime();
-
-	if (shotTimer_ > 0.0f)
-	{
-		shotTimer_ -= dt;
-	}
-
 	// 座標
 	auto lPos = VScale(Vec3ToVEC(HAND_OFFSET), 0.4f);
 	auto oPos = MV1GetFramePosition(parent_.GetTransform().modelId, 35);
@@ -28,8 +21,9 @@ void ItemBase::Update()
 	auto pos = VTransformSR(lPos, lwMat);
 	transform_.position = VECToVec3(VAdd(oPos, pos));
 
-	// 銃口の位置を取得しておく
 	muzzlePos_ = transform_.position + Quaternion().Euler(transform_.rotation) * baseData_.muzzle;
+
+	sightPos_ = transform_.position + Quaternion().Euler(transform_.rotation) * baseData_.sight;
 
 	for (auto it = muzzleFlash_.begin(); it != muzzleFlash_.end(); )
 	{
@@ -43,6 +37,15 @@ void ItemBase::Update()
 			muzzlePos_.x, muzzlePos_.y, muzzlePos_.z);
 
 		++it;
+	}
+
+	if (parent_.GetHP() <= 0.0f) return;
+
+	auto dt = SceneManager::GetInstance().GetDeltaTime();
+
+	if (shotTimer_ > 0.0f)
+	{
+		shotTimer_ -= dt;
 	}
 
 	if (fireCount_ > 0 && fireCount_ < fireCountTarget_)
@@ -185,38 +188,37 @@ bool ItemBase::Main(int pad_num, InputManager::TAGS tag)
 bool ItemBase::Sub(int pad_num, InputManager::TAGS tag)
 {
 	auto ret = false;
-	auto zoom = scnMng_.GetCameraPtr().GetZoom();
+	float mult, lerp;
+	scnMng_.GetCameraPtr().GetZoom(mult, lerp);
 	auto dt = scnMng_.GetDeltaTime();
 
+	auto lerpPerSec = 1.0f / baseData_.aimDown;
 	auto zoomPerSec = (baseData_.zoom - 1.0f) / baseData_.aimDown;
 
 	// ADS処理
-	if (reloadProg_)
+	if (baseData_.type == 0 && !reloadProg_ &&
+		InputManager::GetInstance().CheckNowMap(pad_num, tag))
 	{
-		adsRatio_ = 0.0f;
-	}
-	else if (InputManager::GetInstance().CheckNowMap(pad_num, tag))
-	{
-		adsRatio_ = (std::min)(adsRatio_ + zoomPerSec * dt, 1.0f);
+		lerp = (std::min)(lerp + lerpPerSec * dt, 1.0f);
 		ret = true;
 	}
 	else
 	{
-		adsRatio_ = (std::max)(adsRatio_ - zoomPerSec * dt, 0.0f);
+		lerp = (std::max)(lerp - lerpPerSec * dt, 0.0f);
 	}
 
-	auto targetZoom = MathUtil::Lerp(1.0f, baseData_.zoom, adsRatio_);
+	auto targetZoom = MathUtil::Lerp(1.0f, baseData_.zoom, lerp);
 
-	if (zoom > targetZoom)
+	if (mult > targetZoom)
 	{
-		zoom = (std::max)(zoom - zoomPerSec * 2.0f * dt, targetZoom);
+		mult = (std::max)(mult - zoomPerSec * 2.0f * dt, targetZoom);
 	}
-	else if (zoom < targetZoom)
+	else if (mult < targetZoom)
 	{
-		zoom = (std::min)(zoom + zoomPerSec * 2.0f * dt, targetZoom);
+		mult = (std::min)(mult + zoomPerSec * 2.0f * dt, targetZoom);
 	}
 
-	scnMng_.GetCameraPtr().SetZoom(zoom);
+	scnMng_.GetCameraPtr().SetZoom(mult, lerp);
 
 	return ret;
 }
@@ -250,13 +252,18 @@ void ItemBase::CycleFiremode()
 
 void ItemBase::Refill()
 {
-	ammoReserve_ = baseData_.reserve;
+	if (baseData_.type == 0)
+	{
+		ammoReserve_ = baseData_.reserve;
+	}
+	else
+	{
+		ammoClip_ = baseData_.clipSize;
+	}
 }
 
 void ItemBase::Switch()
 {
-	adsRatio_ = 0.0f;
-
 	for (auto it = muzzleFlash_.begin(); it != muzzleFlash_.end(); ++it)
 	{
 		StopEffekseer3DEffect(*it);
@@ -347,10 +354,14 @@ void ItemBase::TurnVisual()
 	auto pos = VTransformSR(lPos, lwMat);
 	transform_.position = VECToVec3(VAdd(oPos, pos));
 
-	auto basePos = VECToVec3(MV1GetFramePosition(parent_.GetTransform().modelId, 35));
+	muzzlePos_ = transform_.position + Quaternion().Euler(transform_.rotation) * baseData_.muzzle;
+
+	sightPos_ = transform_.position + Quaternion().Euler(transform_.rotation) * baseData_.sight;
+
+	auto basePos = sightPos_;
 	Vector3 forward;
 
-	if (reloadProg_)
+	if (reloadProg_ && parent_.GetHP() <= 0.0f)
 	{
 		// ※行列はジンバルロックか何かを起こしてそうだったので、
 		// 多少強引だがLookRotation関数で銃口の方向を向かせる
@@ -384,7 +395,9 @@ void ItemBase::_Shoot()
 		baseData_.recoilShake.z * rng.GetRandReal(-1.0f, 1.0f)
 	};
 
-	auto kMult = 1.0f - adsRatio_ * 0.35f;
+	float zoom, lerp;
+	scnMng_.GetCameraPtr().GetZoom(zoom, lerp);
+	auto kMult = 1.0f - lerp * 0.35f;
 
 	scnMng_.GetCameraPtr().Kick((baseData_.recoilKick + recShake) * kMult);
 

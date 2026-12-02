@@ -1,4 +1,5 @@
 #include "../Common/MathUtil.h"
+#include "../Object/Actor/Character/Inventory.h"
 #include "../Utility/Utility.h"
 #include "ResourceManager.h"
 #include "ItemManager.h"
@@ -24,6 +25,20 @@ ItemBase::ItemData ItemManager::GetItemData(const std::string& name) const
 	}
 
 	return ItemBase::ItemData();
+}
+
+const std::map<std::string, ItemBase::ItemData*>&
+ItemManager::GetSlotItemsData(SLOT slot) const
+{
+	auto it = slotData_.find(slot);
+
+	if (it != slotData_.end())
+	{
+		return it->second;
+	}
+
+	static const std::map<std::string, ItemBase::ItemData*> EMPTY_MAP;
+	return EMPTY_MAP;
 }
 
 CharacterBase3D::StatEffects ItemManager::GetScriptData(int num) const
@@ -58,17 +73,23 @@ void ItemManager::_LoadValue()
 	for (auto& [key, data] : rawData.items())
 	{
 		ItemBase::ItemData item;
+		int ci;
 
-		int ci = 0;
-		for (; ci < _countof(TYPE_NAME); ++ci)
+		for (ci = 0; ci < _countof(TYPE_NAME); ++ci)
 		{
 			if (key.find(TYPE_NAME[ci]) != std::string::npos) break;
 		}
-
-		if (ci == _countof(TYPE_NAME))
-			continue;
-
+		if (ci == _countof(TYPE_NAME)) continue;
 		item.type = ci;
+
+		if (!data.contains("Slot")) continue;
+		auto slot = data["Slot"].get<std::string>();
+		for (ci = 0; ci < _countof(SLOT_NAME); ++ci)
+		{
+			if (slot.find(SLOT_NAME[ci]) != std::string::npos) break;
+		}
+		if (ci == _countof(SLOT_NAME)) continue;
+		item.slot = ci;
 
 		std::string keyName = "Model";
 		if (data.contains(keyName))
@@ -119,6 +140,22 @@ void ItemManager::_LoadValue()
 			else
 			{
 				item.muzzle = data[keyName].get<float>();
+			}
+		}
+
+		keyName = "Sight";
+		if (data.contains(keyName))
+		{
+			if (data[keyName].is_array() && data[keyName].size() == 3)
+			{
+				item.sight = Vector3(
+					data[keyName][0].get<float>(),
+					data[keyName][1].get<float>(),
+					data[keyName][2].get<float>());
+			}
+			else
+			{
+				item.sight = data[keyName].get<float>();
 			}
 		}
 
@@ -231,7 +268,9 @@ void ItemManager::_LoadValue()
 			}
 		}
 
-		data_.emplace(key, item);
+		auto ins = data_.emplace(key, item);
+
+		slotData_[(SLOT)item.slot].emplace(key, &ins.first->second);
 	}
 }
 

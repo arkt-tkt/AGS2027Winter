@@ -20,7 +20,9 @@ public:
 	const int& GetPlayerNumber() const { return PLAYER_NUM; }
 	const int& GetInputNumber() const { return INPUT_NUM; }
 
+#ifdef _DEBUG
 	void SetGodMode(bool in) { godMode_ = in; }
+#endif
 
 	Inventory* GetInventoryPtr() const { return inv_.get(); }
 
@@ -41,7 +43,9 @@ private:
 	std::unique_ptr<Inventory> inv_;
 
 	bool sprintSwitch_ = false;
+#ifdef _DEBUG
 	bool godMode_ = false;
+#endif
 
 	void InitParam() override;
 	void InitModel() override;
@@ -50,7 +54,7 @@ private:
 
 	void Move() override;
 	void AnimationSwitch() override;
-	void LateMove() override;
+	void LateProc() override;
 
 	void TurnVisual() override;
 

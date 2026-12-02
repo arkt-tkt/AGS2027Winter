@@ -54,7 +54,7 @@ private:
 	void InitOther() override;
 
 	void Move() override;
-	void LateMove() override;
+	void LateProc() override;
 	void AnimationSwitch() override;
 
 	void CollisionMove() override;

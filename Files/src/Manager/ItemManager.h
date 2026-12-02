@@ -44,27 +44,44 @@ private:
 	virtual ~ItemManager() {}
 
 public:
-	enum TYPE : int
+	enum class TYPE : int
 	{
 		WEAP = 0,
 		THRO,
-		AUXI,
 		BATT,
+		AUXI,
 	};
 
 	static constexpr const char* TYPE_NAME[] =
 	{
-		"Weap_", "Thro_", "Auxi_", "Batt_"
+		"Weap_", "Thro_", "Batt_", "Auxi_"
+	};
+
+	enum class SLOT : int
+	{
+		NONE = -1,
+		PRIMARY,
+		SECONDARY,
+		BATTERY,
+		AUXILIARY,
+	};
+
+	static constexpr const char* SLOT_NAME[] =
+	{
+		"Primary", "Secondary", "Battery", "Auxiliary"
 	};
 
 	void LoadItemData();
 	const std::map<std::string, ItemBase::ItemData>& GetItemsData() const { return data_; }
 	ItemBase::ItemData GetItemData(const std::string& name) const;
+	const std::map<std::string, ItemBase::ItemData*>& GetSlotItemsData(SLOT slot) const;
 
 	CharacterBase3D::StatEffects GetScriptData(int num) const;
 
 private:
 	std::map<std::string, ItemBase::ItemData> data_;
+	std::map<SLOT, std::map<std::string, ItemBase::ItemData*>> slotData_;
+
 	// 効果スクリプト(添え字アクセス必須のため、listは禁止)
 	std::vector<CharacterBase3D::StatEffects> script_;
 

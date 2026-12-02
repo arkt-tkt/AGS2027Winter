@@ -134,8 +134,10 @@ void EnemyBase::Move()
 	transform_.position += velocity_;
 }
 
-void EnemyBase::LateMove()
+void EnemyBase::LateProc()
 {
+	if (hp_ <= 0.0f) return;
+
 	if (!hitWall_)
 	{
 		// Œo˜H’Tõ

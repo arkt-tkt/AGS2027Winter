@@ -1,11 +1,12 @@
 {
 	"Weap_SG553": {
-		"Type": "Weap",
+		"Slot": "Primary",
 		"Category": "AR",
 		"Model": 0,
 		"Scale": 0.036,
 		"Offset": [ 0.0, -1.0, 5.0 ],
 		"Muzzle": [ 0.0, 2.9, 20.5 ],
+		"Sight": [ 0.0, 5.2, -4.0 ],
 		"Price": 200,
 		"Movement": 1.0,
 		"OneHanded": false,
@@ -26,12 +27,13 @@
 		"AimDown": 0.3
 	},
 	"Weap_MP5K": {
-		"Type": "Weap",
+		"Slot": "Primary",
 		"Category": "SMG",
 		"Model": 1,
 		"Scale": 0.22,
 		"Offset": [ -0.5, -3.5, 4.0 ],
 		"Muzzle": [ 0.0, 2.5, 14.0 ],
+		"Sight": [ -0.19, 4.75, -4.0 ],
 		"Price": 200,
 		"Movement": 1.06,
 		"OneHanded": false,
@@ -49,15 +51,16 @@
 		"RecoilKick": [ -0.032, -0.004, 0.0 ],
 		"RecoilShake": [ 0.004, 0.008, 0.015 ],
 		"Zoom": 1.6,
-		"AimDown": 0.25
+		"AimDown": 0.2
 	},
 	"Weap_GL06": {
-		"Type": "Weap",
+		"Slot": "Primary",
 		"Category": "SG",
 		"Model": 2,
 		"Scale": 1.2,
 		"Offset": [ 0.0, 1.0, 4.0 ],
 		"Muzzle": [ 0.0, 2.5, 13.0 ],
+		"Sight": [ 0.0, 6.0, -4.0 ],
 		"Price": 200,
 		"Movement": 1.02,
 		"OneHanded": false,
@@ -78,12 +81,13 @@
 		"AimDown": 0.25
 	},
 	"Weap_Scout": {
-		"Type": "Weap",
+		"Slot": "Primary",
 		"Category": "SR",
 		"Model": 3,
 		"Scale": 4.0,
 		"Offset": [ 0.0, 2.5, 8.0 ],
 		"Muzzle": [ 0.0, 3.1, 26.0 ],
+		"Sight": [ 0.0, 6.4, 5.0 ],
 		"Price": 200,
 		"Movement": 0.98,
 		"OneHanded": false,
@@ -104,12 +108,13 @@
 		"AimDown": 0.4
 	},
 	"Weap_MG3": {
-		"Type": "Weap",
+		"Slot": "Primary",
 		"Category": "MG",
 		"Model": 4,
 		"Scale": 0.38,
 		"Offset": [ 0.0, -1.0, 0.0 ],
 		"Muzzle": [ 0.0, 3.0, 32.0 ],
+		"Sight": [ 0.0, 6.0, 2.0 ],
 		"Price": 200,
 		"Movement": 0.88,
 		"OneHanded": false,
@@ -126,11 +131,11 @@
 		"ReloadTime": 4.5,
 		"RecoilKick": [ -0.04, 0.01, 0.0 ],
 		"RecoilShake": [ 0.001, 0.02, 0.05 ],
-		"Zoom": 2,
-		"AimDown": 0.6
+		"Zoom": 2.0,
+		"AimDown": 0.5
 	},
 	"Weap_MCX": {
-		"Type": "Weap",
+		"Slot": "Primary",
 		"Category": "AR",
 		"Model": 0,
 		"Price": 900,
@@ -149,7 +154,7 @@
 		"ReloadTime": 2.2
 	},
 	"Weap_Glock": {
-		"Type": "Weap",
+		"Slot": "Secondary",
 		"Category": "HG",
 		"Price": 100,
 		"Movement": 1.07,
@@ -167,7 +172,7 @@
 		"ReloadTime": 1.9
 	},
 	"Auxi_ShotHP": {
-		"Type": "Auxi",
+		"Slot": "Auxiliary",
 		"Model": 20,
 		"Scale": 0.004,
 		"Offset": [ 0.0, 2.5, 2.0 ],
@@ -180,7 +185,7 @@
 		"Script": 0
 	},
 	"Batt_Standard": {
-		"Type": "Batt",
+		"Slot": "Battery",
 		"Model": 20,
 		"Price": 100,
 		"Movement": 1.12,

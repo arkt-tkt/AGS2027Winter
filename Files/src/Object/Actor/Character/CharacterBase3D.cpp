@@ -52,18 +52,18 @@ void CharacterBase3D::Update()
 		UpdateColliders();
 	}
 
-	if (hp_ > 0.0f)
+	// ÅIˆ—
 	{
-		// ÅIˆ—
-		{
-			LateMove();
-		}
+		LateProc();
 	}
 }
 
 void CharacterBase3D::LateUpdate()
 {
-	TurnVisual();
+	if (hp_ > 0.0f)
+	{
+		TurnVisual();
+	}
 }
 
 void CharacterBase3D::Draw()

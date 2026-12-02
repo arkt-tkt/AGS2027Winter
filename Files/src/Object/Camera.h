@@ -9,6 +9,9 @@ class Transform3D;
 class Camera
 {
 public:
+	static constexpr float CAMERA_NEAR_RANGE = 1.0f;
+	static constexpr float CAMERA_FAR_RANGE = 2000.0f;
+
 	static constexpr Vector3 LIGHT_DIRECTION = { 0.0f, -1.0f, -0.2f };
 
 	enum class MODE
@@ -39,6 +42,8 @@ public:
 
 	// 追跡するTransformを指定
 	void SetFollowTransform(const Transform3D* = nullptr);
+	// MODE::FOLLOW_FP用
+	void SetSightPosFP(const Vector3& pos);
 	// MODEを変更
 	void ChangeCameraMode(MODE mode);
 	// MODE::FOLLOW_xxを切り替え
@@ -46,9 +51,13 @@ public:
 	// MODE::FOLLOW_xxのカメラ座標X軸を反転
 	void SwitchCameraSide() { isReverseX_ = !isReverseX_; }
 	//
-	void SetZoom(float ratio) { zoomRatio_ = ratio; }
+	void GetZoom(float& mult, float& lerp) const {
+		mult = zoomRatio_; lerp = zoomLerpRatio_; }
 	//
-	float GetZoom() const { return zoomRatio_; }
+	void SetZoom(float mult = 1.0f, float lerp = 0.0f) {
+		zoomRatio_ = mult; zoomLerpRatio_ = lerp; }
+	//
+	void SetNearFar(float c_near = CAMERA_NEAR_RANGE, float c_far = CAMERA_FAR_RANGE);
 	
 	// カメラ領域内に座標点が存在するかどうかを判定
 	bool IsInCameraBounds(Position3 pos);
@@ -62,9 +71,6 @@ public:
 	void StartShake(float intensity, float duration);
 
 private:
-	static constexpr float CAMERA_NEAR_RANGE = 1.0f;
-	static constexpr float CAMERA_FAR_RANGE = 2000.0f;
-
 	static constexpr float FOG_START_RANGE = 1333.0f;
 	static constexpr float FOG_END_RANGE = 2000.0f;
 	static constexpr int FOG_COLOR[3] = { 0x08, 0x00, 0x10 };
@@ -96,6 +102,7 @@ private:
 
 	Vector3 pos_;
 	Vector3 prevPos_;
+	Vector3 sightPosFP_;
 
 	Vector3 targetPos_;
 	Vector3 prevTargetPos_;
@@ -110,10 +117,13 @@ private:
 	float shakeDuration_ = 0.0f;
 	float shakeIntensity_ = 0.0f;
 
+	std::pair<float, float> nearFar_ = { CAMERA_NEAR_RANGE, CAMERA_FAR_RANGE };
+
 	bool isReverseX_ = false;
 	float posLocalX_ = FOLLOW_TP_LOCAL_POS_X;
 
 	float zoomRatio_ = 1.0f;
+	float zoomLerpRatio_ = 0.0f;
 
 	bool mouseCamControl_;
 	float mouseSensitivity_ = MOUSE_SENSITIVITY_INIT;

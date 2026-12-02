@@ -1,4 +1,6 @@
 #include "../../../Manager/ItemManager.h"
+#include "../../../Manager/SceneManager.h"
+#include "../../../Object/Camera.h"
 #include "Player.h"
 #include "Inventory.h"
 
@@ -32,57 +34,67 @@ void Inventory::Update()
 		if (item != nullptr) item->Update();
 	}
 
-	const auto& INS = InputManager::GetInstance();
-	const int INPUT_NUM = player_->GetInputNumber();
-
-	if (INS.CheckDownMap(INPUT_NUM, InputManager::TAGS::WEAPON_SWITCH_F))
+	if (player_->GetHP() > 0.0f)
 	{
-		while (true)
+		SceneManager::GetInstance().GetCameraPtr().SetSightPosFP(
+			inv_[nowSlot_]->GetSightPos());
+
+		const auto& INS = InputManager::GetInstance();
+		const int INPUT_NUM = player_->GetInputNumber();
+
+		if (INS.CheckDownMap(INPUT_NUM, InputManager::TAGS::WEAPON_SWITCH_F))
 		{
-			SLOT nextSlot = static_cast<SLOT>
-				((static_cast<int>(nowSlot_) + 1) % static_cast<int>(SLOT::MAX));
-
-			if (inv_[nextSlot] != nullptr)
+			while (true)
 			{
-				Switch(nextSlot);
-				break;
-			}
+				SLOT nextSlot = static_cast<SLOT>
+					((static_cast<int>(nowSlot_) + 1) % static_cast<int>(SLOT::MAX));
 
-			nowSlot_ = nextSlot;
+				if (inv_[nextSlot] != nullptr)
+				{
+					Switch(nextSlot);
+					break;
+				}
+
+				nowSlot_ = nextSlot;
+			}
 		}
-	}
-	else if (INS.CheckDownMap(INPUT_NUM, InputManager::TAGS::WEAPON_SWITCH_R))
-	{
-		while (true)
+		else if (INS.CheckDownMap(INPUT_NUM, InputManager::TAGS::WEAPON_SWITCH_R))
 		{
-			SLOT nextSlot = static_cast<SLOT>
-				((static_cast<int>(SLOT::MAX) + static_cast<int>(nowSlot_) - 1) % static_cast<int>(SLOT::MAX));
-
-			if (inv_[nextSlot] != nullptr)
+			while (true)
 			{
-				Switch(nextSlot);
-				break;
+				SLOT nextSlot = static_cast<SLOT>
+					((static_cast<int>(SLOT::MAX) + static_cast<int>(nowSlot_) - 1) % static_cast<int>(SLOT::MAX));
+
+				if (inv_[nextSlot] != nullptr)
+				{
+					Switch(nextSlot);
+					break;
+				}
+
+				nowSlot_ = nextSlot;
 			}
-
-			nowSlot_ = nextSlot;
 		}
+
+		isActed_ = false;
+
+		if (INS.CheckDownMap(INPUT_NUM, InputManager::TAGS::RELOAD))
+		{
+			inv_[nowSlot_]->Reload();
+		}
+
+		if (INS.CheckDownMap(INPUT_NUM, InputManager::TAGS::ATTACK_CHANGE))
+		{
+			inv_[nowSlot_]->CycleFiremode();
+		}
+
+		isActed_ = inv_[nowSlot_]->Sub(INPUT_NUM, InputManager::TAGS::ATTACK_SUB) ? true : isActed_;
+
+		isActed_ = inv_[nowSlot_]->Main(INPUT_NUM, InputManager::TAGS::ATTACK_MAIN) ? true : isActed_;
 	}
-
-	isActed_ = false;
-
-	if (INS.CheckDownMap(INPUT_NUM, InputManager::TAGS::RELOAD))
+	else
 	{
-		inv_[nowSlot_]->Reload();
+		SceneManager::GetInstance().GetCameraPtr().SetZoom();
 	}
-
-	if (INS.CheckDownMap(INPUT_NUM, InputManager::TAGS::ATTACK_CHANGE))
-	{
-		inv_[nowSlot_]->CycleFiremode();
-	}
-
-	isActed_ = inv_[nowSlot_]->Sub(INPUT_NUM, InputManager::TAGS::ATTACK_SUB) ? true : isActed_;
-
-	isActed_ = inv_[nowSlot_]->Main(INPUT_NUM, InputManager::TAGS::ATTACK_MAIN) ? true : isActed_;
 }
 
 void Inventory::LateUpdate()
@@ -130,6 +142,7 @@ void Inventory::Switch(SLOT slot)
 	if (inv_[slot]->IsFiring()) return;
 
 	inv_[slot]->Switch();
+
 	nowSlot_ = slot;
 }
 

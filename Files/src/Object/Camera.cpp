@@ -25,6 +25,9 @@ Camera::Camera()
 	mouseCamControl_ = !InputManager::GetInstance().GetMouseVisibility();
 
 	followTarget_ = nullptr;
+
+	// SetDrawScreen 実行時にカメラや描画範囲の設定をリセットしないようにする
+	SetUseSetDrawScreenSettingReset(FALSE);
 }
 
 Camera::~Camera()
@@ -151,6 +154,11 @@ void Camera::SetFollowTransform(const Transform3D* t)
 	ChangeCameraMode(MODE::FOLLOW_FP);
 }
 
+void Camera::SetSightPosFP(const Vector3& pos)
+{
+	sightPosFP_ = pos;
+}
+
 void Camera::ChangeCameraMode(MODE mode)
 {
 	mode_ = mode;
@@ -168,6 +176,12 @@ void Camera::SwitchFollowMode()
 	}
 
 	mode_ = (Camera::MODE)intMode;
+}
+
+void Camera::SetNearFar(float c_near, float c_far)
+{
+	nearFar_ = { c_near, c_far };
+	SetCameraNearFar(nearFar_.first, nearFar_.second);
 }
 
 bool Camera::IsInCameraBounds(Position3 pos)
@@ -195,7 +209,7 @@ void Camera::UpdateDxLibCamera()
 	SetupCamera_Perspective(CAMERA_FOV / zoomRatio_);
 
 	// カメラのNearとFarを設定する
-	SetCameraNearFar(CAMERA_NEAR_RANGE, CAMERA_FAR_RANGE);
+	SetCameraNearFar(nearFar_.first, nearFar_.second);
 
 
 	/// 深度バッファ
@@ -269,9 +283,9 @@ void Camera::UpdateFollowFP()
 	auto fPos = followTarget_->position;
 	auto fNeckPos = VECToVec3(MV1GetFramePosition(followTarget_->modelId, 5));
 
-	targetPos_ = fNeckPos + qRot * Vector3(-3, 5, 500);
+	targetPos_ = fNeckPos + qRot * Position3(0, 0, 500);
 
-	pos_ = fNeckPos + qRot * Vector3(-3, 5, 8);
+	pos_ = Lerp(fNeckPos + qRot * Position3(-3, 5, 8), sightPosFP_, zoomLerpRatio_);
 }
 
 void Camera::UpdateAngles()

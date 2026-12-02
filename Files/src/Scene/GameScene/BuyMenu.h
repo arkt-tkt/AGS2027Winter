@@ -6,6 +6,18 @@
 #include "../../Object/Actor/Item/ItemBase.h"
 #include "../../Object/Actor/Character/Inventory.h"
 
+struct Button
+{
+	std::string id;
+	std::string label;
+	Vector2 min;
+	Vector2 max;
+	Vector2 textPos;
+
+	bool CheckHit(Vector2 point, Vector2 offset = { 0.0f, 0.0f }) const;
+	void Draw(Vector2 offset = { 0.0f, 0.0f }) const;
+};
+
 class Player;
 
 class BuyMenu
@@ -28,36 +40,36 @@ private:
 		"ï‚èïëïîı 2",
 	};
 
-	static constexpr Vector2 INV_SLOT_BUTTON_MIN = { 60, 500 };
-	static constexpr Vector2 INV_SLOT_BUTTON_MAX = { INV_SLOT_BUTTON_MIN.x + 480, INV_SLOT_BUTTON_MIN.y + 100 };
+	static constexpr Vector2 TEXT_OFFSET = { 8, 8 };
+
+	static constexpr Vector2 INVENTORY_BUTTON_MIN = { 60, 500 };
+	static constexpr Vector2 INVENTORY_BUTTON_MAX = { INVENTORY_BUTTON_MIN.x + 480, INVENTORY_BUTTON_MIN.y + 100 };
+
+	static constexpr Vector2 BUY_BUTTON_MIN = { 1200, 500 };
+	static constexpr Vector2 BUY_BUTTON_MAX = { BUY_BUTTON_MIN.x + 480, BUY_BUTTON_MIN.y + 100 };
+
+	static constexpr Vector2 CANCEL_BUTTON_MIN = { 1380, 500 };
+	static constexpr Vector2 CANCEL_BUTTON_MAX = { CANCEL_BUTTON_MIN.x + 480, CANCEL_BUTTON_MIN.y + 100 };
 
 	static constexpr float LINEUP_BUTTON_OFFSET_MIN_Y = 40;
 	static constexpr Vector2 LINEUP_BUTTON_SIZE = { 800, 180 };
 	static constexpr Vector2 LINEUP_BUTTON_OFFSET = { -LINEUP_BUTTON_SIZE.x * 0.5f, 40 };
-	static constexpr Vector2 LINEUP_TEXT_OFFSET = { 8, 8 };
-
-	struct Button
-	{
-		std::string id;
-		std::string label;
-		Vector2 min;
-		Vector2 max;
-		Vector2 textPos;
-
-		bool CheckHit(Vector2 point, Vector2 offset = { 0.0f, 0.0f }) const;
-		void Draw(Vector2 offset = { 0.0f, 0.0f }) const;
-	};
 
 	std::weak_ptr<Player> player_;
 
 	Inventory::SLOT buySlot_ = Inventory::SLOT::SLOT_PRIMARY1;
 	ItemBase::ItemData slotData_;
+	
 	Button slotButton_;
+	Button buyButton_;
+	Button cancelButton_;
+
 	bool isActive_ = false;
 	Vector2 lineUpOffset_;
 
 	std::list<Button> buyList_;
 
 	void _Init();
+	void _ChangeSlot(Inventory::SLOT slot);
 
 };

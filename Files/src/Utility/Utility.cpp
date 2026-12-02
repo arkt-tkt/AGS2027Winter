@@ -4,7 +4,6 @@
 
 using json = nlohmann::json;
 
-// Shift-JIS -> UTF-8 •ÏŠ·
 std::string Utility::SJIStoUTF8(const std::string& sjis)
 {
     if (sjis.empty()) return "";
@@ -22,7 +21,6 @@ std::string Utility::SJIStoUTF8(const std::string& sjis)
     return utf8;
 }
 
-// UTF-8 -> Shift-JIS •ÏŠ·
 std::string Utility::UTF8toSJIS(const std::string& utf8)
 {
     if (utf8.empty()) return "";

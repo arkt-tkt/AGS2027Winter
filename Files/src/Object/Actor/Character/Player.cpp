@@ -21,6 +21,15 @@ void Player::Draw()
 
 	inv_->Draw();
 
+	if (scnMng_.GetCameraPtr().GetCameraMode() == Camera::MODE::FOLLOW_FP)
+	{
+		MV1SetMeshOpacityRate(transform_.modelId, 0, 0.0f);
+	}
+	else
+	{
+		MV1SetMeshOpacityRate(transform_.modelId, 0, 1.0f);
+	}
+
 	CharacterBase3D::Draw();
 }
 
@@ -178,8 +187,9 @@ void Player::Move()
 
 	const auto SPRINT_MULT = 1.0f + sprintRate_ * (stats_.sprint - 1.0f);
 	auto maxSpd_ = stats_.movement * SPRINT_MULT * dt * inv_->GetData().movement;
-
+#ifdef _DEBUG
 	maxSpd_ *= (godMode_ ? 1.75f : 1.0f);
+#endif
 
 	Vector3 moveSpeed;
 	float dotRate = 0.0f;
@@ -305,7 +315,7 @@ void Player::AnimationSwitch()
 	return;
 }
 
-void Player::LateMove()
+void Player::LateProc()
 {
 	if (!isAlive_) return;
 

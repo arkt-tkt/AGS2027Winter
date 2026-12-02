@@ -16,7 +16,9 @@ public:
     void DrawUI() override;
     bool Release() override;
 
+#ifdef _DEBUG
     bool IsGodMode() const { return godMode_; }
+#endif
 
 private:
     static constexpr float GAUSSIAN_SIGMA_RATIO = 2.57f;
@@ -43,7 +45,9 @@ private:
 
     float surviveTime_ = 0.0f;
 
+#ifdef _DEBUG
     bool godMode_ = false;
+#endif
 
     void _StageProgress();
     void _PostEffect();

@@ -125,5 +125,5 @@ protected:
 	bool CheckLOS(int away_model_id);
 
 	// ‚»‚Ì‘¼‰ºˆÊƒNƒ‰ƒX‚Ìˆ—
-	virtual void LateMove() {}
+	virtual void LateProc() {}
 };

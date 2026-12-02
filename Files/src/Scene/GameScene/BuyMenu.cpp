@@ -9,26 +9,17 @@ BuyMenu::BuyMenu(std::weak_ptr<Player> player)
 	:
 	player_(player)
 {
-	Vector2 lineupOffset = { Application::RESOLUTION_WIDTH / 2.0f, 0.0f };
-	auto& items = ItemManager::GetInstance().GetItemsData();
-
-	for (const auto& [key, value] : items)
-	{
-		auto& elem = buyList_.emplace_back();
-
-		elem.id = key;
-		elem.label = value.name + "\n$ " + std::to_string(value.price) + "\n\n" + value.description;
-
-		elem.min = lineupOffset + LINEUP_BUTTON_OFFSET;
-		elem.max = lineupOffset + LINEUP_BUTTON_OFFSET + LINEUP_BUTTON_SIZE;
-		elem.textPos = elem.min + LINEUP_TEXT_OFFSET;
-	}
-
-	slotButton_.min = INV_SLOT_BUTTON_MIN;
-	slotButton_.max = INV_SLOT_BUTTON_MAX;
-	slotButton_.textPos = slotButton_.min + LINEUP_TEXT_OFFSET;
-
 	_Init();
+
+	_ChangeSlot(buySlot_);
+
+	slotButton_.min = INVENTORY_BUTTON_MIN;
+	slotButton_.max = INVENTORY_BUTTON_MAX;
+	slotButton_.textPos = slotButton_.min + TEXT_OFFSET;
+
+	cancelButton_.min = CANCEL_BUTTON_MIN;
+	cancelButton_.max = CANCEL_BUTTON_MAX;
+	cancelButton_.textPos = cancelButton_.min + TEXT_OFFSET;
 }
 
 void BuyMenu::Update()
@@ -46,15 +37,22 @@ void BuyMenu::Update()
 	if (InputManager::GetInstance().CheckDownMap(
 		player_.lock()->GetInputNumber(), InputManager::TAGS::SYSTEM_OK))
 	{
-		if (slotButton_.CheckHit(InputManager::GetInstance().GetMousePos()))
+		auto mPos = InputManager::GetInstance().GetMousePos();
+
+		if (slotButton_.CheckHit(mPos))
+		{
+			_ChangeSlot((Inventory::SLOT)(((int)buySlot_ + 1) % (int)Inventory::SLOT::MAX));
+
+			slotData_ = player_.lock()->GetInventoryPtr()->GetSlotData(buySlot_);
+		}
+
+		if (cancelButton_.CheckHit(mPos))
 		{
 			isActive_ = false;
 
 			InputManager::GetInstance().SetMouseVisibility(false);
 		}
 	}
-
-	slotData_ = player_.lock()->GetInventoryPtr()->GetSlotData(buySlot_);
 }
 
 void BuyMenu::Draw()
@@ -68,6 +66,9 @@ void BuyMenu::Draw()
 
 	slotButton_.label = std::string("w“üæ: ") + INV_SLOT_NAME[(int)buySlot_] + "\n\n  " + slotData_.name;
 	slotButton_.Draw();
+
+	cancelButton_.label = "ƒLƒƒƒ“ƒZƒ‹";
+	cancelButton_.Draw();
 	
 	float yOffset = LINEUP_BUTTON_OFFSET_MIN_Y;
 	for (Button elem : buyList_)
@@ -87,12 +88,51 @@ void BuyMenu::Activate()
 
 void BuyMenu::_Init()
 {
-	buySlot_ = Inventory::SLOT::SLOT_PRIMARY1;
-
 	Activate();
 }
 
-bool BuyMenu::Button::CheckHit(Vector2 point, Vector2 offset) const
+void BuyMenu::_ChangeSlot(Inventory::SLOT slot)
+{
+	buySlot_ = slot;
+	slotData_ = player_.lock()->GetInventoryPtr()->GetSlotData(buySlot_);
+
+	ItemManager::SLOT slotType = ItemManager::SLOT::NONE;
+	switch (buySlot_)
+	{
+	case Inventory::SLOT::SLOT_PRIMARY1:
+	case Inventory::SLOT::SLOT_PRIMARY2:
+		slotType = ItemManager::SLOT::PRIMARY;
+		break;
+	case Inventory::SLOT::SLOT_SECONDARY:
+		slotType = ItemManager::SLOT::SECONDARY;
+		break;
+	case Inventory::SLOT::SLOT_BATTERY:
+		slotType = ItemManager::SLOT::BATTERY;
+		break;
+	case Inventory::SLOT::SLOT_AUXILIARY1:
+	case Inventory::SLOT::SLOT_AUXILIARY2:
+		slotType = ItemManager::SLOT::AUXILIARY;
+		break;
+	}
+
+	Vector2 lineupOffset = { Application::RESOLUTION_WIDTH / 2.0f, 0.0f };
+	auto& items = ItemManager::GetInstance().GetSlotItemsData(slotType);
+	buyList_.clear();
+
+	for (const auto& [key, value] : items)
+	{
+		auto& elem = buyList_.emplace_back();
+
+		elem.id = key;
+		elem.label = value->name + "\n$ " + std::to_string(value->price) + "\n\n" + value->description;
+
+		elem.min = lineupOffset + LINEUP_BUTTON_OFFSET;
+		elem.max = lineupOffset + LINEUP_BUTTON_OFFSET + LINEUP_BUTTON_SIZE;
+		elem.textPos = elem.min + TEXT_OFFSET;
+	}
+}
+
+bool Button::CheckHit(Vector2 point, Vector2 offset) const
 {
 	Vector2 minOffset = min + offset;
 	Vector2 maxOffset = max + offset;
@@ -101,7 +141,7 @@ bool BuyMenu::Button::CheckHit(Vector2 point, Vector2 offset) const
 		point.y >= minOffset.y && point.y <= maxOffset.y);
 }
 
-void BuyMenu::Button::Draw(Vector2 offset) const
+void Button::Draw(Vector2 offset) const
 {
 	Vector2 minOffset = min + offset;
 	Vector2 maxOffset = max + offset;
