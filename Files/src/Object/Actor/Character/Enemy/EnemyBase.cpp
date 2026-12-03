@@ -138,7 +138,7 @@ void EnemyBase::LateProc()
 {
 	if (hp_ <= 0.0f) return;
 
-	if (!hitWall_)
+	if (!hitWall_ && !stop_)
 	{
 		// Œo˜H’Tõ
 		auto pf = enmMng_.GetPathFindPtr().lock();

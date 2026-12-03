@@ -33,6 +33,8 @@ public:
 	float GetReloadProg() { return inv_[nowSlot_]->GetReloadProg(); }
 	bool IsActed() const { return isActed_; }
 
+	const std::map<SLOT, std::unique_ptr<ItemBase>>& GetInventory() const { return inv_; }
+
 	void SetSharedAwayColliders(std::vector<std::weak_ptr<Collider3D>> cols) { sharedAwayCol_ = cols; }
 	const std::pair<const int&, const int&> GetAmmo() { return inv_[nowSlot_]->GetAmmo(); }
 	const std::string& GetFiremodeLabel() { return inv_[nowSlot_]->GetFiremodeLabel(); }

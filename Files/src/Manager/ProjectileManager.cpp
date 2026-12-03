@@ -1,5 +1,8 @@
 #include "../Common/DxLibUtil.h"
 #include "../Common/MathUtil.h"
+#include "../Utility/RNG.h"
+#include "../Application.h"
+#include "ResourceManager.h"
 #include "SceneManager.h"
 #include "ProjectileManager.h"
 
@@ -49,7 +52,15 @@ void ProjectileManager::Update()
 	{
 		(*it).timer -= dt;
 		if ((*it).timer <= 0.0f) it = popUps_.erase(it);
-		else ++it;
+		else
+		{
+			auto rate = (*it).timer / POP_UP_TIMER;
+
+			(*it).pos += (*it).vel * dt * rate;
+			(*it).vel.y -= (*it).grav * dt * rate;
+
+			++it;
+		}
 	}
 }
 
@@ -63,6 +74,8 @@ void ProjectileManager::Draw()
 
 void ProjectileManager::DrawUI()
 {
+	auto fId = ResourceManager::GetInstance().Load(ResourceManager::SRC::FONT_GAME).handleId_;
+
 	for (auto& cell : popUps_)
 	{
 		// オーバーレイ表示
@@ -70,8 +83,7 @@ void ProjectileManager::DrawUI()
 
 		if (!SceneManager::GetInstance().GetCameraPtr().IsInCameraBounds(VECToVec3(scPos))) return;
 
-		DrawStringToCenterPos(MathUtil::Round(scPos.x), MathUtil::Round(scPos.y),
-			std::to_string(MathUtil::RoundDown(cell.damage)).c_str(), 0xffffffu);
+		DrawStringToCenterPos(int(scPos.x), int(scPos.y), std::to_string(cell.damage).c_str(), 0xffffffu, fId);
 	}
 }
 
@@ -92,6 +104,15 @@ bool ProjectileManager::CreateProjectile(Projectile::Data dat)
 
 void ProjectileManager::CreateDamagePopUp(const Position3& pos, float damage)
 {
-	PopUpData cell = { POP_UP_TIMER, damage, pos };
-	popUps_.emplace_back(cell);
+	auto& cell = popUps_.emplace_back();
+	cell.timer = POP_UP_TIMER;
+	cell.damage = static_cast<int>(damage);
+	cell.pos = pos;
+
+	auto& rng = Application::GetInstance().GetRNGPointer();
+	cell.vel.x = rng.GetRandReal(-1.0f) * 32.0f;
+	cell.vel.y = rng.GetRandReal(1.0f, 3.0f) * 32.0f;
+	cell.vel.z = rng.GetRandReal(-1.0f) * 32.0f;
+
+	cell.grav = 80.0f;
 }

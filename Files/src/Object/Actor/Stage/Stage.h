@@ -20,6 +20,7 @@ public:
 
 	void Init();
 	void Update();
+	void DrawStatic();
 	void Draw();
 	void DrawUI();
 	void Release();
@@ -32,6 +33,7 @@ public:
 	void SetPlayerPtr(std::weak_ptr<Player> player) { player_ = player; }
 	Player* GetPlayerPtr() const { return player_.lock().get(); }
 	std::shared_ptr<PathFind> GetPathFindPtr() const { return pathFind_; }
+	GameScene* GetGameScenePtr() const { return gameScene_; }
 
 private:
 	static constexpr int CAPTURE_POINT_NUM = 5;

@@ -11,6 +11,7 @@ public:
 		FULL_BODY,
 		UPPER_BODY,
 		LOWER_BODY,
+		ARMS,
 		MASTER,
 	};
 
@@ -36,7 +37,7 @@ public:
 	AnimationController(int model_id);
 	~AnimationController();
 
-	// 更新処理　人力ほぼ100%から繰り出されし華麗なるアニメーションミックスをその目で確かめてみろ！
+	// 更新処理
 	void Update();
 
 	// 登録したモデルからアニメーションを追加
@@ -77,6 +78,7 @@ private:
 
 	int rootFrameIdx_;
 	int upperFrameIdx_;
+	std::pair<int, int> armFrameIdx_;
 	std::pair<int, int> legFrameIdx_;
 
 	std::vector<Animation> animData_;

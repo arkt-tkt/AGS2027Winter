@@ -16,13 +16,15 @@ public:
     void DrawUI() override;
     bool Release() override;
 
+    void ActivateVendorMenu();
+
 #ifdef _DEBUG
     bool IsGodMode() const { return godMode_; }
 #endif
 
 private:
     static constexpr float GAUSSIAN_SIGMA_RATIO = 2.57f;
-    static constexpr float GAUSSIAN_STEPS = 12.0f;
+    static constexpr float GAUSSIAN_STEPS = 7.0f;
     static constexpr float SIGMA_DECREMENT = 0.8f;
 
     static constexpr float SPATIAL_DAMAGE_START = 15.0f;
@@ -37,6 +39,8 @@ private:
 
     std::unique_ptr<PostEffect> gaussian_;
     std::unique_ptr<PostEffect> screenEffect_;
+
+    int shadowMap_;
 
     int effectScreen1Id_;
     int effectScreen2Id_;

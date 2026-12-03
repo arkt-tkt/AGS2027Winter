@@ -82,6 +82,10 @@ bool GameScene::Init()
     screenEffect_->AddConstantBuffer({ 0.25f, 0.25f, 0.25f, false });
     screenEffect_->AddConstantBuffer({ 0.0f, 1.0f, 0.0f, 0.75f });
 
+    shadowMap_ = MakeShadowMap(512 * 8, 512 * 8);
+    SetShadowMapLightDirection(shadowMap_, Vec3ToVEC(Camera::LIGHT_DIRECTION));
+    //SetShadowMapDrawArea(shadowMap_, VGet(-1500, -500, -1500), VGet(1500, 1500, 1500));
+
     return true;
 }
 
@@ -132,11 +136,12 @@ void GameScene::Update()
     stage_->Update();
 
 	EnemyManager::GetInstance().Update();
-
+#ifdef _DEBUG
     player_->SetGodMode(godMode_);
-    player_->Update();
-
+#endif
     buyMenu_->Update();
+
+    player_->Update();
 
     UpdateEffekseer3D();
 
@@ -152,21 +157,39 @@ void GameScene::LateUpdate()
 
 void GameScene::Draw()
 {
-    //DrawEffekseer3D_Begin();
+    ShadowMap_DrawSetup(shadowMap_);
 
+    stage_->DrawStatic();
+    stage_->Draw();
+
+    EnemyManager::GetInstance().Draw();
+
+    player_->Draw();
+
+    ShadowMap_DrawEnd();
+
+    SetUseShadowMap(0, shadowMap_);
+
+    stage_->DrawStatic();
     stage_->Draw();
 
     EnemyManager::GetInstance().Draw();
 
     ProjectileManager::GetInstance().Draw();
 
+    //DrawEffekseer3D_Begin();
     //DrawEffekseer3D_End();
     DrawEffekseer3D();
 
     player_->Draw();
 
-    if (godMode_) return;
+    SetUseShadowMap(0, -1);
 
+    TestDrawShadowMap(shadowMap_, 1720, 880, 1920, 1080);
+
+#ifdef _DEBUG
+    if (godMode_) return;
+#endif
     // ここから画面効果(ポストエフェクト)
     SetDrawScreen(effectScreen1Id_);
 
@@ -227,6 +250,8 @@ void GameScene::DrawUI()
 
 bool GameScene::Release()
 {
+	DeleteShadowMap(shadowMap_);
+
     DeleteGraph(effectScreen1Id_);
     DeleteGraph(effectScreen2Id_);
 
@@ -244,6 +269,11 @@ bool GameScene::Release()
     ItemManager::DeleteInstance();
 
     return true;
+}
+
+void GameScene::ActivateVendorMenu()
+{
+    if (buyMenu_) buyMenu_->Activate();
 }
 
 void GameScene::_StageProgress()

@@ -26,6 +26,7 @@ public:
 
 		int price = 200;
 		float movement = 1.0f;
+		bool oneHanded = false;
 
 		std::vector<int> fireMode = { 1 };
 		int chambering = 0;
@@ -79,6 +80,7 @@ protected:
 	CharacterBase3D& parent_;
 
 	Vector3 muzzlePos_;
+	Vector3 muzzleFrontPos_;
 	Vector3 sightPos_;
 
 	ItemData baseData_;

@@ -48,7 +48,7 @@ void ResourceManager::Init()
 	//resourcesMap_.emplace(SRC::IMAGE, std::move(res));
 	
 	// フォント
-	res = std::make_unique<RES>(RES_T::FONT, "851Gkktt_005.ttf", "851ゴチカクット", 24, -1, 1);
+	res = std::make_unique<RES>(RES_T::DXFONT, "851ゴチカクット_32px_AA.dft", 1);
 	resourcesMap_.emplace(SRC::FONT_GAME, std::move(res));
 
 	// モデル
@@ -77,6 +77,9 @@ void ResourceManager::Init()
 	resourcesMap_.emplace(SRC::ANIME_UN_DEATH, std::move(res));
 	res = std::make_unique<RES>(RES_T::MODEL, "Chara/Animation/rifle_aiming_idle.mv1");
 	resourcesMap_.emplace(SRC::ANIME_PL_RF_IDLE, std::move(res));
+	res = std::make_unique<RES>(RES_T::MODEL, "Chara/Animation/rifle/Rifle Idle.mv1");
+	resourcesMap_.emplace(SRC::ANIME_PL_RF_DOWN, std::move(res));
+
 	res = std::make_unique<RES>(RES_T::MODEL, "Chara/Animation/walking.mv1");
 	resourcesMap_.emplace(SRC::ANIME_PL_RF_WALK_F, std::move(res));
 	res = std::make_unique<RES>(RES_T::MODEL, "Chara/Animation/Walk_Forward_Left.mv1");
@@ -93,12 +96,35 @@ void ResourceManager::Init()
 	resourcesMap_.emplace(SRC::ANIME_PL_RF_WALK_BL, std::move(res));
 	res = std::make_unique<RES>(RES_T::MODEL, "Chara/Animation/Walk_Backward_Right.mv1");
 	resourcesMap_.emplace(SRC::ANIME_PL_RF_WALK_BR, std::move(res));
-	res = std::make_unique<RES>(RES_T::MODEL, "Chara/Animation/Rifle_Run.mv1");
-	resourcesMap_.emplace(SRC::ANIME_PL_RF_DASH_FRONT, std::move(res));
+
+	res = std::make_unique<RES>(RES_T::MODEL, "Chara/Animation/rifle/run/Rifle Run.mv1");
+	resourcesMap_.emplace(SRC::ANIME_PL_RF_RUN_UPPER, std::move(res));
+	res = std::make_unique<RES>(RES_T::MODEL, "Chara/Animation/rifle/run/Run Forward.mv1");
+	resourcesMap_.emplace(SRC::ANIME_PL_RF_RUN_F, std::move(res));
+	res = std::make_unique<RES>(RES_T::MODEL, "Chara/Animation/rifle/run/Run Forward Left.mv1");
+	resourcesMap_.emplace(SRC::ANIME_PL_RF_RUN_FL, std::move(res));
+	res = std::make_unique<RES>(RES_T::MODEL, "Chara/Animation/rifle/run/Run Forward Right.mv1");
+	resourcesMap_.emplace(SRC::ANIME_PL_RF_RUN_FR, std::move(res));
+	res = std::make_unique<RES>(RES_T::MODEL, "Chara/Animation/rifle/run/Run Left.mv1");
+	resourcesMap_.emplace(SRC::ANIME_PL_RF_RUN_L, std::move(res));
+	res = std::make_unique<RES>(RES_T::MODEL, "Chara/Animation/rifle/run/Run Right.mv1");
+	resourcesMap_.emplace(SRC::ANIME_PL_RF_RUN_R, std::move(res));
+	res = std::make_unique<RES>(RES_T::MODEL, "Chara/Animation/rifle/run/Run Backward.mv1");
+	resourcesMap_.emplace(SRC::ANIME_PL_RF_RUN_B, std::move(res));
+	res = std::make_unique<RES>(RES_T::MODEL, "Chara/Animation/rifle/run/Run Backward Left.mv1");
+	resourcesMap_.emplace(SRC::ANIME_PL_RF_RUN_BL, std::move(res));
+	res = std::make_unique<RES>(RES_T::MODEL, "Chara/Animation/rifle/run/Run Backward Right.mv1");
+	resourcesMap_.emplace(SRC::ANIME_PL_RF_RUN_BR, std::move(res));
+
 	res = std::make_unique<RES>(RES_T::MODEL, "Chara/Animation/Rifle_Jump.mv1");
 	resourcesMap_.emplace(SRC::ANIME_PL_RF_JUMP, std::move(res));
 	res = std::make_unique<RES>(RES_T::MODEL, "Chara/Animation/reloading.mv1");
 	resourcesMap_.emplace(SRC::ANIME_PL_RF_RELOAD, std::move(res));
+
+	res = std::make_unique<RES>(RES_T::MODEL, "Chara/Animation/Pistol Aim Idle.mv1");
+	resourcesMap_.emplace(SRC::ANIME_PL_HG_IDLE, std::move(res));
+	res = std::make_unique<RES>(RES_T::MODEL, "Chara/Animation/Pistol Idle.mv1");
+	resourcesMap_.emplace(SRC::ANIME_PL_HG_DOWN, std::move(res));
 
 	res = std::make_unique<RES>(RES_T::MODEL, "Chara/Animation/standing_idle.mv1");
 	resourcesMap_.emplace(SRC::ANIME_EN_IDLE, std::move(res));

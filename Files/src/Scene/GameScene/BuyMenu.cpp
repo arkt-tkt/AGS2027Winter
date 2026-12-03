@@ -17,6 +17,14 @@ BuyMenu::BuyMenu(std::weak_ptr<Player> player)
 	slotButton_.max = INVENTORY_BUTTON_MAX;
 	slotButton_.textPos = slotButton_.min + TEXT_OFFSET;
 
+	basketButton_.min = BASKET_BUTTON_MIN;
+	basketButton_.max = BASKET_BUTTON_MAX;
+	basketButton_.textPos = basketButton_.min + TEXT_OFFSET;
+
+	buyButton_.min = BUY_BUTTON_MIN;
+	buyButton_.max = BUY_BUTTON_MAX;
+	buyButton_.textPos = buyButton_.min + TEXT_OFFSET;
+
 	cancelButton_.min = CANCEL_BUTTON_MIN;
 	cancelButton_.max = CANCEL_BUTTON_MAX;
 	cancelButton_.textPos = cancelButton_.min + TEXT_OFFSET;
@@ -29,9 +37,7 @@ void BuyMenu::Update()
 	if (InputManager::GetInstance().CheckDownMap(
 		player_.lock()->GetInputNumber(), InputManager::TAGS::SYSTEM_NG))
 	{
-		isActive_ = false;
-
-		InputManager::GetInstance().SetMouseVisibility(false);
+		_Deactive();
 	}
 
 	if (InputManager::GetInstance().CheckDownMap(
@@ -46,11 +52,29 @@ void BuyMenu::Update()
 			slotData_ = player_.lock()->GetInventoryPtr()->GetSlotData(buySlot_);
 		}
 
+		if (buyButton_.CheckHit(mPos) && !buyItemId_.empty())
+		{
+			player_.lock()->GetInventoryPtr()->Add(buySlot_, buyItemId_, true);
+
+			_Deactive();
+		}
+
 		if (cancelButton_.CheckHit(mPos))
 		{
-			isActive_ = false;
+			_Deactive();
+		}
 
-			InputManager::GetInstance().SetMouseVisibility(false);
+		float yOffset = LINEUP_BUTTON_OFFSET_MIN_Y;
+		for (const auto& elem : buyList_)
+		{
+			if (elem.CheckHit(mPos, { 0.0f, yOffset }))
+			{
+				buyItemId_ = elem.id;
+				buyItemName_ = elem.label;
+				break;
+			}
+
+			yOffset += LINEUP_BUTTON_SIZE.y + 20.0f;
 		}
 	}
 }
@@ -64,8 +88,16 @@ void BuyMenu::Draw()
 		0x202020u, TRUE);
 	SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0x0);
 
-	slotButton_.label = std::string("w“üæ: ") + INV_SLOT_NAME[(int)buySlot_] + "\n\n  " + slotData_.name;
+	slotButton_.label = std::string("w“üæ: ") + INV_SLOT_NAME[(int)buySlot_];
+	slotButton_.text = "\n  " + slotData_.name;
 	slotButton_.Draw();
+
+	basketButton_.label = std::string("w“ü•i: ");
+	basketButton_.text = "\n  " + buyItemName_;
+	basketButton_.Draw();
+	
+	buyButton_.label = buyItemId_.empty() ? "ƒAƒCƒeƒ€‚ð‘I‘ð‚µ‚Ä‰º‚³‚¢" : "w“ü";
+	buyButton_.Draw();
 
 	cancelButton_.label = "ƒLƒƒƒ“ƒZƒ‹";
 	cancelButton_.Draw();
@@ -82,6 +114,7 @@ void BuyMenu::Draw()
 void BuyMenu::Activate()
 {
 	isActive_ = true;
+	player_.lock()->SetStop(true);
 
 	InputManager::GetInstance().SetMouseVisibility(true);
 }
@@ -124,12 +157,21 @@ void BuyMenu::_ChangeSlot(Inventory::SLOT slot)
 		auto& elem = buyList_.emplace_back();
 
 		elem.id = key;
-		elem.label = value->name + "\n$ " + std::to_string(value->price) + "\n\n" + value->description;
+		elem.label = value->name;
+		elem.text = std::to_string(value->price) + "\n\n" + value->description;
 
 		elem.min = lineupOffset + LINEUP_BUTTON_OFFSET;
 		elem.max = lineupOffset + LINEUP_BUTTON_OFFSET + LINEUP_BUTTON_SIZE;
 		elem.textPos = elem.min + TEXT_OFFSET;
 	}
+}
+
+void BuyMenu::_Deactive()
+{
+	isActive_ = false;
+	player_.lock()->SetStop(false);
+
+	InputManager::GetInstance().SetMouseVisibility(false);
 }
 
 bool Button::CheckHit(Vector2 point, Vector2 offset) const
@@ -155,5 +197,5 @@ void Button::Draw(Vector2 offset) const
 		maxOffset.x, maxOffset.y, 0xffffffu, FALSE);
 
 	DrawFormatStringF(textPos.x + offset.x, textPos.y + offset.y,
-		0xffffffu, label.c_str());
+		0xffffffu, (label + "\n" + text).c_str());
 }

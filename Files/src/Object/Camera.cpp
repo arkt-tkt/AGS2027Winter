@@ -25,9 +25,6 @@ Camera::Camera()
 	mouseCamControl_ = !InputManager::GetInstance().GetMouseVisibility();
 
 	followTarget_ = nullptr;
-
-	// SetDrawScreen 実行時にカメラや描画範囲の設定をリセットしないようにする
-	SetUseSetDrawScreenSettingReset(FALSE);
 }
 
 Camera::~Camera()
@@ -281,11 +278,14 @@ void Camera::UpdateFollowFP()
 	Quaternion qRot = AngleAxis(Vector3(0, 0, 1), nowAngles.z) * AngleAxis(Vector3(1, 0, 0), nowAngles.x) * AngleAxis(Vector3(0, 1, 0), nowAngles.y);
 
 	auto fPos = followTarget_->position;
-	auto fNeckPos = VECToVec3(MV1GetFramePosition(followTarget_->modelId, 5));
 
-	targetPos_ = fNeckPos + qRot * Position3(0, 0, 500);
+	auto fNeckPos = MV1GetFramePosition(followTarget_->modelId, 6);
+	auto fNeckMatrix = MV1GetFrameLocalWorldMatrix(followTarget_->modelId, 6);
+	fPos = VECToVec3(VAdd(fNeckPos, VTransformSR(VGet(7, 12, -9), fNeckMatrix)));
 
-	pos_ = Lerp(fNeckPos + qRot * Position3(-3, 5, 8), sightPosFP_, zoomLerpRatio_);
+	targetPos_ = fPos + qRot * Position3(0, 0, 500);
+
+	pos_ = Lerp(fPos, sightPosFP_, zoomLerpRatio_);
 }
 
 void Camera::UpdateAngles()

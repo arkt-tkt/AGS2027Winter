@@ -31,6 +31,7 @@ public:
 		float attackSpeed = 1.0f;
 		float movement = 120;
 		float sprint = 1.8f;
+		float sprintTrans = 4.0f;
 		float accel = 9.0f; // 加速度
 		float deccel = 9.0f; // 減速度
 	};
@@ -53,6 +54,10 @@ public:
 
 	// 生存フラグを取得
 	virtual const bool& IsAlive() const { return isAlive_; }
+	// ダッシュ状態を取得
+	const float& GetSprintPower() const { return sprintPow_; }
+	// 移動禁止フラグを設定
+	void SetStop(bool stop) { stop_ = stop; }
 	// HPを取得
 	float GetHP() const { return hp_; }
 	// 最大HPを取得
@@ -82,6 +87,10 @@ protected:
 	Stats stats_;
 	// 生存フラグ
 	bool isAlive_ = true;
+	// ダッシュ状態フラグ
+	float sprintPow_ = 0.0f;
+	// 移動禁止フラグ
+	bool stop_ = false;
 
 	// 現在のHP
 	float hp_ = 100.0f;
@@ -98,8 +107,6 @@ protected:
 
 	// 着地状態
 	bool isLanding_ = true;
-	// ダッシュ状態値
-	float sprintRate_ = 0.0f;
 	// 衝突時の対法線平行移動速度をフルスピードで可能にするかどうか
 	bool fullSpeedParallel_ = false;
 

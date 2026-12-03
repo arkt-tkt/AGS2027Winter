@@ -24,7 +24,7 @@ void TitleScene::Update()
 void TitleScene::Draw()
 {
 	std::string message = "Project: UNKNOWN\n";
-    message += "ver. alpha\n";
+    message += "ver. beta\n";
     message += "\n";
 	message += "各決定キーでゲーム画面に移動します　各キャンセルキーでゲームを終了します\n";
 	message += "ゲーム画面中、各キャンセルキーでタイトル画面に戻ります\n";
@@ -45,7 +45,7 @@ void TitleScene::Draw()
     message += "\n";
     message += "約4分間生存すればゲームクリアーです。\n";
 
-    DrawString(100, 100, message.c_str(), 0xffffffu);
+    DrawStringF(TITLE_LOGO.x, TITLE_LOGO.y, message.c_str(), 0xffffffu);
 }
 
 void TitleScene::DrawUI()

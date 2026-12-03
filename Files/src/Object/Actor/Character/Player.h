@@ -40,9 +40,10 @@ private:
 	const int PLAYER_NUM;
 	const int INPUT_NUM;
 
+	bool sprintFlag_ = false;
+
 	std::unique_ptr<Inventory> inv_;
 
-	bool sprintSwitch_ = false;
 #ifdef _DEBUG
 	bool godMode_ = false;
 #endif

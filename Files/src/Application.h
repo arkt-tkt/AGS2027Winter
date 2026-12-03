@@ -51,6 +51,9 @@ public:
 	// 乱数生成器の参照ポインタを取得
 	RNG& GetRNGPointer() const;
 
+	// デフォルトフォントハンドルを取得
+	int GetDefFontHandle() const;
+
 private:
 	std::shared_ptr<RNG> rng_;
 
@@ -59,6 +62,9 @@ private:
 
 	// 入力解像度のスクリーン
 	int preDrawScreen_ = -1;
+
+	// デフォルトフォントハンドル
+	int defaultFontHandle_ = -1;
 
 	// システム初期化
 	bool InitSystem();

@@ -9,21 +9,13 @@ AnimationController::AnimationController(int model_id)
 {
 	auto name = MV1GetFrameName(modelId_, 0);
 
-	if (MV1SearchFrame(modelId_, "mixamorig5:Hips") >= 0)
-	{
-		rootFrameIdx_ = MV1SearchFrame(modelId_, "mixamorig5:Hips");
-		upperFrameIdx_ = MV1SearchFrame(modelId_, "mixamorig5:Spine");
-		legFrameIdx_ = {
-			MV1SearchFrame(modelId_, "mixamorig5:LeftUpLeg"),
-			MV1SearchFrame(modelId_, "mixamorig5:RightUpLeg") };
-
-		return;
-	}
-
 	if (MV1SearchFrame(modelId_, "mixamorig:Hips") >= 0)
 	{
 		rootFrameIdx_ = MV1SearchFrame(modelId_, "mixamorig:Hips");
 		upperFrameIdx_ = MV1SearchFrame(modelId_, "mixamorig:Spine");
+		armFrameIdx_ = {
+			MV1SearchFrame(modelId_, "mixamorig:LeftShoulder"),
+			MV1SearchFrame(modelId_, "mixamorig:RightShoulder") };
 		legFrameIdx_ = {
 			MV1SearchFrame(modelId_, "mixamorig:LeftUpLeg"),
 			MV1SearchFrame(modelId_, "mixamorig:RightUpLeg") };
@@ -46,9 +38,9 @@ void AnimationController::Update()
 
 	using namespace std;
 
-	PARTS upperLv = FULL_BODY, lowerLv = FULL_BODY;
-	float upperPow = 0.0f, lowerPow = 0.0f;
-	map<PARTS, pair<float, vector<AnimationController::Animation*>>> upperArr, lowerArr;
+	PARTS upperLv = FULL_BODY, armLv = FULL_BODY, lowerLv = FULL_BODY;
+	map<PARTS, pair<float, vector<AnimationController::Animation*>>>
+		upperArr, armArr, lowerArr;
 
 	// ※現状、速度は二の次でアニメーションのブレンドと遷移に全能力を注いで制作しています
 
@@ -105,7 +97,8 @@ void AnimationController::Update()
 		MV1SetAttachAnimTime(modelId_, play->attachId, play->time);
 
 		// リストに追加
-		if (play->parts != LOWER_BODY)
+		if (play->parts != LOWER_BODY &&
+			play->parts != ARMS)
 		{
 			// ブレンド倍率を加算していく(これは後で使う)
 			upperArr[play->parts].first += play->power;
@@ -113,7 +106,16 @@ void AnimationController::Update()
 			upperArr[play->parts].second.emplace_back(play);
 		}
 
-		if (play->parts != UPPER_BODY)
+		if (play->parts != LOWER_BODY)
+		{
+			// ブレンド倍率を加算していく(これは後で使う)
+			armArr[play->parts].first += play->power;
+			// プレイデータのポインタを格納
+			armArr[play->parts].second.emplace_back(play);
+		}
+
+		if (play->parts != UPPER_BODY &&
+			play->parts != ARMS)
 		{
 			// ブレンド倍率を加算していく(これは後で使う)
 			lowerArr[play->parts].first += play->power;
@@ -138,8 +140,36 @@ void AnimationController::Update()
 			// ブレンド用に、倍率が0.0～1.0になるように調整
 			float newPower = pair.first < 1.0f ? index->power : index->power / pair.first;
 
-			// 背骨から先の全てに適用
+			// 背骨から肩より手前の全てに適用
 			MV1SetAttachAnimBlendRateToFrame(modelId_, index->attachId, upperFrameIdx_,
+				newPower * powerMult, TRUE);
+			MV1SetAttachAnimBlendRateToFrame(modelId_, index->attachId, armFrameIdx_.first,
+				0.0f, TRUE);
+			MV1SetAttachAnimBlendRateToFrame(modelId_, index->attachId, armFrameIdx_.second,
+				0.0f, TRUE);
+		}
+
+		powerMult -= pair.first;
+
+		if (powerMult <= 0.0f) break;
+	}
+
+	// 倍率リセット
+	powerMult = 1.0f;
+
+	for (auto rit = armArr.rbegin(); rit != armArr.rend(); ++rit)
+	{
+		auto& [parts, pair] = *rit;
+
+		for (auto& index : pair.second)
+		{
+			// ブレンド用に、倍率が0.0～1.0になるように調整
+			float newPower = pair.first < 1.0f ? index->power : index->power / pair.first;
+
+			// 肩から先の全てに適用
+			MV1SetAttachAnimBlendRateToFrame(modelId_, index->attachId, armFrameIdx_.first,
+				newPower * powerMult, TRUE);
+			MV1SetAttachAnimBlendRateToFrame(modelId_, index->attachId, armFrameIdx_.second,
 				newPower * powerMult, TRUE);
 		}
 

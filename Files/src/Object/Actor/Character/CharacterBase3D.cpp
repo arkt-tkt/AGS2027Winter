@@ -22,7 +22,7 @@ void CharacterBase3D::Update()
 
 		// ˆÚ“®
 		{
-			Move();
+			if (!stop_) Move();
 		}
 	}
 
@@ -60,10 +60,7 @@ void CharacterBase3D::Update()
 
 void CharacterBase3D::LateUpdate()
 {
-	if (hp_ > 0.0f)
-	{
-		TurnVisual();
-	}
+	TurnVisual();
 }
 
 void CharacterBase3D::Draw()

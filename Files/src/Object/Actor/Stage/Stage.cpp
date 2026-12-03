@@ -51,10 +51,13 @@ void Stage::Update()
 	stability_ = MathUtil::Clamp(stability_ + spStabChange, 0.0f, MAX_STABILITY);
 }
 
-void Stage::Draw()
+void Stage::DrawStatic()
 {
 	platform_->Draw();
+}
 
+void Stage::Draw()
+{
 #ifdef _DEBUG
 	pathFind_->DrawDebug();
 #endif

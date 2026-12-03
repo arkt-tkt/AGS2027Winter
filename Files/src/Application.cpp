@@ -30,7 +30,8 @@ bool Application::Init()
 	ResourceManager::GetInstance().Init();
 	ResourceManager::GetInstance().LoadAllResourcesAsync();
 
-	ChangeFontFromHandle(ResourceManager::GetInstance().Load(ResourceManager::SRC::FONT_GAME).handleId_);
+	defaultFontHandle_ = GetDefaultFontHandle();
+	//ChangeFontFromHandle(ResourceManager::GetInstance().Load(ResourceManager::SRC::FONT_GAME).handleId_);
 
 	// AudioManager
 	AudioManager::CreateInstance();
@@ -104,6 +105,11 @@ RNG& Application::GetRNGPointer() const
 	return *rng_;
 }
 
+int Application::GetDefFontHandle() const
+{
+	return defaultFontHandle_;
+}
+
 bool Application::InitSystem()
 {
 	// ウインドウの名称
@@ -142,6 +148,10 @@ bool Application::InitSystem()
 		// ライトの設定
 		SetUseLighting(TRUE);
 	}
+
+	// フォントキャッシュでキャッシュできる文字数を設定する
+	// CreateFontToHandleの前に実行する必要がある
+	SetFontCacheCharNum(8000);
 
 	// Effekseerの初期化
 	InitEffekseer();

@@ -101,6 +101,8 @@ void Player::InitAnim()
 	
 	animation_->AddFromOther(ResourceManager::SRC::ANIME_PL_RF_IDLE, 0, 30.0f);
 
+	animation_->AddFromOther(ResourceManager::SRC::ANIME_PL_RF_DOWN, 0, 30.0f,
+		AnimationController::ARMS);
 	animation_->AddFromOther(ResourceManager::SRC::ANIME_UN_DEATH, 0, 40.0f,
 		AnimationController::MASTER);
 	animation_->AddFromOther(ResourceManager::SRC::ANIME_PL_RF_WALK_F, 0, 40.0f,
@@ -119,8 +121,31 @@ void Player::InitAnim()
 		AnimationController::FULL_BODY);
 	animation_->AddFromOther(ResourceManager::SRC::ANIME_PL_RF_WALK_BR, 0, 30.0f,
 		AnimationController::FULL_BODY);
-	animation_->AddFromOther(ResourceManager::SRC::ANIME_PL_RF_DASH_FRONT, 0, 30.0f,
+
+	animation_->AddFromOther(ResourceManager::SRC::ANIME_PL_RF_RUN_UPPER, 0, 30.0f,
+		AnimationController::ARMS);
+	animation_->AddFromOther(ResourceManager::SRC::ANIME_PL_RF_RUN_F, 0, 30.0f,
 		AnimationController::FULL_BODY);
+	animation_->AddFromOther(ResourceManager::SRC::ANIME_PL_RF_RUN_FL, 0, 30.0f,
+		AnimationController::FULL_BODY);
+	animation_->AddFromOther(ResourceManager::SRC::ANIME_PL_RF_RUN_FR, 0, 30.0f,
+		AnimationController::FULL_BODY);
+	animation_->AddFromOther(ResourceManager::SRC::ANIME_PL_RF_RUN_L, 0, 30.0f,
+		AnimationController::FULL_BODY);
+	animation_->AddFromOther(ResourceManager::SRC::ANIME_PL_RF_RUN_R, 0, 30.0f,
+		AnimationController::FULL_BODY);
+	animation_->AddFromOther(ResourceManager::SRC::ANIME_PL_RF_RUN_B, 0, 30.0f,
+		AnimationController::FULL_BODY);
+	animation_->AddFromOther(ResourceManager::SRC::ANIME_PL_RF_RUN_BL, 0, 30.0f,
+		AnimationController::FULL_BODY);
+	animation_->AddFromOther(ResourceManager::SRC::ANIME_PL_RF_RUN_BR, 0, 30.0f,
+		AnimationController::FULL_BODY);
+
+	animation_->AddFromOther(ResourceManager::SRC::ANIME_PL_HG_IDLE, 0, 30.0f,
+		AnimationController::ARMS);
+	animation_->AddFromOther(ResourceManager::SRC::ANIME_PL_HG_DOWN, 0, 30.0f,
+		AnimationController::ARMS);
+
 	animation_->AddFromOther(ResourceManager::SRC::ANIME_PL_RF_JUMP, 0, 30.0f,
 		AnimationController::FULL_BODY);
 	animation_->AddFromOther(ResourceManager::SRC::ANIME_PL_RF_RELOAD, 0, 30.0f,
@@ -164,18 +189,22 @@ void Player::Move()
 
 	if (INS.CheckDownMap(INPUT_NUM, tag::SPRINT))
 	{
-		sprintSwitch_ = !sprintSwitch_;
+		sprintFlag_ = !sprintFlag_;
 	}
 
-	if (sprintSwitch_ && moveDir_.XZ().LengthSquare())
+	if (sprintFlag_ && moveDir_.XZ().LengthSquare())
 	{
-		sprintRate_ = (std::min)(sprintRate_ + SPRINT_STANCE_RATE * dt, 1.0f);
+		sprintPow_ = (std::min)(sprintPow_ + stats_.sprintTrans * dt, 1.0f);
 	}
 	else
 	{
-		sprintRate_ = (std::max)(sprintRate_ - SPRINT_STANCE_RATE * dt, 0.0f);
+		sprintPow_ = (std::max)(sprintPow_ - stats_.sprintTrans * dt, 0.0f);
+		sprintFlag_ = false;
 
-		if (sprintRate_ <= 0.0f) sprintSwitch_ = false;
+		if (sprintPow_ <= 0.0f)
+		{
+			sprintPow_ = 0.0f;
+		}
 	}
 
 	auto toTarget = scnMng_.GetCameraPtr().GetTargetPosition() - transform_.position;
@@ -185,7 +214,7 @@ void Player::Move()
 		Vector2(toTarget.x, toTarget.z).Normalized());
 	const auto DIR_MOVE_MULT = 1.0f - 0.1f + DOT * 0.1f;
 
-	const auto SPRINT_MULT = 1.0f + sprintRate_ * (stats_.sprint - 1.0f);
+	const auto SPRINT_MULT = 1.0f + sprintPow_ * (stats_.sprint - 1.0f);
 	auto maxSpd_ = stats_.movement * SPRINT_MULT * dt * inv_->GetData().movement;
 #ifdef _DEBUG
 	maxSpd_ *= (godMode_ ? 1.75f : 1.0f);
@@ -251,6 +280,8 @@ void Player::AnimationSwitch()
 	auto& ins = InputManager::GetInstance();
 	using tag = InputManager::TAGS;
 
+	auto pistol = inv_->GetData().oneHanded;
+
 	if (hp_ <= 0.0f)
 	{
 		animation_->Play(ResourceManager::SRC::ANIME_UN_DEATH, 0, false, 1.0f, 1.0f, false);
@@ -265,6 +296,10 @@ void Player::AnimationSwitch()
 		float animLen = inv_->GetData().reloadTime;
 		animation_->PlayInSeconds(ResourceManager::SRC::ANIME_PL_RF_RELOAD, 0, animLen);
 	}
+	else
+	{
+		animation_->Stop(ResourceManager::SRC::ANIME_PL_RF_RELOAD, 0);
+	}
 
 	Vector3 dirs[] =
 	{
@@ -278,7 +313,8 @@ void Player::AnimationSwitch()
 		Vector3(1, 0, -1)
 	};
 
-	auto src = int(ResourceManager::SRC::ANIME_PL_RF_WALK_F);
+	auto srcW = int(ResourceManager::SRC::ANIME_PL_RF_WALK_F);
+	auto srcR = int(ResourceManager::SRC::ANIME_PL_RF_RUN_F);
 
 	if (isLanding_)
 	{
@@ -286,19 +322,38 @@ void Player::AnimationSwitch()
 
 		auto speed = velocity_.Length() / scnMng_.GetDeltaTime() / baseStats_.movement;
 
-		for (auto i = 0; i <= 7; ++i)
-		{
-			const float DOT_RATE = 0.75f;
-			float dot = (Dot(moveDir_, dirs[i].Normalized()) - DOT_RATE) / (1.0f - DOT_RATE);
+		const float DOT_RATE = 0.75f;
 
-			if (dot > 0.0f)
+		if (sprintPow_)
+		{
+			for (auto i = 0; i <= 7; ++i)
 			{
-				animation_->Play(ResourceManager::SRC(src + i), 0,
-					true, dot, dot * speed);
+				animation_->Play(ResourceManager::SRC::ANIME_PL_RF_DOWN, 0, true, 0.32f * sprintPow_);
+
+				float dot = (Dot(moveDir_, dirs[i].Normalized()) - DOT_RATE) / (1.0f - DOT_RATE);
+
+				if (dot > 0.0f)
+					animation_->Play(ResourceManager::SRC(srcR + i), 0, true, dot, dot * speed / baseStats_.sprint);
+				else
+					animation_->Stop(ResourceManager::SRC(srcR + i), 0);
+
+				animation_->Stop(ResourceManager::SRC(srcW + i), 0);
 			}
-			else
+		}
+		else
+		{
+			for (auto i = 0; i <= 7; ++i)
 			{
-				animation_->Stop(ResourceManager::SRC(src + i), 0);
+				animation_->Stop(ResourceManager::SRC::ANIME_PL_RF_DOWN, 0);
+
+				float dot = (Dot(moveDir_, dirs[i].Normalized()) - DOT_RATE) / (1.0f - DOT_RATE);
+
+				if (dot > 0.0f)
+					animation_->Play(ResourceManager::SRC(srcW + i), 0, true, dot, dot * speed);
+				else
+					animation_->Stop(ResourceManager::SRC(srcW + i), 0);
+
+				animation_->Stop(ResourceManager::SRC(srcR + i), 0);
 			}
 		}
 	}
@@ -308,7 +363,8 @@ void Player::AnimationSwitch()
 
 		for (auto i = 0; i <= 7; ++i)
 		{
-			animation_->Stop(ResourceManager::SRC(src + i), 0);
+			//animation_->Stop(ResourceManager::SRC(srcW + i), 0);
+			animation_->Stop(ResourceManager::SRC(srcR + i), 0);
 		}
 	}
 
@@ -317,44 +373,47 @@ void Player::AnimationSwitch()
 
 void Player::LateProc()
 {
-	if (!isAlive_) return;
+	if (!isAlive_ || stop_) return;
 
 	inv_->Update();
 
-	if (inv_->IsActed()) sprintSwitch_ = false;
+	if (inv_->IsActed()) sprintFlag_ = false;
 }
 
 void Player::TurnVisual()
 {
-	// キャラクターから注視点へのベクトル
-	auto toTarget = scnMng_.GetCameraPtr().GetTargetPosition() - transform_.position;
-	// ここでY軸要素を除去しないと回転が不均一になる
-	toTarget.y = 0.0f;
-
-	// 正面をカメラの向きに同期
-	transform_.rotation.y = LookRotation(toTarget).ToEuler().y;
-
-	// 徐々に体を折り曲げる
-	int frameCnt = _countof(ROTATABLE_FRAME_INDEX);
-
-	float visualAngleX = -scnMng_.GetCameraPtr().GetVisualAngles().x;
-
-	Quaternion qRot = Quaternion().Euler(
-		visualAngleX * 0.8f / frameCnt,
-		0,
-		visualAngleX * 0.64f / frameCnt);
-
-	// ここにフレーム本来の座標、回転、拡大率が入る
-	MATRIX mat = MGetIdent();
-
-	for (const int& idx : ROTATABLE_FRAME_INDEX)
+	if (hp_ > 0.0f)
 	{
-		MV1ResetFrameUserLocalMatrix(transform_.modelId, idx);
-		mat = MV1GetFrameLocalMatrix(transform_.modelId, idx);
-		MV1SetFrameUserLocalMatrix(transform_.modelId, idx, MMult(mat, Mat4x4ToMAT(qRot.ToMatrix())));
-	}
+		// キャラクターから注視点へのベクトル
+		auto toTarget = scnMng_.GetCameraPtr().GetTargetPosition() - transform_.position;
+		// ここでY軸要素を除去しないと回転が不均一になる
+		toTarget.y = 0.0f;
 
-	transform_.Update();
+		// 正面をカメラの向きに同期
+		transform_.rotation.y = LookRotation(toTarget).ToEuler().y;
+
+		// 徐々に体を折り曲げる
+		int frameCnt = _countof(ROTATABLE_FRAME_INDEX);
+
+		float visualAngleX = -scnMng_.GetCameraPtr().GetVisualAngles().x;
+
+		Quaternion qRot = Quaternion().Euler(
+			visualAngleX * 0.8f / frameCnt,
+			0,
+			visualAngleX * 0.64f / frameCnt);
+
+		// ここにフレーム本来の座標、回転、拡大率が入る
+		MATRIX mat = MGetIdent();
+
+		for (const int& idx : ROTATABLE_FRAME_INDEX)
+		{
+			MV1ResetFrameUserLocalMatrix(transform_.modelId, idx);
+			mat = MV1GetFrameLocalMatrix(transform_.modelId, idx);
+			MV1SetFrameUserLocalMatrix(transform_.modelId, idx, MMult(mat, Mat4x4ToMAT(qRot.ToMatrix())));
+		}
+
+		transform_.Update();
+	}
 
 	inv_->LateUpdate();
 }

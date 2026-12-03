@@ -42,17 +42,19 @@ public:
 	const std::vector<Projectile*>& GetActives() { return active_; }
 
 private:
-	static constexpr float POP_UP_TIMER = 3.0f;
+	static constexpr float POP_UP_TIMER = 2.0f;
 
 	struct PopUpData
 	{
 		float timer;
-		float damage;
+		int damage;
 		Position3 pos;
+		Position3 vel;
+		float grav;
 	};
 
 	static constexpr size_t POOL_SIZE = 150;
-	static constexpr size_t POP_UP_SIZE = 100;
+	static constexpr size_t POP_UP_SIZE = 200;
 
 	std::vector<std::unique_ptr<Projectile>> pool_;
 	std::vector<Projectile*> active_;

@@ -10,6 +10,7 @@ struct Button
 {
 	std::string id;
 	std::string label;
+	std::string text;
 	Vector2 min;
 	Vector2 max;
 	Vector2 textPos;
@@ -29,6 +30,7 @@ public:
 	void Draw();
 
 	void Activate();
+	bool IsActive() const { return isActive_; }
 
 private:
 	static constexpr const char* INV_SLOT_NAME[(int)Inventory::SLOT::MAX] = {
@@ -42,13 +44,16 @@ private:
 
 	static constexpr Vector2 TEXT_OFFSET = { 8, 8 };
 
-	static constexpr Vector2 INVENTORY_BUTTON_MIN = { 60, 500 };
+	static constexpr Vector2 INVENTORY_BUTTON_MIN = { 60, 440 };
 	static constexpr Vector2 INVENTORY_BUTTON_MAX = { INVENTORY_BUTTON_MIN.x + 480, INVENTORY_BUTTON_MIN.y + 100 };
 
-	static constexpr Vector2 BUY_BUTTON_MIN = { 1200, 500 };
+	static constexpr Vector2 BASKET_BUTTON_MIN = { 60, 540 };
+	static constexpr Vector2 BASKET_BUTTON_MAX = { BASKET_BUTTON_MIN.x + 480, BASKET_BUTTON_MIN.y + 100 };
+
+	static constexpr Vector2 BUY_BUTTON_MIN = { 1380, 440 };
 	static constexpr Vector2 BUY_BUTTON_MAX = { BUY_BUTTON_MIN.x + 480, BUY_BUTTON_MIN.y + 100 };
 
-	static constexpr Vector2 CANCEL_BUTTON_MIN = { 1380, 500 };
+	static constexpr Vector2 CANCEL_BUTTON_MIN = { 1380, 540 };
 	static constexpr Vector2 CANCEL_BUTTON_MAX = { CANCEL_BUTTON_MIN.x + 480, CANCEL_BUTTON_MIN.y + 100 };
 
 	static constexpr float LINEUP_BUTTON_OFFSET_MIN_Y = 40;
@@ -61,8 +66,12 @@ private:
 	ItemBase::ItemData slotData_;
 	
 	Button slotButton_;
+	Button basketButton_;
 	Button buyButton_;
 	Button cancelButton_;
+
+	std::string buyItemId_;
+	std::string buyItemName_;
 
 	bool isActive_ = false;
 	Vector2 lineUpOffset_;
@@ -71,5 +80,6 @@ private:
 
 	void _Init();
 	void _ChangeSlot(Inventory::SLOT slot);
+	void _Deactive();
 
 };

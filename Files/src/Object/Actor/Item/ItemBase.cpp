@@ -22,6 +22,7 @@ void ItemBase::Update()
 	transform_.position = VECToVec3(VAdd(oPos, pos));
 
 	muzzlePos_ = transform_.position + Quaternion().Euler(transform_.rotation) * baseData_.muzzle;
+	muzzleFrontPos_ = transform_.position + Quaternion().Euler(transform_.rotation) * (baseData_.muzzle + Vector3(0, 0, 1));
 
 	sightPos_ = transform_.position + Quaternion().Euler(transform_.rotation) * baseData_.sight;
 
@@ -199,7 +200,10 @@ bool ItemBase::Sub(int pad_num, InputManager::TAGS tag)
 	if (baseData_.type == 0 && !reloadProg_ &&
 		InputManager::GetInstance().CheckNowMap(pad_num, tag))
 	{
-		lerp = (std::min)(lerp + lerpPerSec * dt, 1.0f);
+		if (!parent_.GetSprintPower())
+		{
+			lerp = (std::min)(lerp + lerpPerSec * dt, 1.0f);
+		}
 		ret = true;
 	}
 	else
@@ -270,6 +274,8 @@ void ItemBase::Switch()
 	}
 
 	muzzleFlash_.clear();
+
+	reloadProg_ = 0.0f;
 }
 
 float ItemBase::GetReloadProg() const
@@ -359,28 +365,34 @@ void ItemBase::TurnVisual()
 	sightPos_ = transform_.position + Quaternion().Euler(transform_.rotation) * baseData_.sight;
 
 	auto basePos = sightPos_;
-	Vector3 forward;
+	Vector3 forwardA;
+	Vector3 forwardB;
 
-	if (reloadProg_ && parent_.GetHP() <= 0.0f)
+	float ratio = parent_.GetSprintPower();
+	if (reloadProg_ || parent_.GetHP() <= 0.0f) ratio = 1.0f;
+
+	//if (parent_.GetSprintPower() || reloadProg_ || parent_.GetHP() <= 0.0f)
 	{
 		// ※行列はジンバルロックか何かを起こしてそうだったので、
 		// 多少強引だがLookRotation関数で銃口の方向を向かせる
 		auto vec = VECTOR(0, 1, 0);
 		vec = VTransformSR(vec, lwMat);
 
-		forward = (basePos + VECToVec3(vec) - basePos).Normalized();
+		forwardA = (basePos + VECToVec3(vec) - basePos).Normalized();
+		forwardA = AngleAxis(Vector3(0, 1, 0), 0.015 * MathUtil::PI) * forwardA;
 	}
-	else
+	//else
 	{
 		// 右手から注視点へのベクトルを取り、
 		// その方向に銃口を向ける
 		auto& lookPos = scnMng_.GetCameraPtr().GetTargetPosition();
 
-		forward = (lookPos - basePos).Normalized();
+		forwardB = (lookPos - basePos).Normalized();
 	}
 
-	Quaternion qRot = LookRotation(forward);
-	transform_.rotation = qRot.ToEuler();
+	Quaternion qRotA = LookRotation(forwardA);
+	Quaternion qRotB = LookRotation(forwardB);
+	transform_.rotation = LerpRad(qRotB.ToEuler(), qRotA.ToEuler(), ratio);
 }
 
 void ItemBase::_Shoot()
@@ -401,15 +413,14 @@ void ItemBase::_Shoot()
 
 	scnMng_.GetCameraPtr().Kick((baseData_.recoilKick + recShake) * kMult);
 
-	// 銃口の位置を取得しておく
-	auto muzzlePos = transform_.position + Quaternion().Euler(transform_.rotation) * baseData_.muzzle;
-
+	Vector3 dirBase = !parent_.GetSprintPower() ?
+		(scnMng_.GetCameraPtr().GetTargetPosition() - muzzlePos_).Normalized() : (muzzleFrontPos_ - muzzlePos_).Normalized();
 	Vector3 dir;
 
 	for (int i = 0; i < baseData_.shots; ++i)
 	{
 		// 基準となる方位を設定
-		dir = (scnMng_.GetCameraPtr().GetTargetPosition() - muzzlePos).Normalized();
+		dir = dirBase;
 
 		// ランダム角度
 		float angleRand = rng.GetRandReal();
@@ -435,11 +446,11 @@ void ItemBase::_Shoot()
 		};
 
 		// 最後に、現在の向きへの回転を用いて補正
-		dir = (LookRotation(dir) * localDir).Normalized();
+		dir = (LookRotation(dirBase) * localDir).Normalized();
 
 		Projectile::Data dat;
 		dat.type = Collider3D::TYPE::PROJECTILE_PLAYER;
-		dat.position = muzzlePos;
+		dat.position = muzzlePos_;
 		dat.velocity = dir * baseData_.velocity;
 		dat.damage = baseData_.damage;
 		dat.penetration = baseData_.penetration;

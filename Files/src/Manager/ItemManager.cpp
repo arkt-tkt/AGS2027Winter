@@ -167,6 +167,10 @@ void ItemManager::_LoadValue()
 		if (data.contains(keyName))
 			item.movement = data[keyName].get<float>();
 
+		keyName = "OneHanded";
+		if (data.contains(keyName))
+			item.oneHanded = data[keyName].get<bool>();
+
 		keyName = "FireMode";
 		if (data.contains(keyName))
 			item.fireMode = data[keyName].get<std::vector<int>>();
