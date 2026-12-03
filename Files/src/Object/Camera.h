@@ -100,6 +100,8 @@ private:
 
 	MODE mode_;
 
+	int cameraLightId_ = -1;
+
 	Vector3 pos_;
 	Vector3 prevPos_;
 	Vector3 sightPosFP_;

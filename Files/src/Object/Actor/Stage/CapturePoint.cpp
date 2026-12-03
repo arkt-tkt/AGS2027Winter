@@ -35,7 +35,7 @@ void CapturePoint::DrawUI()
 	if (inRange_ && activeTimer_ <= 0.0f)
 	{
 		DrawStringF(Stage::INTERACTIVE_UI_POS.x, Stage::INTERACTIVE_UI_POS.y,
-			"Eキー/右ボタン: 長押しで弾薬を補充する", 0xffffffu);
+			"Eキー/右ボタン: 長押しで発電機を起動する", 0xffffffu);
 	}
 
 	auto pos = transform_.position + Vector3(0, 20, 0);

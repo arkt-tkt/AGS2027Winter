@@ -48,7 +48,7 @@ void ResourceManager::Init()
 	//resourcesMap_.emplace(SRC::IMAGE, std::move(res));
 	
 	// フォント
-	res = std::make_unique<RES>(RES_T::DXFONT, "851ゴチカクット_32px_AA.dft", 1);
+	res = std::make_unique<RES>(RES_T::FONT, "851Gkktt_005.ttf", "851ゴチカクット", 24, -1, 1);
 	resourcesMap_.emplace(SRC::FONT_GAME, std::move(res));
 
 	// モデル
@@ -136,19 +136,20 @@ void ResourceManager::Init()
 	resourcesMap_.emplace(SRC::ANIME_EN_PUNCH, std::move(res));
 
 	// 音楽
-	res = std::make_unique<RES>(RES_T::MUSIC, "異次元空間.mp3", 0.8f, true);
+	res = std::make_unique<RES>(RES_T::MUSIC, "異次元空間.ogg", 0.8f, true);
 	resourcesMap_.emplace(SRC::MUSIC_BGM, std::move(res));
 
 	// 効果音
-	res = std::make_unique<RES>(RES_T::MUSIC, "パソコンの電源を入れる.mp3", 1.0f, true);
+	const char* capPoint = "パソコンの電源を入れる.ogg";
+	res = std::make_unique<RES>(RES_T::MUSIC, capPoint, 1.0f, true);
 	resourcesMap_.emplace(SRC::MUSIC_CP_ACTIVATE_0, std::move(res));
-	res = std::make_unique<RES>(RES_T::MUSIC, "パソコンの電源を入れる.mp3", 1.0f, true);
+	res = std::make_unique<RES>(RES_T::MUSIC, capPoint, 1.0f, true);
 	resourcesMap_.emplace(SRC::MUSIC_CP_ACTIVATE_1, std::move(res));
-	res = std::make_unique<RES>(RES_T::MUSIC, "パソコンの電源を入れる.mp3", 1.0f, true);
+	res = std::make_unique<RES>(RES_T::MUSIC, capPoint, 1.0f, true);
 	resourcesMap_.emplace(SRC::MUSIC_CP_ACTIVATE_2, std::move(res));
-	res = std::make_unique<RES>(RES_T::MUSIC, "パソコンの電源を入れる.mp3", 1.0f, true);
+	res = std::make_unique<RES>(RES_T::MUSIC, capPoint, 1.0f, true);
 	resourcesMap_.emplace(SRC::MUSIC_CP_ACTIVATE_3, std::move(res));
-	res = std::make_unique<RES>(RES_T::MUSIC, "パソコンの電源を入れる.mp3", 1.0f, true);
+	res = std::make_unique<RES>(RES_T::MUSIC, capPoint, 1.0f, true);
 	resourcesMap_.emplace(SRC::MUSIC_CP_ACTIVATE_4, std::move(res));
 
 	// 効果音

@@ -7,7 +7,6 @@
 
 AudioManager* AudioManager::instance_ = nullptr;
 
-// ★修正：起動時に自動で設定ファイルを読み込むようにする
 AudioManager::AudioManager()
 {
 	volumeBGM_ = 1.0f;
@@ -26,8 +25,14 @@ void AudioManager::Register(ResourceManager::SRC src)
 	auto& map = ResourceManager::GetInstance().GetLoadedMap();
 	auto it = map.find(src);
 
-	// ロードされていない場合は処理しない
-	if (it == map.end()) return;
+	// ロードされていない場合はロード
+	if (it == map.end())
+	{
+		ResourceManager::GetInstance().Load(src);
+
+		it = map.find(src);
+		if (it == map.end()) return;
+	}
 
 	// リソースが音楽以外の場合は処理しない
 	if ((*it).second.type_ != Resource::TYPE::MUSIC &&
@@ -59,20 +64,20 @@ void AudioManager::RegisterAll()
 {
 	auto& map = ResourceManager::GetInstance().GetLoadedMap();
 
-	for (auto& pair : map)
+	for (auto& [key, value] : map)
 	{
 		// リソースが音楽以外の場合は処理しない
-		if (pair.second.type_ == Resource::TYPE::MUSIC ||
-			pair.second.type_ == Resource::TYPE::SE)
+		if (value.type_ == Resource::TYPE::MUSIC ||
+			value.type_ == Resource::TYPE::SE)
 		{
 			// サウンドデータ作成
 			SOUND_DATA data = {};
-			data.handle = pair.second.handleId_;
-			data.type = pair.second.type_;
-			data.volMult = pair.second.volumeMult_;
-			data.playType = pair.second.playType_;
+			data.handle = value.handleId_;
+			data.type = value.type_;
+			data.volMult = value.volumeMult_;
+			data.playType = value.playType_;
 
-			soundMap_[pair.first] = data;
+			soundMap_[key] = data;
 		}
 	}
 

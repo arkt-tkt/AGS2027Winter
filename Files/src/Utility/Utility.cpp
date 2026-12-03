@@ -46,8 +46,6 @@ std::wstring Utility::GetWideStringFromString(const std::string& str)
     // 文字列長が分かったら、ワイド文字列の領域を確保しておきます。
     // 2回目の呼び出しで、実際に文字列を代入します。
 
-    std::wstring wstr;
-
     int count = MultiByteToWideChar(
         CP_ACP,
         MB_COMPOSITE | MB_ERR_INVALID_CHARS,
@@ -57,7 +55,7 @@ std::wstring Utility::GetWideStringFromString(const std::string& str)
         0
     );
 
-    wstr.resize(count); // 必要な文字列長を確保
+    std::wstring wstr(count, ' '); // 必要な文字列長を確保
 
     MultiByteToWideChar(
         CP_ACP,
@@ -75,8 +73,6 @@ std::string Utility::GetStringFromWideString(const std::wstring& wstr)
 {
     // 使い方はGetWideStringFromString関数のコメントを確認して下さい。
 
-    std::string str;
-
     int count = WideCharToMultiByte(
         CP_ACP,
         0, // MultiByteToWideCharとは異なり、ここには何も入れない
@@ -88,7 +84,7 @@ std::string Utility::GetStringFromWideString(const std::wstring& wstr)
         nullptr
     );
 
-    str.resize(count);
+    std::string str(count, ' '); // 必要な文字列長を確保
 
     WideCharToMultiByte(
         CP_ACP,

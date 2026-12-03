@@ -11,7 +11,7 @@
 
 Application* Application::instance_ = nullptr;
 
-const bool Application::USE_3D_FLAG = false;
+const bool Application::USE_3D_FLAG = true;
 
 Application::Application()
 {
@@ -142,11 +142,8 @@ bool Application::InitSystem()
 	// 3D 描画機能の有効化
 	if (USE_3D_FLAG)
 	{
-		// ※SetUseLighting関数以外の設定はSetDrawScreen関数の呼び出し時にリセットされるため、
+		// ※各種設定はSetDrawScreen関数の呼び出し時にリセットされるため、
 		// Cameraオブジェクト内で毎フレーム再設定するように変更
-
-		// ライトの設定
-		SetUseLighting(TRUE);
 	}
 
 	// フォントキャッシュでキャッシュできる文字数を設定する

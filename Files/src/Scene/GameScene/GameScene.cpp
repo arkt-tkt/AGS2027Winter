@@ -82,8 +82,7 @@ bool GameScene::Init()
     screenEffect_->AddConstantBuffer({ 0.25f, 0.25f, 0.25f, false });
     screenEffect_->AddConstantBuffer({ 0.0f, 1.0f, 0.0f, 0.75f });
 
-    shadowMap_ = MakeShadowMap(512 * 8, 512 * 8);
-    SetShadowMapLightDirection(shadowMap_, Vec3ToVEC(Camera::LIGHT_DIRECTION));
+    shadowMap_ = MakeShadowMap(512 * 32, 512 * 32);
     //SetShadowMapDrawArea(shadowMap_, VGet(-1500, -500, -1500), VGet(1500, 1500, 1500));
 
     return true;
@@ -190,6 +189,7 @@ void GameScene::Draw()
 #ifdef _DEBUG
     if (godMode_) return;
 #endif
+
     // ここから画面効果(ポストエフェクト)
     SetDrawScreen(effectScreen1Id_);
 
@@ -236,14 +236,18 @@ void GameScene::DrawUI()
         stage_->GetCaptureCount(), surviveTime_ / SURVIVAL_TIME * 100.0f);
 #endif
 
-    DrawFormatString(100, 700, 0xffffffu, "HP %3d", MathUtil::Round(player_->GetHP()));
+	auto fId = ResourceManager::GetInstance().Load(ResourceManager::SRC::FONT_GAME).handleId_;
+
+    DrawFormatStringToHandle(100, 700, 0xffffffu, fId, "HP %3d",
+        MathUtil::Round(player_->GetHP()));
 
 	auto ammo = player_->GetInventoryPtr()->GetAmmo();
-    DrawFormatString(100, 800, 0xffffffu, "%s\n%s - %3d/%3d",
+    DrawFormatStringToHandle(100, 800, 0xffffffu, fId, "%s\n%s - %3d/%3d",
         player_->GetInventoryPtr()->GetData().name.c_str(), player_->GetInventoryPtr()->GetFiremodeLabel().c_str(),
         ammo.first, ammo.second);
 
-    DrawFormatString(100, 900, 0xffffffu, "空間安定度\n   %3d", MathUtil::Round(stage_->GetSpStability()));
+    DrawFormatStringToHandle(100, 900, 0xffffffu, fId, "空間安定度\n   %3d",
+        MathUtil::Round(stage_->GetSpStability()));
 
     buyMenu_->Draw();
 }

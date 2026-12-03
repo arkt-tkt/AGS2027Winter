@@ -169,6 +169,7 @@ void Player::Move()
 	// ƒ[ƒJƒ‹’è”
 	const auto& INS = InputManager::GetInstance();
 	const auto& CAMERA = scnMng_.GetCameraPtr();
+	const auto& ITEM_DAT = inv_->GetData();
 
 	// ˆÚ“®•ûŒü
 	moveDir_ = {};
@@ -192,13 +193,14 @@ void Player::Move()
 		sprintFlag_ = !sprintFlag_;
 	}
 
+	auto sprintPowTrans = stats_.sprintTrans * ITEM_DAT.sprintTrans * dt;
 	if (sprintFlag_ && moveDir_.XZ().LengthSquare())
 	{
-		sprintPow_ = (std::min)(sprintPow_ + stats_.sprintTrans * dt, 1.0f);
+		sprintPow_ = (std::min)(sprintPow_ + sprintPowTrans, 1.0f);
 	}
 	else
 	{
-		sprintPow_ = (std::max)(sprintPow_ - stats_.sprintTrans * dt, 0.0f);
+		sprintPow_ = (std::max)(sprintPow_ - sprintPowTrans, 0.0f);
 		sprintFlag_ = false;
 
 		if (sprintPow_ <= 0.0f)
@@ -215,7 +217,7 @@ void Player::Move()
 	const auto DIR_MOVE_MULT = 1.0f - 0.1f + DOT * 0.1f;
 
 	const auto SPRINT_MULT = 1.0f + sprintPow_ * (stats_.sprint - 1.0f);
-	auto maxSpd_ = stats_.movement * SPRINT_MULT * dt * inv_->GetData().movement;
+	auto maxSpd_ = stats_.movement * SPRINT_MULT * dt * ITEM_DAT.movement;
 #ifdef _DEBUG
 	maxSpd_ *= (godMode_ ? 1.75f : 1.0f);
 #endif

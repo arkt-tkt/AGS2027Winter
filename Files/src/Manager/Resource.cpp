@@ -72,8 +72,8 @@ Resource::Resource(TYPE type, const std::string& path, float volumeMult, bool pl
 
 	volumeMult_ = volumeMult;
 
-	playType_ = DX_PLAYTYPE_BACKBIT;
-	if (playLoop) playType_ += DX_PLAYTYPE_LOOPBIT;
+	playType_ = DX_PLAYTYPE_BACK;
+	if (playLoop) playType_ = DX_PLAYTYPE_LOOP;
 }
 
 Resource::Resource(TYPE type, const std::string& path, unsigned int constBufferSize)

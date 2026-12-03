@@ -1,6 +1,7 @@
 #pragma once
 #include <list>
 #include <string>
+#include <vector>
 #include "../../../Common/Geometry.h"
 #include "../../../Manager/InputManager.h"
 #include "../ActorBase3D.h"
@@ -26,6 +27,7 @@ public:
 
 		int price = 200;
 		float movement = 1.0f;
+		float sprintTrans = 1.0f;
 		bool oneHanded = false;
 
 		std::vector<int> fireMode = { 1 };
@@ -87,8 +89,8 @@ protected:
 
 	std::list<int> muzzleFlash_;
 
-	int ammoClip_;
-	int ammoReserve_;
+	int ammoClip_ = 0;
+	int ammoReserve_ = 0;
 	float shotTimer_ = 0.0f;
 	float reloadProg_ = 0.0f;
 

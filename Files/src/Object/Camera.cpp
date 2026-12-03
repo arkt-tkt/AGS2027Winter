@@ -25,10 +25,23 @@ Camera::Camera()
 	mouseCamControl_ = !InputManager::GetInstance().GetMouseVisibility();
 
 	followTarget_ = nullptr;
+
+	cameraLightId_ = CreateSpotLightHandle(
+		Vec3ToVEC(FIXED_CAMERA_LOCAL_POS),
+		Vec3ToVEC(FIXED_CAMERA_ANGLES),
+		MathUtil::PI_F / 180.0f * 45.0f, // 45度
+		0.0f,
+		1000.0f,
+		1.0f, 0.0005f, 0.0f); // 初期、距離比例、距離二乗比例の減衰率(%扱い)
+
+	SetLightUseShadowMap(0, TRUE);
+	SetLightUseShadowMapHandle(cameraLightId_, 0, TRUE);
 }
 
 Camera::~Camera()
 {
+	DeleteLightHandle(cameraLightId_);
+
 	ResetAwayColliders();
 }
 
@@ -204,7 +217,6 @@ void Camera::UpdateDxLibCamera()
 	/// カメラ
 	// 遠近法カメラ(FOV)を設定する
 	SetupCamera_Perspective(CAMERA_FOV / zoomRatio_);
-
 	// カメラのNearとFarを設定する
 	SetCameraNearFar(nearFar_.first, nearFar_.second);
 
@@ -212,29 +224,37 @@ void Camera::UpdateDxLibCamera()
 	/// 深度バッファ
 	// Zバッファを有効にする
 	SetUseZBuffer3D(TRUE);
-
 	// Zバッファへの書き込みを有効にする
 	SetWriteZBuffer3D(TRUE);
-
 	// バックカリングを有効にする
 	SetUseBackCulling(DX_CULLING_LEFT);
 
 
 	/// ライト
+	// ライトの設定
+	SetUseLighting(TRUE);
+	// 標準ライトを使用するかどうか
+	SetLightEnable(TRUE);
 	// 正面から斜め下に向かったライト
 	ChangeLightTypeDir(Vec3ToVEC(LIGHT_DIRECTION));
-
+	// やや暗い色にする
+	SetLightDifColor(COLOR_F(0.3f, 0.3f, 0.3f));
+	if (followTarget_)
+	{
+		// スポットライトの位置
+		SetLightPositionHandle(cameraLightId_, MV1GetFramePosition(followTarget_->modelId, 6));
+		// スポットライトの方向
+		auto vec = LookRotation((targetPos_ - followTarget_->position).Normalized()) * Vector3(0, 0, 1);
+		SetLightDirectionHandle(cameraLightId_, Vec3ToVEC(vec));
+	}
 
 	/// フォグ
 	// フォグを有効化
 	SetFogEnable(TRUE);
-
 	// フォグの色を指定
 	SetFogColor(FOG_COLOR[0], FOG_COLOR[1], FOG_COLOR[2]);
-
 	// フォグの始点と終点を指定
 	SetFogStartEnd(FOG_START_RANGE, FOG_END_RANGE);
-
 }
 
 void Camera::UpdateFixed()
