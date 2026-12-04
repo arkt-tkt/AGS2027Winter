@@ -6,7 +6,7 @@
 #include "../../Object/Actor/Item/ItemBase.h"
 #include "../../Object/Actor/Character/Inventory.h"
 
-struct Button
+struct ButtonOld
 {
 	std::string id;
 	std::string label;
@@ -65,10 +65,10 @@ private:
 	Inventory::SLOT buySlot_ = Inventory::SLOT::SLOT_PRIMARY1;
 	ItemBase::ItemData slotData_;
 	
-	Button slotButton_;
-	Button basketButton_;
-	Button buyButton_;
-	Button cancelButton_;
+	ButtonOld slotButton_;
+	ButtonOld basketButton_;
+	ButtonOld buyButton_;
+	ButtonOld cancelButton_;
 
 	std::string buyItemId_;
 	std::string buyItemName_;
@@ -76,7 +76,7 @@ private:
 	bool isActive_ = false;
 	Vector2 lineUpOffset_;
 
-	std::list<Button> buyList_;
+	std::list<ButtonOld> buyList_;
 
 	void _Init();
 	void _ChangeSlot(Inventory::SLOT slot);

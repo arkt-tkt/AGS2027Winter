@@ -73,10 +73,10 @@ public:
 	float GetReloadProg() const;
 
 protected:
-	static constexpr const char* FIREMODE_LABEL_AUTO = "AUTO";
-	static constexpr const char* FIREMODE_LABEL_AUTO_ALT = "ADVERSE";
-	static constexpr const char* FIREMODE_LABEL_BURST = "R. BURST";
-	static constexpr const char* FIREMODE_LABEL_SEMI = "SEMI";
+	static constexpr const char* FIREMODE_LABEL_AUTO = "オート";
+	static constexpr const char* FIREMODE_LABEL_AUTO_ALT = "オート+";
+	static constexpr const char* FIREMODE_LABEL_BURST = "点バースト";
+	static constexpr const char* FIREMODE_LABEL_SEMI = "セミ";
 	static constexpr Position3 HAND_OFFSET = { 3.5f, 22.5f, -12.0f };
 
 	CharacterBase3D& parent_;

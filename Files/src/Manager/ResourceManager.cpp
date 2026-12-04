@@ -46,9 +46,12 @@ void ResourceManager::Init()
 	// 記述例
 	//res = std::make_unique<RES>(RES_T::IMAGE, "Image.png");
 	//resourcesMap_.emplace(SRC::IMAGE, std::move(res));
-	
+
 	// フォント
-	res = std::make_unique<RES>(RES_T::FONT, "851Gkktt_005.ttf", "851ゴチカクット", 24, -1, 1);
+	res = std::make_unique<RES>(RES_T::FONT, "851Gkktt_005.ttf", "851ゴチカクット", 50, 5, 1);
+	resourcesMap_.emplace(SRC::FONT_SYSTEM, std::move(res));
+	// フォント
+	res = std::make_unique<RES>(RES_T::FONT, "851Gkktt_005.ttf", "851ゴチカクット", 28, 5, 1);
 	resourcesMap_.emplace(SRC::FONT_GAME, std::move(res));
 
 	// モデル
@@ -71,6 +74,8 @@ void ResourceManager::Init()
 	resourcesMap_.emplace(SRC::MODEL_ENEMY_RUSH, std::move(res));
 	res = std::make_unique<RES>(RES_T::MODEL, "Chara/Enemy/Parasite_L_Starkie/character.mv1");
 	resourcesMap_.emplace(SRC::MODEL_ENEMY_ARMOR, std::move(res));
+	res = std::make_unique<RES>(RES_T::MODEL, "Chara/Enemy/Mutant/character.mv1");
+	resourcesMap_.emplace(SRC::MODEL_ENEMY_PUNCH, std::move(res));
 
 	// アニメーション
 	res = std::make_unique<RES>(RES_T::MODEL, "Chara/Animation/Falling_Back_Death.mv1");
@@ -135,26 +140,31 @@ void ResourceManager::Init()
 	res = std::make_unique<RES>(RES_T::MODEL, "Chara/Animation/Mutant_Punch.mv1");
 	resourcesMap_.emplace(SRC::ANIME_EN_PUNCH, std::move(res));
 
-	// 音楽
+	// 背景音楽
 	res = std::make_unique<RES>(RES_T::MUSIC, "異次元空間.ogg", 0.8f, true);
-	resourcesMap_.emplace(SRC::MUSIC_BGM, std::move(res));
+	resourcesMap_.emplace(SRC::BGM_GAME, std::move(res));
 
-	// 効果音
+	// ゲーム内音楽
 	const char* capPoint = "パソコンの電源を入れる.ogg";
 	res = std::make_unique<RES>(RES_T::MUSIC, capPoint, 1.0f, true);
-	resourcesMap_.emplace(SRC::MUSIC_CP_ACTIVATE_0, std::move(res));
+	resourcesMap_.emplace(SRC::IGM_CP_ACTIVATE_0, std::move(res));
 	res = std::make_unique<RES>(RES_T::MUSIC, capPoint, 1.0f, true);
-	resourcesMap_.emplace(SRC::MUSIC_CP_ACTIVATE_1, std::move(res));
+	resourcesMap_.emplace(SRC::IGM_CP_ACTIVATE_1, std::move(res));
 	res = std::make_unique<RES>(RES_T::MUSIC, capPoint, 1.0f, true);
-	resourcesMap_.emplace(SRC::MUSIC_CP_ACTIVATE_2, std::move(res));
+	resourcesMap_.emplace(SRC::IGM_CP_ACTIVATE_2, std::move(res));
 	res = std::make_unique<RES>(RES_T::MUSIC, capPoint, 1.0f, true);
-	resourcesMap_.emplace(SRC::MUSIC_CP_ACTIVATE_3, std::move(res));
+	resourcesMap_.emplace(SRC::IGM_CP_ACTIVATE_3, std::move(res));
 	res = std::make_unique<RES>(RES_T::MUSIC, capPoint, 1.0f, true);
-	resourcesMap_.emplace(SRC::MUSIC_CP_ACTIVATE_4, std::move(res));
+	resourcesMap_.emplace(SRC::IGM_CP_ACTIVATE_4, std::move(res));
+
 
 	// 効果音
+	res = std::make_unique<RES>(RES_T::SE, "革靴で歩く.mp3", 1.0f, true);
+	resourcesMap_.emplace(SRC::SE_FOOTSTEP, std::move(res));
 	res = std::make_unique<RES>(RES_T::SE, "カーソル移動2.mp3", 1.0f, false);
 	resourcesMap_.emplace(SRC::SE_SWITCH_FIREMODE, std::move(res));
+	res = std::make_unique<RES>(RES_T::SE, "決定ボタンを押す38.mp3", 1.2f, false);
+	resourcesMap_.emplace(SRC::SE_ATTACK_HIT, std::move(res));
 	res = std::make_unique<RES>(RES_T::SE, "狙撃銃発射.mp3", 1.0f, false);
 	resourcesMap_.emplace(SRC::SE_FIRE_AR, std::move(res));
 
@@ -189,6 +199,8 @@ void ResourceManager::Init()
 	resourcesMap_.emplace(SRC::MODEL_WEAP_SG_GL06, std::move(res));
 	res = std::make_unique<RES>(RES_T::MODEL, "Weapon/low-poly_steyr_scout/steyr_scout.mv1");
 	resourcesMap_.emplace(SRC::MODEL_WEAP_SR_SCOUT, std::move(res));
+	res = std::make_unique<RES>(RES_T::MODEL, "Weapon/gm6-lynx-low-poly/GM6 Lynx.mv1");
+	resourcesMap_.emplace(SRC::MODEL_WEAP_SR_GM6, std::move(res));
 	res = std::make_unique<RES>(RES_T::MODEL, "Weapon/mg-3-low-poly/MG3.mv1");
 	resourcesMap_.emplace(SRC::MODEL_WEAP_MG_MG3, std::move(res));
 	res = std::make_unique<RES>(RES_T::MODEL, "Weapon/syringe-gun/syringe_gun_low.mv1");

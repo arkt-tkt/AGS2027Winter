@@ -11,6 +11,8 @@ public:
     bool Release() override;
 
 private:
-	static constexpr Vector2 TITLE_LOGO = { 40, 40 };
+	static constexpr Vector2 TITLE_LOGO = { 200, 120 };
+    static constexpr Vector2 TITLE_DESC = { 280, 300 };
+    static constexpr int START_TEXT_Y = 900;
 
 };

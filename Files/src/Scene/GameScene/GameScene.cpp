@@ -29,22 +29,25 @@ bool GameScene::Init()
     // プレイヤー
     player_ = std::make_shared<Player>(0);
     player_->Init();
-
     auto stCols = stage_->GetWeakColliders();
     player_->AddAwayColliders(stCols);
-    player_->GetInventoryPtr()->SetSharedAwayColliders(stCols);
-    player_->GetInventoryPtr()->Init();
-    
-    // ステージ
-    stage_->SetPlayerPtr(player_);
 
-    buyMenu_ = std::make_unique<BuyMenu>(player_);
+    // ステージ(続き)
+    stage_->SetPlayerPtr(player_);
 
     // カメラ
     auto& cam = SceneManager::GetInstance().GetCameraPtr();
+    cam.Reset();
     cam.SetFollowTransform(&player_->GetTransform());
     cam.AddAwayColliders(player_->GetTypedColliders(COL_TY::PLAYER));
     cam.AddAwayColliders(stage_->GetColliders());
+    cam.Update();
+
+    // プレイヤー(続き)
+    player_->GetInventoryPtr()->SetSharedAwayColliders(stCols);
+    player_->GetInventoryPtr()->Init();
+
+    buyMenu_ = std::make_unique<BuyMenu>(player_);
 
     // 敵マネージャ
     EnemyManager::CreateInstance(this);
@@ -56,7 +59,7 @@ bool GameScene::Init()
     ProjectileManager::CreateInstance();
 
     // 音源マネージャ
-    AudioManager::GetInstance().Play(ResourceManager::SRC::MUSIC_BGM);
+    AudioManager::GetInstance().Play(ResourceManager::SRC::BGM_GAME);
 
     // ポストエフェクト関連
     effectScreen1Id_ = MakeScreen(int(Application::RESOLUTION.x), int(Application::RESOLUTION.y));
@@ -78,7 +81,7 @@ bool GameScene::Init()
     screenEffect_->SetUseTextures({ effectScreen2Id_ });
     screenEffect_->MakeSquareVertex(Vector2(0, 0), Application::RESOLUTION);
     screenEffect_->SetTexAddressMode(PostEffect::TEXADDRESS::WRAP);
-    screenEffect_->AddConstantBuffer({ 1.0f, 0.75f, 0.5f, false });
+    screenEffect_->AddConstantBuffer({ 1.0f, 0.9f, 1.0f, false });
     screenEffect_->AddConstantBuffer({ 0.25f, 0.25f, 0.25f, false });
     screenEffect_->AddConstantBuffer({ 0.0f, 1.0f, 0.0f, 0.75f });
 
@@ -92,9 +95,9 @@ void GameScene::Update()
 {
     const auto& input = InputManager::GetInstance();
 
-    if (input.CheckDownMap(1, InputManager::TAGS::SYSTEM_NG))
+    if (input.CheckDownMap(1, InputManager::TAGS::SYSTEM_PAUSE))
     {
-        nextScene_ = SceneBase::SCENE::TITLE;
+        nextScene_ = SceneBase::SCENE::PAUSE;
     }
     else if (!player_->IsAlive())
     {
@@ -184,9 +187,9 @@ void GameScene::Draw()
 
     SetUseShadowMap(0, -1);
 
+#ifdef _DEBUG
     TestDrawShadowMap(shadowMap_, 1720, 880, 1920, 1080);
 
-#ifdef _DEBUG
     if (godMode_) return;
 #endif
 
@@ -259,7 +262,7 @@ bool GameScene::Release()
     DeleteGraph(effectScreen1Id_);
     DeleteGraph(effectScreen2Id_);
 
-    AudioManager::GetInstance().Stop(ResourceManager::SRC::MUSIC_BGM);
+    AudioManager::GetInstance().Stop(ResourceManager::SRC::BGM_GAME);
 
     auto& cam = SceneManager::GetInstance().GetCameraPtr();
     cam.SetFollowTransform();

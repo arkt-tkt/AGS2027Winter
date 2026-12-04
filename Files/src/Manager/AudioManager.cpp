@@ -131,16 +131,20 @@ void AudioManager::Update()
 	}
 }
 
-void AudioManager::Play(ResourceManager::SRC src, int play_from_top)
+void AudioManager::Play(ResourceManager::SRC src, int play_from_top, float play_speed)
 {
+	if (play_speed < 0.0f) return;
+
 	auto it = soundMap_.find(src);
 	if (it == soundMap_.end()) return;
 
-	_Play(it, play_from_top);
+	_Play(it, play_speed, play_from_top);
 }
 
-void AudioManager::Play3D(ResourceManager::SRC src, const Vector3& pos, float range, int play_from_top)
+void AudioManager::Play3D(ResourceManager::SRC src, const Vector3& pos, float range, int play_from_top, float play_speed)
 {
+	if (play_speed < 0.0f) return;
+
 	auto it = soundMap_.find(src);
 	if (it == soundMap_.end()) return;
 
@@ -148,7 +152,7 @@ void AudioManager::Play3D(ResourceManager::SRC src, const Vector3& pos, float ra
 	(*it).second.pos = pos;
 	(*it).second.range = range;
 
-	_Play(it, play_from_top);
+	_Play(it, play_speed, play_from_top);
 }
 
 void AudioManager::Stop(ResourceManager::SRC src)
@@ -206,11 +210,18 @@ void AudioManager::SetSEVolumeLevel(int level)
 	ApplySEVolume();
 }
 
-void AudioManager::_Play(std::map<ResourceManager::SRC, SOUND_DATA>::iterator it, int play_from_top)
+void AudioManager::_Play(std::map<ResourceManager::SRC, SOUND_DATA>::iterator it,
+	float play_speed, int play_from_top)
 {
-	switch ((*it).second.type)
+	if (play_speed != 1.0f)
 	{
-	case Resource::TYPE::MUSIC:
+		ResetFrequencySoundMem((*it).second.handle);
+		auto freq = GetFrequencySoundMem((*it).second.handle);
+		SetFrequencySoundMem((*it).second.handle, int(freq * play_speed));
+	}
+
+	if ((*it).second.playType & DX_PLAYTYPE_LOOPBIT)
+	{
 		if (CheckSoundMem((*it).second.handle))
 		{
 			PlaySoundMem((*it).second.handle, (*it).second.playType, FALSE);
@@ -219,10 +230,10 @@ void AudioManager::_Play(std::map<ResourceManager::SRC, SOUND_DATA>::iterator it
 		{
 			PlaySoundMem((*it).second.handle, (*it).second.playType, play_from_top);
 		}
-		break;
-	case Resource::TYPE::SE:
+	}
+	else
+	{
 		PlaySoundMem((*it).second.handle, (*it).second.playType);
-		break;
 	}
 }
 

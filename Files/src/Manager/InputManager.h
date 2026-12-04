@@ -93,16 +93,16 @@ public:
 	void AddMap(int padNum, TAGS tag, INPUT_MAP map);
 	void ReplaceMap(int padNum, TAGS tag, INPUT_MAP map);
 
-	void ReplaceButtonMap(int padNum, TAGS tag, PAD_MAP_ARRAY replace);
-	void ReplaceButtonMap(int padNum, TAGS tag, Gamepad::PAD_INPUT replace, size_t index);
+	void ReplacePadMap(int padNum, TAGS tag, PAD_MAP_ARRAY replace);
+	void ReplacePadMap(int padNum, TAGS tag, Gamepad::PAD_INPUT replace, size_t index);
 
 	void ReplaceKeyMap(int padNum, TAGS tag, KEY_MAP_ARRAY replace);
 	void ReplaceKeyMap(int padNum, TAGS tag, int replace, size_t index);
 
-	int CheckNowMap(int padNum, TAGS tag) const;
-	int CheckPrevMap(int padNum, TAGS tag) const;
-	bool CheckDownMap(int padNum, TAGS tag) const;
-	bool CheckUpMap(int padNum, TAGS tag) const;
+	int CheckNowMap(int padNum, TAGS tag, bool include_mouse = true) const;
+	int CheckPrevMap(int padNum, TAGS tag, bool include_mouse = true) const;
+	bool CheckDownMap(int padNum, TAGS tag, bool include_mouse = true) const;
+	bool CheckUpMap(int padNum, TAGS tag, bool include_mouse = true) const;
 
 	bool CheckNowKey(int DxLib_KEYcode) const;
 	bool CheckPrevKey(int DxLib_KEYcode) const;
@@ -116,6 +116,11 @@ public:
 	bool CheckPrevMouse(int mouse_button_num) const;
 	bool CheckDownMouse(int mouse_button_num) const;
 	bool CheckUpMouse(int mouse_button_num) const;
+	
+	int CheckNowMapMouse(int padNum, TAGS tag) const;
+	int CheckPrevMapMouse(int padNum, TAGS tag) const;
+	bool CheckDownMapMouse(int padNum, TAGS tag) const;
+	bool CheckUpMapMouse(int padNum, TAGS tag) const;
 
 	// 指定した番号のゲームパッドの接続状態を返す
 	bool IsExistPad(int pad_num) const;

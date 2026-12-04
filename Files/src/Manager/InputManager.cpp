@@ -97,7 +97,7 @@ void InputManager::ReplaceMap(int padNum, TAGS tag, INPUT_MAP map)
 		(*it).second = map;
 }
 
-void InputManager::ReplaceButtonMap(int padNum, TAGS tag, PAD_MAP_ARRAY replace)
+void InputManager::ReplacePadMap(int padNum, TAGS tag, PAD_MAP_ARRAY replace)
 {
 	if (!InputBoundCheck(padNum)) return;
 
@@ -107,7 +107,7 @@ void InputManager::ReplaceButtonMap(int padNum, TAGS tag, PAD_MAP_ARRAY replace)
 		(*it).second.padMap = replace;
 }
 
-void InputManager::ReplaceButtonMap(int padNum, TAGS tag, Gamepad::PAD_INPUT replace, size_t index)
+void InputManager::ReplacePadMap(int padNum, TAGS tag, Gamepad::PAD_INPUT replace, size_t index)
 {
 	if (!InputBoundCheck(padNum)) return;
 
@@ -137,7 +137,7 @@ void InputManager::ReplaceKeyMap(int padNum, TAGS tag, int replace, size_t index
 		(*it).second.keyMap[index] = replace;
 }
 
-int InputManager::CheckNowMap(int padNum, TAGS tag) const
+int InputManager::CheckNowMap(int padNum, TAGS tag, bool include_mouse) const
 {
 	if (!InputBoundCheck(padNum)) return false;
 
@@ -154,14 +154,14 @@ int InputManager::CheckNowMap(int padNum, TAGS tag) const
 		auto k1 = CheckNowKey((*it).second.keyMap[0]) ? KEY_MOUSE_POWER : 0;
 		auto k2 = CheckNowKey((*it).second.keyMap[1]) ? KEY_MOUSE_POWER : 0;
 
-		auto m = CheckNowMouse((*it).second.mouse) ? KEY_MOUSE_POWER : 0;
+		auto m = include_mouse && CheckNowMouse((*it).second.mouse) ? KEY_MOUSE_POWER : 0;
 		return (std::max)({ p1, p2, k1, k2, m });
 	}
 
 	return 0;
 }
 
-int InputManager::CheckPrevMap(int padNum, TAGS tag) const
+int InputManager::CheckPrevMap(int padNum, TAGS tag, bool include_mouse) const
 {
 	if (!InputBoundCheck(padNum)) return false;
 
@@ -178,14 +178,14 @@ int InputManager::CheckPrevMap(int padNum, TAGS tag) const
 		auto k1 = CheckPrevKey((*it).second.keyMap[0]) ? KEY_MOUSE_POWER : 0;
 		auto k2 = CheckPrevKey((*it).second.keyMap[1]) ? KEY_MOUSE_POWER : 0;
 
-		auto m = CheckPrevMouse((*it).second.mouse) ? KEY_MOUSE_POWER : 0;
+		auto m = include_mouse && CheckPrevMouse((*it).second.mouse) ? KEY_MOUSE_POWER : 0;
 		return (std::max)({ p1, p2, k1, k2, m });
 	}
 
 	return 0;
 }
 
-bool InputManager::CheckDownMap(int padNum, TAGS tag) const
+bool InputManager::CheckDownMap(int padNum, TAGS tag, bool include_mouse) const
 {
 	if (!InputBoundCheck(padNum)) return false;
 
@@ -193,13 +193,14 @@ bool InputManager::CheckDownMap(int padNum, TAGS tag) const
 
 	if (it != inputMap_[padNum].end())
 	{
-		return !CheckPrevMap(padNum, tag) && CheckNowMap(padNum, tag);
+		return !CheckPrevMap(padNum, tag, include_mouse) &&
+			CheckNowMap(padNum, tag, include_mouse);
 	}
 
 	return false;
 }
 
-bool InputManager::CheckUpMap(int padNum, TAGS tag) const
+bool InputManager::CheckUpMap(int padNum, TAGS tag, bool include_mouse) const
 {
 	if (!InputBoundCheck(padNum)) return false;
 
@@ -207,7 +208,8 @@ bool InputManager::CheckUpMap(int padNum, TAGS tag) const
 
 	if (it != inputMap_[padNum].end())
 	{
-		return CheckPrevMap(padNum, tag) && !CheckNowMap(padNum, tag);
+		return CheckPrevMap(padNum, tag, include_mouse) &&
+			!CheckNowMap(padNum, tag, include_mouse);
 	}
 
 	return false;
@@ -265,6 +267,66 @@ bool InputManager::CheckUpMouse(int mouse_button_num) const
 	return !nowMouse_[mouse_button_num] && prevMouse_[mouse_button_num];
 }
 
+int InputManager::CheckNowMapMouse(int padNum, TAGS tag) const
+{
+	if (!InputBoundCheck(padNum)) return false;
+
+	auto it = inputMap_[padNum].find(tag);
+
+	if (it != inputMap_[padNum].end())
+	{
+		auto m = CheckNowMouse((*it).second.mouse) ? KEY_MOUSE_POWER : 0;
+		return m;
+	}
+
+	return 0;
+}
+
+int InputManager::CheckPrevMapMouse(int padNum, TAGS tag) const
+{
+	if (!InputBoundCheck(padNum)) return false;
+
+	auto it = inputMap_[padNum].find(tag);
+
+	if (it != inputMap_[padNum].end())
+	{
+		auto m = CheckPrevMouse((*it).second.mouse) ? KEY_MOUSE_POWER : 0;
+		return m;
+	}
+
+	return 0;
+}
+
+bool InputManager::CheckDownMapMouse(int padNum, TAGS tag) const
+{
+	if (!InputBoundCheck(padNum)) return false;
+
+	auto it = inputMap_[padNum].find(tag);
+
+	if (it != inputMap_[padNum].end())
+	{
+		return !CheckPrevMapMouse(padNum, tag) &&
+			CheckNowMapMouse(padNum, tag);
+	}
+
+	return false;
+}
+
+bool InputManager::CheckUpMapMouse(int padNum, TAGS tag) const
+{
+	if (!InputBoundCheck(padNum)) return false;
+
+	auto it = inputMap_[padNum].find(tag);
+
+	if (it != inputMap_[padNum].end())
+	{
+		return CheckPrevMapMouse(padNum, tag) &&
+			!CheckNowMapMouse(padNum, tag);
+	}
+
+	return false;
+}
+
 bool InputManager::IsExistPad(int pad_num) const
 {
 	// 0Å`9ÅFê⁄ë±Ç†ÇËÅA-1ÅFê⁄ë±Ç»Çµ
@@ -320,10 +382,10 @@ void InputManager::InitInputMap()
 			{ { btn::DPAD_L, btn::NONE }, { KEY_INPUT_TAB, 0x00 }, 0 });
 
 		AddorReplaceMap(i, TAGS::SYSTEM_OK,
-			{ { btn::BUTTON_START, btn::NONE }, { KEY_INPUT_RETURN, KEY_INPUT_SPACE }, 0 });
+			{ { btn::BUTTON_START, btn::BUTTON_A }, { KEY_INPUT_RETURN, KEY_INPUT_SPACE }, 1 });
 
 		AddorReplaceMap(i, TAGS::SYSTEM_NG,
-			{ { btn::BUTTON_SELECT, btn::NONE }, { KEY_INPUT_ESCAPE, KEY_INPUT_BACK }, 0 });
+			{ { btn::BUTTON_SELECT, btn::BUTTON_B }, { KEY_INPUT_ESCAPE, KEY_INPUT_BACK }, 2 });
 
 		AddorReplaceMap(i, TAGS::SYSTEM_PAUSE,
 			{ { btn::BUTTON_START, btn::NONE }, { KEY_INPUT_ESCAPE, 0x00 }, 0 });

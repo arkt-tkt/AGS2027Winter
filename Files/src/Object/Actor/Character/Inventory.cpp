@@ -25,6 +25,7 @@ void Inventory::Init()
 	Add(SLOT::SLOT_AUXILIARY2, "Weap_MG3");
 
 	Switch(SLOT::SLOT_PRIMARY1);
+	LateUpdate();
 }
 
 void Inventory::Update()
@@ -141,7 +142,7 @@ void Inventory::Switch(SLOT slot)
 	if (inv_[slot] == nullptr) return;
 	if (inv_[slot]->IsFiring()) return;
 
-	inv_[slot]->Switch();
+	inv_[nowSlot_]->Switch();
 
 	nowSlot_ = slot;
 }

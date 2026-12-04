@@ -241,5 +241,6 @@ void DxLibUtil::DrawStringToCenterPos(int x, int y, const char* string, unsigned
 {
 	if (handleId == -1) handleId = GetDefaultFontHandle();
 
-	DrawString(x - MathUtil::Round(GetFontSizeToHandle(handleId) * GetStringLength(string) * 0.5f), y, string, color);
+	DrawStringToHandle(x - MathUtil::Round(GetFontSizeToHandle(handleId) * GetStringLength(string) * 0.5f), y,
+		string, color, handleId);
 }

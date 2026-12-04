@@ -26,6 +26,8 @@ public:
 	Camera();
 	~Camera();
 
+	void Reset();
+
 	void Update();
 	// カメラおよび3D機能のセットアップ(SetDrawScreen関数使用後は呼び出し必須)
 	void BeforeDraw();

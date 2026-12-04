@@ -20,16 +20,19 @@ private:
 	Setting& operator=(Setting&&) = delete;
 
 public:
-	struct Settings {
+	struct Settings
+	{
+		bool windowed = false;
+		int outputResolutionX = 1920;
+		int outputResolutionY = 1080;
+		float bgmVolume = 1.0f;
+		float seVolume = 1.0f;
+	};
 
-	} settings_;
-
-	// バイナリデータ読み込み
-	void LoadBinary(const char* path);
-
-	Settings& GetSettingData();
+	void Load();
+	void Save();
 
 private:
-
+	Settings settings_;
 };
 

@@ -18,8 +18,6 @@ public:
 
 	void GetSoundPos(const Position3& pos);
 
-	float GetDamage() const { return damage_; }
-
 private:
 	static constexpr float SCALE = 0.4f;
 	static constexpr float CHASE_UPDATE_SOUND_LEN_SPACE = 25.0f;
@@ -30,8 +28,6 @@ private:
 	// マネージャ
 	EnemyManager& enmMng_;
 
-	// 攻撃で与えるダメージ量
-	float damage_ = 15.0f;
 	// 壁に当たったか
 	bool hitWall_ = false;
 

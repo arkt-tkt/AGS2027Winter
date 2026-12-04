@@ -45,9 +45,10 @@ public:
 	void Update();
 
 	// ‰¹Œ¹‚ğÄ¶
-	void Play(ResourceManager::SRC src, int play_from_top = TRUE);
+	void Play(ResourceManager::SRC src, int play_from_top = TRUE, float play_speed = 1.0f);
 	// 3D‹óŠÔã‚Å‰¹Œ¹‚ğÄ¶
-	void Play3D(ResourceManager::SRC src, const Vector3& pos, float range = 1000.0f, int play_from_top = TRUE);
+	void Play3D(ResourceManager::SRC src, const Vector3& pos, float range = 1000.0f,
+		int play_from_top = TRUE, float play_speed = 1.0f);
 	// Ä¶’†‚Ì‰¹Œ¹‚ğ’â~
 	void Stop(ResourceManager::SRC src);
 
@@ -76,7 +77,8 @@ private:
 	float volumeSE_;
 
 	// “à•”Ä¶
-	void _Play(std::map<ResourceManager::SRC, SOUND_DATA>::iterator it, int play_from_top = TRUE);
+	void _Play(std::map<ResourceManager::SRC, SOUND_DATA>::iterator it,
+		float play_speed, int play_from_top = TRUE);
 
 	int SoundVolumeMult(float f);
 

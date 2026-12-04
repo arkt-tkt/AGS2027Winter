@@ -2,6 +2,7 @@
 #include <list>
 #include <memory>
 #include <numbers>
+#include "../../../Common/MathUtil.h"
 #include "Inventory.h"
 #include "CharacterBase3D.h"
 
@@ -30,6 +31,7 @@ private:
 	static constexpr float PLAYER_SCALE = 0.4f;
 	static constexpr Position3 PLAYER_POSITION_INIT = { -700, 0, 1700 };
 	static constexpr Position3 PLAYER_POSITION_LOCAL = { 0.0f, 0.0f, 0.0f };
+	static constexpr Position3 PLAYER_ROTATION_INIT = { 0.0f, MathUtil::PI_F, 0.0f };
 
 	static constexpr int ROTATABLE_FRAME_INDEX[] = { 2, 3, 4 };
 

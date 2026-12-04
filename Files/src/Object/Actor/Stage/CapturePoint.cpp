@@ -18,7 +18,7 @@ CapturePoint::CapturePoint(Stage* ptr, int index)
 
 CapturePoint::~CapturePoint()
 {
-	auto src = (ResourceManager::SRC)((int)(ResourceManager::SRC::MUSIC_CP_ACTIVATE_0) + INDEX);
+	auto src = (ResourceManager::SRC)((int)(ResourceManager::SRC::IGM_CP_ACTIVATE_0) + INDEX);
 
 	AudioManager::GetInstance().Stop(src);
 }
@@ -31,11 +31,13 @@ void CapturePoint::Draw()
 
 void CapturePoint::DrawUI()
 {
+	auto& font = resMng_.Load(ResourceManager::SRC::FONT_GAME).handleId_;
+
 	// オーバーレイ表示
 	if (inRange_ && activeTimer_ <= 0.0f)
 	{
-		DrawStringF(Stage::INTERACTIVE_UI_POS.x, Stage::INTERACTIVE_UI_POS.y,
-			"Eキー/右ボタン: 長押しで発電機を起動する", 0xffffffu);
+		DrawStringFToHandle(Stage::INTERACTIVE_UI_POS.x, Stage::INTERACTIVE_UI_POS.y,
+			"Eキー/右ボタン: 長押しで発電機を起動する", 0xffffffu, font);
 	}
 
 	auto pos = transform_.position + Vector3(0, 20, 0);
@@ -48,7 +50,7 @@ void CapturePoint::DrawUI()
 
 	auto col = activeTimer_ > 0.0f ? COLOR_ACTIVE : COLOR_STANDBY;
 
-	DrawStringToCenterPos(MathUtil::Round(scPos.x), MathUtil::Round(scPos.y), "G", col);
+	DrawStringToCenterPos(MathUtil::Round(scPos.x), MathUtil::Round(scPos.y), "G", col, font);
 }
 
 void CapturePoint::Activate()
@@ -89,7 +91,7 @@ void CapturePoint::Move()
 	{
 		activeTimer_ = (std::max)(activeTimer_ - scnMng_.GetDeltaTime(), 0.0f);
 
-		auto src = (ResourceManager::SRC)((int)(ResourceManager::SRC::MUSIC_CP_ACTIVATE_0)+INDEX);
+		auto src = (ResourceManager::SRC)((int)(ResourceManager::SRC::IGM_CP_ACTIVATE_0)+INDEX);
 
 		if (activeTimer_ > 0.0f)
 		{

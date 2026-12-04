@@ -19,23 +19,11 @@ Camera::Camera()
 
 	prevPos_ = pos_ = FIXED_CAMERA_LOCAL_POS;
 	prevTargetPos_ = targetPos_ = FIXED_TARGET_POS;
-	prevAngles_ = angles_ = FIXED_CAMERA_ANGLES;
-	angles_ = INIT_ANGLES;
+	prevAngles_ = angles_ = INIT_ANGLES;
 
 	mouseCamControl_ = !InputManager::GetInstance().GetMouseVisibility();
 
 	followTarget_ = nullptr;
-
-	cameraLightId_ = CreateSpotLightHandle(
-		Vec3ToVEC(FIXED_CAMERA_LOCAL_POS),
-		Vec3ToVEC(FIXED_CAMERA_ANGLES),
-		MathUtil::PI_F / 180.0f * 45.0f, // 45度
-		0.0f,
-		1000.0f,
-		1.0f, 0.0005f, 0.0f); // 初期、距離比例、距離二乗比例の減衰率(%扱い)
-
-	SetLightUseShadowMap(0, TRUE);
-	SetLightUseShadowMapHandle(cameraLightId_, 0, TRUE);
 }
 
 Camera::~Camera()
@@ -43,6 +31,26 @@ Camera::~Camera()
 	DeleteLightHandle(cameraLightId_);
 
 	ResetAwayColliders();
+}
+
+void Camera::Reset()
+{
+	prevPos_ = pos_ = FIXED_CAMERA_LOCAL_POS;
+	prevTargetPos_ = targetPos_ = FIXED_TARGET_POS;
+	prevAngles_ = angles_ = INIT_ANGLES;
+
+	if (cameraLightId_ != -1) DeleteLightHandle(cameraLightId_);
+
+	cameraLightId_ = CreateSpotLightHandle(
+		Vec3ToVEC(FIXED_CAMERA_LOCAL_POS),
+		Vec3ToVEC(FIXED_CAMERA_ANGLES),
+		CAMERA_FOV * 0.8f,
+		MathUtil::PI_F / 180.0f * 15.0f, // 15度
+		1000.0f,
+		0.8f, 0.0001f, 5.0e-6f); // 内部的には「100.0f / 初期、距離比例、距離二乗比例の減衰率」
+
+	SetLightUseShadowMap(0, TRUE);
+	SetLightUseShadowMapHandle(cameraLightId_, 0, FALSE);
 }
 
 void Camera::Update()
@@ -233,6 +241,7 @@ void Camera::UpdateDxLibCamera()
 	/// ライト
 	// ライトの設定
 	SetUseLighting(TRUE);
+	SetUsePixelLighting(TRUE);
 	// 標準ライトを使用するかどうか
 	SetLightEnable(TRUE);
 	// 正面から斜め下に向かったライト
@@ -241,10 +250,12 @@ void Camera::UpdateDxLibCamera()
 	SetLightDifColor(COLOR_F(0.3f, 0.3f, 0.3f));
 	if (followTarget_)
 	{
-		// スポットライトの位置
-		SetLightPositionHandle(cameraLightId_, MV1GetFramePosition(followTarget_->modelId, 6));
-		// スポットライトの方向
 		auto vec = LookRotation((targetPos_ - followTarget_->position).Normalized()) * Vector3(0, 0, 1);
+		// スポットライトの位置
+		SetLightPositionHandle(cameraLightId_,
+			VAdd(MV1GetFramePosition(followTarget_->modelId, 6), Vec3ToVEC(
+				(targetPos_ - followTarget_->position).Normalized() * -9.0f)));
+		// スポットライトの方向
 		SetLightDirectionHandle(cameraLightId_, Vec3ToVEC(vec));
 	}
 

@@ -1,5 +1,6 @@
 #include "../../../Common/DxLibUtil.h"
 #include "../../../Common/MathUtil.h"
+#include "../../../Manager/AudioManager.h"
 #include "../../../Manager/EnemyManager.h"
 #include "../../../Manager/ItemManager.h"
 #include "../../../Manager/ProjectileManager.h"
@@ -395,6 +396,8 @@ void CharacterBase3D::CollisionProjectile()
 					ProjectileManager::GetInstance().CreateDamagePopUp(
 						VECToVec3(hits.Dim[0].Position[0]),
 						finalDmg);
+
+					AudioManager::GetInstance().Play(ResourceManager::SRC::SE_ATTACK_HIT);
 				}
 
 				MV1CollResultPolyDimTerminate(hits);

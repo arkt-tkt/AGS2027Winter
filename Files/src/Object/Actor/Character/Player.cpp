@@ -1,7 +1,6 @@
 #include <DxLib.h>
 #include "../../../Application.h"
 #include "../../../Common/DxLibUtil.h"
-#include "../../../Common/MathUtil.h"
 #include "../../../Manager/InputManager.h"
 #include "../../../Manager/ResourceManager.h"
 #include "../../../Manager/SceneManager.h"
@@ -76,6 +75,7 @@ void Player::InitModel()
 	transform_.scale = PLAYER_SCALE;
 	transform_.position = PLAYER_POSITION_INIT;
 	transform_.localPosition = PLAYER_POSITION_LOCAL;
+	transform_.rotation = PLAYER_ROTATION_INIT;
 	transform_.localRotation.y = DX_PI_F;
 
 	colliders_.emplace_back(

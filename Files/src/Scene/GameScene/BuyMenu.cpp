@@ -103,7 +103,7 @@ void BuyMenu::Draw()
 	cancelButton_.Draw();
 	
 	float yOffset = LINEUP_BUTTON_OFFSET_MIN_Y;
-	for (Button elem : buyList_)
+	for (ButtonOld elem : buyList_)
 	{
 		elem.Draw({ 0.0f, yOffset });
 
@@ -121,7 +121,6 @@ void BuyMenu::Activate()
 
 void BuyMenu::_Init()
 {
-	Activate();
 }
 
 void BuyMenu::_ChangeSlot(Inventory::SLOT slot)
@@ -174,7 +173,7 @@ void BuyMenu::_Deactive()
 	InputManager::GetInstance().SetMouseVisibility(false);
 }
 
-bool Button::CheckHit(Vector2 point, Vector2 offset) const
+bool ButtonOld::CheckHit(Vector2 point, Vector2 offset) const
 {
 	Vector2 minOffset = min + offset;
 	Vector2 maxOffset = max + offset;
@@ -183,7 +182,7 @@ bool Button::CheckHit(Vector2 point, Vector2 offset) const
 		point.y >= minOffset.y && point.y <= maxOffset.y);
 }
 
-void Button::Draw(Vector2 offset) const
+void ButtonOld::Draw(Vector2 offset) const
 {
 	Vector2 minOffset = min + offset;
 	Vector2 maxOffset = max + offset;

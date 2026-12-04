@@ -7,10 +7,9 @@ class CharacterBase3D : public ActorBase3D
 {
 public:
 	static constexpr float JUMP_OFFSET = 3.0f;
-	static constexpr float JUMP_POW = 6.0f;
+	static constexpr float JUMP_POW = 6.4f;
 	static constexpr float GRAVITY_POW = 32.0f;
 	static constexpr float MAX_FALL_VELOCITY = -24.0f;
-	static constexpr float SPRINT_STANCE_RATE = 4.0f;
 
 	static constexpr float DAMAGE_TIMER_MAX = 0.5f;
 

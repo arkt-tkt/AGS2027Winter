@@ -3,6 +3,7 @@
 #include "../Application.h"
 #include "../Scene/EndScene/EndScene.h"
 #include "../Scene/GameScene/GameScene.h"
+#include "../Scene/PauseLayer/PauseLayer.h"
 #include "../Scene/TitleScene/TitleScene.h"
 #include "AudioManager.h"
 #include "InputManager.h"
@@ -203,10 +204,6 @@ bool SceneManager::CheckFader()
 		// 処理が完了次第
 		if (fader_->IsFadeEnd())
 		{
-			if (sceneList_.back()->GetMyScene() == SceneBase::SCENE::GAME)
-			{
-			}
-
 			// シーンを切り替える
 			DoChangeScene(waitSceneId_);
 
@@ -287,16 +284,14 @@ void SceneManager::DoChangeScene(SceneBase::SCENE scene)
 	else
 	{
 		// ポーズシーン
-		//ret = std::make_unique<PauseScene>();
+		ret = std::make_unique<PauseLayer>();
 	}
 
 	if (ret != nullptr)
 	{
 		const auto& scnPtr = sceneList_.emplace_back(std::move(ret)).get();
-
-		_MouseDisp();
-
 		scnPtr->Assign(scene, var);
+		_MouseDisp();
 		scnPtr->Init();
 
 		nextSceneVariable_ = 0u;

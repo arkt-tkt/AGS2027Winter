@@ -86,15 +86,15 @@ void EnemyBase::InitModel()
 		std::make_shared<Collider3D>(
 			Collider3D::TYPE::COLLIDER,
 			Vector3(0, 24, 0),
-			Vector3(0, 60, 0),
-			8.0f));
+			Vector3(0, 24, 0) + Vector3(0, 36, 0) * baseStats_.scale.y,
+			8.0f * (baseStats_.scale.x + baseStats_.scale.z) / 2.0f));
 
 	colliders_.emplace_back(
 		std::make_shared<Collider3D>(
 			Collider3D::TYPE::ENEMY,
 			transform_.modelId));
 
-	lineCollider_ = { Vector3(0, -4, 0), Vector3(0, 68, 0) };
+	lineCollider_ = { Vector3(0, -4, 0), Vector3(0, 68, 0) * baseStats_.scale.y };
 }
 
 void EnemyBase::InitAnim()
@@ -138,7 +138,7 @@ void EnemyBase::LateProc()
 {
 	if (hp_ <= 0.0f) return;
 
-	if (!hitWall_ && !stop_)
+	if (!stop_)
 	{
 		// Œo˜H’Tõ
 		auto pf = enmMng_.GetPathFindPtr().lock();
@@ -289,7 +289,7 @@ void EnemyBase::AttackPlayer()
 
 			if (hit.HitNum)
 			{
-				enmMng_.GetPlayerPtr()->CalcHP(-damage_);
+				enmMng_.GetPlayerPtr()->CalcHP(-baseStats_.damage);
 
 				isCanHit_ = false;
 

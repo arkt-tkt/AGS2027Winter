@@ -21,11 +21,13 @@ void Resupply::Draw()
 
 void Resupply::DrawUI()
 {
+	auto& font = resMng_.Load(ResourceManager::SRC::FONT_GAME).handleId_;
+
 	// オーバーレイ表示
 	if (inRange_ && activeTimer_ <= 0.0f)
 	{
-		DrawStringF(Stage::INTERACTIVE_UI_POS.x, Stage::INTERACTIVE_UI_POS.y,
-			"Eキー/右ボタン: 長押しで弾薬を補充する", 0xffffffu);
+		DrawStringFToHandle(Stage::INTERACTIVE_UI_POS.x, Stage::INTERACTIVE_UI_POS.y,
+			"Eキー/右ボタン: 長押しで弾薬を補充する", 0xffffffu, font);
 	}
 
 	Vector3 pos = transform_.position + Vector3(0, 20, 0);
@@ -38,7 +40,7 @@ void Resupply::DrawUI()
 
 	auto col = activeTimer_ > 0.0f ? 0x808080u : 0xffffffu;
 
-	DrawStringToCenterPos(MathUtil::Round(scPos.x), MathUtil::Round(scPos.y), "R", col);
+	DrawStringToCenterPos(MathUtil::Round(scPos.x), MathUtil::Round(scPos.y), "R", col, font);
 }
 
 void Resupply::Activate()
