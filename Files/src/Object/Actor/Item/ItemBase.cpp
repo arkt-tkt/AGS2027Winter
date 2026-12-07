@@ -180,7 +180,7 @@ bool ItemBase::Main(int pad_num, InputManager::TAGS tag)
 	}
 	else
 	{
-		parent_.TakeStatEffect(baseData_.script);
+		parent_.GainStatEffect(baseData_.script);
 	}
 
 	return ret;

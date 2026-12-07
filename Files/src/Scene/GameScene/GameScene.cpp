@@ -81,10 +81,17 @@ bool GameScene::Init()
     screenEffect_->SetUseTextures({ effectScreen2Id_ });
     screenEffect_->MakeSquareVertex(Vector2(0, 0), Application::RESOLUTION);
     screenEffect_->SetTexAddressMode(PostEffect::TEXADDRESS::WRAP);
-    screenEffect_->AddConstantBuffer({ 1.0f, 0.9f, 1.0f, false });
-    screenEffect_->AddConstantBuffer({ 0.25f, 0.25f, 0.25f, false });
+    screenEffect_->AddConstantBuffer(VIGNETTE_POWER);
+    screenEffect_->AddConstantBuffer(VIGNETTE_COLOR);
     screenEffect_->AddConstantBuffer({ 0.0f, 1.0f, 0.0f, 0.75f });
 
+    shadowStaticMap_ = MakeShadowMap(512 * 32, 512 * 32);
+    SetShadowMapDrawArea(shadowStaticMap_, VGet(-3000, -500, -3000), VGet(3000, 2000, 3000));
+
+    ShadowMap_DrawSetup(shadowStaticMap_);
+    stage_->DrawStatic();
+    ShadowMap_DrawEnd();
+    
     shadowMap_ = MakeShadowMap(512 * 32, 512 * 32);
     //SetShadowMapDrawArea(shadowMap_, VGet(-1500, -500, -1500), VGet(1500, 1500, 1500));
 
@@ -161,7 +168,6 @@ void GameScene::Draw()
 {
     ShadowMap_DrawSetup(shadowMap_);
 
-    stage_->DrawStatic();
     stage_->Draw();
 
     EnemyManager::GetInstance().Draw();
@@ -170,7 +176,8 @@ void GameScene::Draw()
 
     ShadowMap_DrawEnd();
 
-    SetUseShadowMap(0, shadowMap_);
+    SetUseShadowMap(0, shadowStaticMap_);
+    SetUseShadowMap(1, shadowMap_);
 
     stage_->DrawStatic();
     stage_->Draw();
@@ -186,10 +193,9 @@ void GameScene::Draw()
     player_->Draw();
 
     SetUseShadowMap(0, -1);
+    SetUseShadowMap(1, -1);
 
 #ifdef _DEBUG
-    TestDrawShadowMap(shadowMap_, 1720, 880, 1920, 1080);
-
     if (godMode_) return;
 #endif
 
@@ -228,10 +234,13 @@ void GameScene::Draw()
 
 void GameScene::DrawUI()
 {
+#ifdef _DEBUG
+    TestDrawShadowMap(shadowStaticMap_, 1520, 880, 1720, 1080);
+    TestDrawShadowMap(shadowMap_, 1720, 880, 1920, 1080);
+#endif
     stage_->DrawUI();
 
     ProjectileManager::GetInstance().DrawUI();
-
 #ifdef _DEBUG
     player_->DrawUI();
 
@@ -345,10 +354,15 @@ void GameScene::_PostEffect()
 
     gaussian_->EditConstantBuffer(1, { sigma_ * GAUSSIAN_SIGMA_RATIO, GAUSSIAN_STEPS, false, false });
 
-    unsigned int col1 = 0x404040u;
-    unsigned int col2 = 0xff0000u;
-    auto vigCol = UInt2ColorF(LerpColor(col1, col2,
-        player_->GetDamageTimer() / CharacterBase3D::DAMAGE_TIMER_MAX));
+    std::map<unsigned int, float> cbm;
+    auto psem = player_->GetStatEffectMap();
+    for (auto& pse : psem)
+    {
+        auto& sc = ItemManager::GetInstance().GetScriptData(pse.first);
+        cbm.emplace(sc.color, pse.second / sc.duration);
+    }
+    cbm.emplace(VIGNETTE_COLOR_DAMAGE_UINT, player_->GetDamageTimer() / CharacterBase3D::DAMAGE_TIMER_MAX);
+    auto vigCol = UInt2ColorF(BlendColor(cbm, VIGNETTE_COLOR_UINT));
     screenEffect_->EditConstantBuffer(1, { vigCol.r, vigCol.g, vigCol.b, false });
 
     screenEffect_->EditConstantBuffer(2, { spRate, 1.0f, 0.0f, 0.75f });

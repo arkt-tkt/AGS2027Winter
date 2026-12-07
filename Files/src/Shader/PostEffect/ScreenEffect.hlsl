@@ -4,8 +4,8 @@ SamplerState smp : register(s0);
 cbuffer constants : register(b4)
 {
     float vignetteStrength; // ビネット強度
-    float vignetteRadius; // ビネットの中心からの半径(0.0～1.0)
-    float vignetteSoftness; // ビネットのフェードの柔らかさ(0.0～1.0)
+    float vignetteRadius; // 画面中心のビネット強度(0.0～1.0)
+    float vignetteSoftness; // 画面端のビネット強度(0.0～1.0)
     float dummy1;
     
     float3 vignetteColor; // ビネットの色味
@@ -31,11 +31,12 @@ float4 main(PS_INPUT input) : SV_TARGET
     // UV座標を中心基準に変換
     float2 centerUV = input.uv - 0.5;
     // 距離を計算(正規化)
-    float dist = length(centerUV);
+    float dist = length(centerUV) * 1.414213562373095;
     // ビネット係数を計算
-    float vignette = smoothstep(vignetteRadius, vignetteRadius - vignetteSoftness, dist);
+    // smoothstepはmin～maxを緩やかに遷移する点xの値を取る
+    float vignette = smoothstep(vignetteRadius, vignetteSoftness, dist);
     // 色を暗くする
-    color.rgb *= lerp(vignetteColor, float3(1.0, 1.0, 1.0), vignette * vignetteStrength);
+    color.rgb = lerp(color.rgb, vignetteColor, vignette * vignetteStrength);
     
     // カラーオーバーレイ
     color.rgb *= lerp(float3(1.0, 1.0, 1.0), colorOverlayColor, colorOverlayStrength);

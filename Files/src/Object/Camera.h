@@ -60,6 +60,10 @@ public:
 		zoomRatio_ = mult; zoomLerpRatio_ = lerp; }
 	//
 	void SetNearFar(float c_near = CAMERA_NEAR_RANGE, float c_far = CAMERA_FAR_RANGE);
+	// 移動速度による追加FOV値を得る
+	float GetSpeedFOV() const { return speedFOV_ / SPEED_FOV_MULT; }
+	// 移動速度による追加FOV値を与える
+	void SetSpeedFOV(float speed) { speedFOV_ = speed * SPEED_FOV_MULT; }
 	
 	// カメラ領域内に座標点が存在するかどうかを判定
 	bool IsInCameraBounds(Position3 pos);
@@ -77,8 +81,8 @@ private:
 	static constexpr float FOG_END_RANGE = 2000.0f;
 	static constexpr int FOG_COLOR[3] = { 0x08, 0x00, 0x10 };
 
-	static constexpr float CAMERA_FOV = 75.0f * MathUtil::PI_F / 180.0f;
-	static constexpr float CAMERA_FOV_ZOOM = 35.0f * MathUtil::PI_F / 180.0f;
+	static constexpr float CAMERA_FOV = 70.0f * MathUtil::PI_F / 180.0f;
+	static constexpr float SPEED_FOV_MULT = 0.075f * MathUtil::PI_F / 180.0f;
 
 	static constexpr Vector3 FIXED_TARGET_POS = { 0.0f, 0.0f, 0.0f };
 	static constexpr Vector3 FIXED_CAMERA_LOCAL_POS = { 0.0f, 0.0f, -320.0f };
@@ -116,12 +120,14 @@ private:
 
 	Vector3 kickPower_;
 	Vector3 recoil_;
+	Vector3 recovery_;
 
 	float shakeTimer_ = 0.0f;
 	float shakeDuration_ = 0.0f;
 	float shakeIntensity_ = 0.0f;
 
 	std::pair<float, float> nearFar_ = { CAMERA_NEAR_RANGE, CAMERA_FAR_RANGE };
+	float speedFOV_ = 0.0f;
 
 	bool isReverseX_ = false;
 	float posLocalX_ = FOLLOW_TP_LOCAL_POS_X;

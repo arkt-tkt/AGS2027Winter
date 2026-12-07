@@ -49,8 +49,9 @@ void Camera::Reset()
 		1000.0f,
 		0.8f, 0.0001f, 5.0e-6f); // 内部的には「100.0f / 初期、距離比例、距離二乗比例の減衰率」
 
-	SetLightUseShadowMap(0, TRUE);
+	//SetLightUseShadowMap(0, TRUE);
 	SetLightUseShadowMapHandle(cameraLightId_, 0, FALSE);
+	SetLightUseShadowMapHandle(cameraLightId_, 1, FALSE);
 }
 
 void Camera::Update()
@@ -224,7 +225,7 @@ void Camera::UpdateDxLibCamera()
 
 	/// カメラ
 	// 遠近法カメラ(FOV)を設定する
-	SetupCamera_Perspective(CAMERA_FOV / zoomRatio_);
+	SetupCamera_Perspective((CAMERA_FOV + speedFOV_) / zoomRatio_);
 	// カメラのNearとFarを設定する
 	SetCameraNearFar(nearFar_.first, nearFar_.second);
 
@@ -240,8 +241,11 @@ void Camera::UpdateDxLibCamera()
 
 	/// ライト
 	// ライトの設定
+#if false
 	SetUseLighting(TRUE);
+#else
 	SetUsePixelLighting(TRUE);
+#endif
 	// 標準ライトを使用するかどうか
 	SetLightEnable(TRUE);
 	// 正面から斜め下に向かったライト
@@ -324,11 +328,10 @@ void Camera::UpdateAngles()
 	auto& ins = InputManager::GetInstance();
 	const float dt = SceneManager::GetInstance().GetDeltaTime();
 
+	Vector2 mVec(0, 0);
 	if (mouseCamControl_)
 	{
-		Vector2 mVec = ins.GetMouseMoveLength() * mouseSensitivity_ * dt;
-		angles_.x += mVec.y / zoomRatio_;
-		angles_.y += mVec.x / zoomRatio_;
+		mVec = ins.GetMouseMoveLength() * mouseSensitivity_ * dt;
 	}
 
 	const float stickSensitivity = 1.8f / float(Gamepad::DINPUT_STICK_MAX) * dt;
@@ -341,16 +344,27 @@ void Camera::UpdateAngles()
 	pVec.Normalize();
 	pVec *= pLen;
 
-	angles_.x += pVec.y / zoomRatio_;
-	angles_.y += pVec.x / zoomRatio_;
+	angles_.x += (pVec.y + mVec.y) / zoomRatio_;
+	angles_.y += (pVec.x + mVec.x) / zoomRatio_;
+
+	auto recovDiff = Lerp(Vector3(), recovery_, 4.0f * dt);
+	if (recovDiff.z != 0.0f)
+	{
+		angles_ -= recovDiff;
+		recovery_ -= recovDiff;
+	}
+	else
+	{
+		angles_.z = MathUtil::Lerp(angles_.z, 0.0f, 0.08f);
+	}
+
+	auto kickDiff = Lerp(Vector3(), kickPower_, 20.0f * dt);
+	kickPower_ -= kickDiff;
+	recovery_ += Vector3(kickDiff.x * 0.75f, kickDiff.y * 0.75f, kickDiff.z);
+	angles_ += kickDiff;
 
 	angles_.x = MathUtil::Clamp(angles_.x, UP_ANGLE_LIMIT, DOWN_ANGLE_LIMIT);
 	angles_.y = MathUtil::RadIn2PI(angles_.y);
-
-	recoil_ += Lerp(Vector3(), -recoil_, 4.0f * dt);
-	auto kickDiff = Lerp(Vector3(), kickPower_, 20.0f * dt);
-	recoil_ += kickDiff;
-	kickPower_ -= kickDiff;
 }
 
 void Camera::CollisionStage()

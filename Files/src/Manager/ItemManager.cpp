@@ -41,11 +41,12 @@ ItemManager::GetSlotItemsData(SLOT slot) const
 	return EMPTY_MAP;
 }
 
-CharacterBase3D::StatEffects ItemManager::GetScriptData(int num) const
+const CharacterBase3D::StatEffects& ItemManager::GetScriptData(int num) const
 {
-	if (!MathUtil::Within(num, 0, static_cast<int>(script_.size()))) return {};
+	if (MathUtil::Within(num, 0, static_cast<int>(script_.size()))) return script_[num];
 
-	return script_[num];
+	static const CharacterBase3D::StatEffects EMPTY_EFFECT;
+	return EMPTY_EFFECT;
 }
 
 void ItemManager::_LoadScript()
@@ -56,12 +57,14 @@ void ItemManager::_LoadScript()
 		auto& script = script_.emplace_back();
 
 		script.duration = 2.0f;
+		script.color = 0xff4000u;
 		script.healAdd = 25.0f;
 	}
 	{ // [1]
 		auto& script = script_.emplace_back();
 
 		script.duration = 0.0001f;
+		script.color = 0x4040ffu;
 		script.shieldAdd = 200.0f;
 	}
 }

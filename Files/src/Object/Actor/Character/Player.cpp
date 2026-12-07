@@ -183,44 +183,27 @@ void Player::Move()
 	// 右移動の処理
 	moveDir_.x += INS.CheckNowMap(INPUT_NUM, tag::MOVE_RIGHT);
 
-	// 長さを得る
+	// 移動方向の長さを得ておく
 	auto len = moveDir_.Length() / Gamepad::DINPUT_STICK_MAX;
-	// 正規化
+	// 先の処理のために正規化
 	moveDir_.Normalize();
 
-	if (INS.CheckDownMap(INPUT_NUM, tag::SPRINT))
-	{
-		sprintFlag_ = !sprintFlag_;
-	}
+	// スプリント
+	if (INS.CheckDownMap(INPUT_NUM, tag::SPRINT)) sprintFlag_ = !sprintFlag_;
+	// ジャンプ
+	if (INS.CheckDownMap(INPUT_NUM, tag::JUMP)) Jump();
 
+	// スプリント姿勢の遷移
 	auto sprintPowTrans = stats_.sprintTrans * ITEM_DAT.sprintTrans * dt;
 	if (sprintFlag_ && moveDir_.XZ().LengthSquare())
 	{
-		sprintPow_ = (std::min)(sprintPow_ + sprintPowTrans, 1.0f);
+		sprintStance_ = (std::min)(sprintStance_ + sprintPowTrans, 1.0f);
 	}
 	else
 	{
-		sprintPow_ = (std::max)(sprintPow_ - sprintPowTrans, 0.0f);
+		sprintStance_ = (std::max)(sprintStance_ - sprintPowTrans, 0.0f);
 		sprintFlag_ = false;
-
-		if (sprintPow_ <= 0.0f)
-		{
-			sprintPow_ = 0.0f;
-		}
 	}
-
-	auto toTarget = scnMng_.GetCameraPtr().GetTargetPosition() - transform_.position;
-
-	const auto DOT = Dot(
-		Vector2(velocity_.x, velocity_.z).Normalized(),
-		Vector2(toTarget.x, toTarget.z).Normalized());
-	const auto DIR_MOVE_MULT = 1.0f - 0.1f + DOT * 0.1f;
-
-	const auto SPRINT_MULT = 1.0f + sprintPow_ * (stats_.sprint - 1.0f);
-	auto maxSpd_ = stats_.movement * SPRINT_MULT * dt * ITEM_DAT.movement;
-#ifdef _DEBUG
-	maxSpd_ *= (godMode_ ? 1.75f : 1.0f);
-#endif
 
 	Vector3 moveSpeed;
 	float dotRate = 0.0f;
@@ -228,13 +211,33 @@ void Player::Move()
 	// 移動入力あり
 	if (moveDir_.XZ().LengthSquare() > 0.0f)
 	{
-		// 移動方向をカメラの向きに合わせて回転
+		// カメラのY軸回転を取った四元数を用意
 		Quaternion quaMat = AngleAxis(Vector3(0, 1, 0), CAMERA.GetAngles().y);
+
+		// 移動方向をカメラの向きに合わせて回転
 		moveSpeed = (quaMat * moveDir_).Normalized() * len * stats_.accel * dt;
 
 		// 移動方向と速度の内積を計算して、減速率を調整
 		dotRate = (Dot(moveSpeed.XZ(), velocity_.XZ()) + 1.0f) * 0.5f;
 	}
+
+	// 自身の足元～カメラの向き先
+	auto toTarget = scnMng_.GetCameraPtr().GetTargetPosition() - transform_.position;
+
+	// 移動方向とカメラ方向で内積を取る
+	const auto DOT = Dot(
+		Vector2(moveSpeed.x, moveSpeed.z).Normalized(),
+		Vector2(toTarget.x, toTarget.z).Normalized());
+
+	// 移動方向による移動速度倍率
+	const auto DIR_MOVE_MULT = 1.0f - 0.1f + DOT * 0.1f;
+	// スプリント姿勢による移動速度倍率
+	const auto SPRINT_MULT = 1.0f + sprintStance_ * (stats_.sprint - 1.0f);
+	// スプリント姿勢による移動速度倍率
+	auto maxSpd_ = stats_.movement * DIR_MOVE_MULT * SPRINT_MULT * dt * ITEM_DAT.movement;
+#ifdef _DEBUG
+	maxSpd_ *= (godMode_ ? 1.75f : 1.0f);
+#endif
 
 	// 緩やかに減速、多少滑る
 	float decaySpeed = MathUtil::Lerp(std::exp(-stats_.deccel * dt), 1.0f, dotRate);
@@ -249,19 +252,17 @@ void Player::Move()
 	}
 
 	// 最大速度
-	if (velocity_.XZ().LengthSquare() * SPRINT_MULT > std::powf(maxSpd_ * DIR_MOVE_MULT, 2.0f))
+	if (velocity_.XZ().LengthSquare() > std::powf(maxSpd_, 2.0f))
 	{
-		float mult = (std::min)(maxSpd_ * DIR_MOVE_MULT / velocity_.XZ().Length(), 1.0f);
+		float mult = (std::min)(maxSpd_ / velocity_.XZ().Length(), 1.0f);
 
 		velocity_.x *= mult;
 		velocity_.z *= mult;
 	}
 
-	// ジャンプ
-	if (INS.CheckDownMap(INPUT_NUM, tag::JUMP))
-	{
-		Jump();
-	}
+	auto fov = scnMng_.GetCameraPtr().GetSpeedFOV();
+	scnMng_.GetCameraPtr().SetSpeedFOV(
+		MathUtil::Lerp(fov, velocity_.XZ().Length() / dt, 4.0f * dt));
 
 	// 本移動
 	transform_.position += velocity_;
@@ -326,11 +327,11 @@ void Player::AnimationSwitch()
 
 		const float DOT_RATE = 0.75f;
 
-		if (sprintPow_)
+		if (sprintStance_)
 		{
 			for (auto i = 0; i <= 7; ++i)
 			{
-				animation_->Play(ResourceManager::SRC::ANIME_PL_RF_DOWN, 0, true, 0.32f * sprintPow_);
+				animation_->Play(ResourceManager::SRC::ANIME_PL_RF_DOWN, 0, true, 0.32f * sprintStance_);
 
 				float dot = (Dot(moveDir_, dirs[i].Normalized()) - DOT_RATE) / (1.0f - DOT_RATE);
 

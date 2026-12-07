@@ -20,6 +20,12 @@ ProjectileManager::ProjectileManager()
 
 ProjectileManager::~ProjectileManager()
 {
+	for (auto& cell : damageUIs_)
+	{
+		DeleteGraph(cell.second);
+	}
+	damageUIs_.clear();
+
 	popUps_.clear();
 	active_.clear();
 
@@ -83,7 +89,10 @@ void ProjectileManager::DrawUI()
 
 		if (!SceneManager::GetInstance().GetCameraPtr().IsInCameraBounds(VECToVec3(scPos))) return;
 
-		DrawStringToCenterPos(int(scPos.x), int(scPos.y), std::to_string(cell.damage).c_str(), 0xffffffu, fId);
+		auto it = damageUIs_.find(cell.damage);
+		if (it == damageUIs_.end()) return;
+
+		DrawRotaGraphF(scPos.x, scPos.y, 1.0, 0.0, (*it).second, TRUE);
 	}
 }
 
@@ -115,4 +124,15 @@ void ProjectileManager::CreateDamagePopUp(const Position3& pos, float damage)
 	cell.vel.z = rng.GetRandReal(-1.0f) * 32.0f;
 
 	cell.grav = 80.0f;
+
+	if (damageUIs_.find(cell.damage) == damageUIs_.end())
+	{
+		int handle = MakeScreen(int(DAMAGE_RENDER_SIZE.x), int(DAMAGE_RENDER_SIZE.y), TRUE);
+		SetDrawScreen(handle);
+		DrawStringToCenterPos(int(DAMAGE_RENDER_SIZE.x / 2), int(DAMAGE_RENDER_SIZE.y / 2),
+			std::to_string(cell.damage).c_str(), 0xffffffu,
+			ResourceManager::GetInstance().Load(ResourceManager::SRC::FONT_GAME).handleId_);
+
+		damageUIs_.emplace(cell.damage, handle);
+	}
 }

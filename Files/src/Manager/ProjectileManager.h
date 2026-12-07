@@ -42,6 +42,7 @@ public:
 	const std::vector<Projectile*>& GetActives() { return active_; }
 
 private:
+	static constexpr Vector2 DAMAGE_RENDER_SIZE = { 100.0f, 100.0f };
 	static constexpr float POP_UP_TIMER = 2.0f;
 
 	struct PopUpData
@@ -60,5 +61,6 @@ private:
 	std::vector<Projectile*> active_;
 
 	std::vector<PopUpData> popUps_;
+	std::map<int, int> damageUIs_;
 
 };

@@ -76,7 +76,7 @@ public:
 	ItemBase::ItemData GetItemData(const std::string& name) const;
 	const std::map<std::string, ItemBase::ItemData*>& GetSlotItemsData(SLOT slot) const;
 
-	CharacterBase3D::StatEffects GetScriptData(int num) const;
+	const CharacterBase3D::StatEffects& GetScriptData(int num) const;
 
 private:
 	std::map<std::string, ItemBase::ItemData> data_;

@@ -12,13 +12,13 @@ void CharacterBase3D::Update()
 {
 	auto dt = scnMng_.GetDeltaTime();
 
-	UpdateStatEffects();
-
 	damageTimer_ = (std::max)(damageTimer_ - dt, 0.0f);
 
 	// –ˆ•bHP‰ñ•œ
 	if (hp_ > 0.0f)
 	{
+		UpdateStatEffects();
+
 		hp_ = MathUtil::Clamp(hp_ + dt * (stats_.regen + stats_.heal), 0.0f, baseStats_.hp);
 
 		// ˆÚ“®
@@ -86,21 +86,16 @@ void CharacterBase3D::CalcHP(float add)
 		damageTimer_ = DAMAGE_TIMER_MAX;
 	}
 
-	hp_ += add;
-	if (hp_ <= 0.0f)
-	{
-		hp_ = 0.0f;
-	}
-	else if (hp_ > baseStats_.hp)
-	{
-		hp_ = baseStats_.hp;
-	}
+	hp_ = MathUtil::Clamp(hp_ + add, 0.0f, baseStats_.hp);
 }
 
-void CharacterBase3D::TakeStatEffect(int num)
+void CharacterBase3D::GainStatEffect(int num)
 {
-	statEffects_.emplace_back(
-		ItemManager::GetInstance().GetScriptData(num));
+	auto& d = ItemManager::GetInstance().GetScriptData(num);
+
+	if (d.duration == 0.0f) return;
+
+	statEffects_[num] = d.duration;
 }
 
 void CharacterBase3D::Jump()
@@ -121,15 +116,17 @@ void CharacterBase3D::UpdateStatEffects()
 	{
 		for (auto it = statEffects_.begin(); it != statEffects_.end(); )
 		{
-			if (it->duration > 0.0f)
+			auto& d = ItemManager::GetInstance().GetScriptData((*it).first);
+
+			if (d.duration > 0.0f)
 			{
-				tmp.healAdd += it->healAdd;
-				tmp.shieldAdd += it->shieldAdd;
+				tmp.healAdd += d.healAdd;
+				tmp.shieldAdd += d.shieldAdd;
 			}
 
-			it->duration -= scnMng_.GetDeltaTime();
+			(*it).second -= scnMng_.GetDeltaTime();
 
-			if (it->duration <= 0.0f)
+			if ((*it).second <= 0.0f)
 			{
 				it = statEffects_.erase(it);
 				continue;

@@ -33,6 +33,14 @@ private:
 
     static constexpr float SURVIVAL_TIME = 240.0f;
 
+    static constexpr FLOAT4 VIGNETTE_POWER = { 1.0f, 0.0f, 1.0f, 0.0f };
+    static constexpr FLOAT4 VIGNETTE_COLOR = { 0.02f, 0.02f, 0.02f, 0.0f };
+    static constexpr unsigned int VIGNETTE_COLOR_UINT =
+        (unsigned int)(VIGNETTE_COLOR.x * 255) * 0x10000u +
+        (unsigned int)(VIGNETTE_COLOR.y * 255) * 0x100u +
+        (unsigned int)(VIGNETTE_COLOR.z * 255);
+    static constexpr unsigned int VIGNETTE_COLOR_DAMAGE_UINT = 0x600000u;
+
     std::shared_ptr<Player> player_;
     std::unique_ptr<Stage> stage_;
     std::unique_ptr<BuyMenu> buyMenu_;
@@ -40,6 +48,7 @@ private:
     std::unique_ptr<PostEffect> gaussian_;
     std::unique_ptr<PostEffect> screenEffect_;
 
+    int shadowStaticMap_;
     int shadowMap_;
 
     int effectScreen1Id_;

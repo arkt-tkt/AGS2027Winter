@@ -194,6 +194,8 @@ void Application::Update()
 
 void Application::Draw()
 {
+	SetDrawScreen(preDrawScreen_);
+
 	// •`‰ææ‚Ì‰æ–Ê‚ğƒNƒŠƒA
 	ClearDrawScreen();
 
@@ -215,6 +217,4 @@ void Application::Draw()
 
 	// — ‰æ–Ê‚ğ•\‰æ–Ê‚É“]Ê
 	ScreenFlip();
-
-	SetDrawScreen(preDrawScreen_);
 }

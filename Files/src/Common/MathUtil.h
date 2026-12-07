@@ -45,10 +45,23 @@ namespace MathUtil
 	T Clamp(T v, T low, T high)
 	{
 		static_assert(std::is_arithmetic<T>::value);
-		
+
+#ifndef _HAS_CXX17
 		if (low > high) return v;
 
 		return (std::min)((std::max)(v, low), high);
+#else
+		return std::clamp(v, low, high);
+#endif
+	}
+
+	// 0～1クランプ
+	template<typename T>
+	T Saturate(T x)
+	{
+		static_assert(std::is_floating_point<T>::value);
+
+		return Clamp(x, 0.0f, 1.0f);
 	}
 
 	// 線形保管 (C++20未満のバージョンでも実行可能)
@@ -57,8 +70,23 @@ namespace MathUtil
 	{
 		static_assert(std::is_arithmetic<T>::value);
 		static_assert(std::is_floating_point<fp>::value);
-		
+
+#ifndef _HAS_CXX20
 		return a + (T)((b - a) * t);
+#else
+		return std::lerp(a, b, t);
+#endif
+	}
+
+	// エルミート補間
+	template<typename T, typename fp>
+	T SmoothStep(T min, T max, fp x)
+	{
+		static_assert(std::is_floating_point<T>::value);
+		static_assert(std::is_floating_point<fp>::value);
+
+		T t = Saturate((x - min) / (max - min));
+		return t * t * (3.0f - (2.0f * t));
 	}
 
 	// 弧度を0～360に収める

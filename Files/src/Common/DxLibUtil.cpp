@@ -229,6 +229,39 @@ unsigned int DxLibUtil::LerpColorMap(const std::map<float, unsigned int>& map, f
 	return LerpColor(lPair.second, rPair.second, dRate);
 }
 
+unsigned int DxLibUtil::BlendColor(const std::map<unsigned int, float>& color_weight,
+	unsigned int base_color)
+{
+	int size = int(color_weight.size());
+	unsigned int r = 0, g = 0, b = 0;
+	float weight = 0.0f;
+
+	if (size == 0) return 0u;
+
+	for (auto& cw : color_weight)
+	{
+		r += cw.first / 0x10000u & 0xffu;
+		g += cw.first / 0x100u & 0xffu;
+		b += cw.first & 0xffu;
+		weight += cw.second;
+	}
+
+	if (weight == 0.0f) return 0u;
+
+	if (weight < 1.0f)
+	{
+		return LerpColor(base_color, r * 0x10000u + g * 0x100u + b, weight);
+	}
+	else
+	{
+		r = unsigned int(r / weight);
+		g = unsigned int(g / weight);
+		b = unsigned int(b / weight);
+
+		return r * 0x10000u + g * 0x100u + b;
+	}
+}
+
 COLOR_F DxLibUtil::UInt2ColorF(const unsigned int& color_code)
 {
 	auto red = (color_code & 0xff0000u) / 0x10000u;

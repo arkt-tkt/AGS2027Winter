@@ -39,6 +39,7 @@ public:
 	struct StatEffects
 	{
 		float duration = 0.0f;
+		unsigned int color = 0xffffffu;
 
 		float healAdd = 0.0f;
 		float shieldAdd = 0.0f;
@@ -54,7 +55,7 @@ public:
 	// 生存フラグを取得
 	virtual const bool& IsAlive() const { return isAlive_; }
 	// ダッシュ状態を取得
-	const float& GetSprintPower() const { return sprintPow_; }
+	const float& GetSprintPower() const { return sprintStance_; }
 	// 移動禁止フラグを設定
 	void SetStop(bool stop) { stop_ = stop; }
 	// HPを取得
@@ -70,7 +71,9 @@ public:
 	// スコアの値を取得
 	const int GetScoreValue() const { return scoreValue_; }
 	//
-	void TakeStatEffect(int num);
+	void GainStatEffect(int num);
+	//
+	std::map<int, float> GetStatEffectMap() { return statEffects_; }
 
 protected:
 	// アニメータ
@@ -81,13 +84,13 @@ protected:
 	// 基礎ステータス
 	Stats baseStats_;
 	// ステータス効果
-	std::list<StatEffects> statEffects_;
+	std::map<int, float> statEffects_;
 	// 現在のステータス
 	Stats stats_;
 	// 生存フラグ
 	bool isAlive_ = true;
 	// ダッシュ状態フラグ
-	float sprintPow_ = 0.0f;
+	float sprintStance_ = 0.0f;
 	// 移動禁止フラグ
 	bool stop_ = false;
 

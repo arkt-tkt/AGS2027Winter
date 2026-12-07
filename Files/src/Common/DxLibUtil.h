@@ -67,6 +67,10 @@ namespace DxLibUtil
 	// map には少なくとも[0.0]と[1.0]に対応する要素が入っているべきである
 	unsigned int LerpColorMap(const std::map<float, unsigned int>& map, float rate);
 
+	// 重み付き色ブレンド
+	unsigned int BlendColor(const std::map<unsigned int, float>& color_weight,
+		unsigned int base_color = 0u);
+
 	COLOR_F UInt2ColorF(const unsigned int& color_code);
 
 	void DrawStringToCenterPos(int x, int y, const char* string, unsigned int color, int handleId = -1);
