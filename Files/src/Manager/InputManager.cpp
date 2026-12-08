@@ -247,6 +247,11 @@ Vector2 InputManager::GetMouseMoveLength() const
 		nowMousePos_.y - Application::RESOLUTION_HEIGHT / 2);
 }
 
+bool InputManager::IsMouseMoved() const
+{
+	return nowMousePos_ != prevMousePos_;
+}
+
 bool InputManager::CheckNowMouse(int mouse_button_num) const
 {
 	return nowMouse_[mouse_button_num];

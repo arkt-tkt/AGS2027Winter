@@ -33,13 +33,6 @@ void CapturePoint::DrawUI()
 {
 	auto& font = resMng_.Load(ResourceManager::SRC::FONT_GAME).handleId_;
 
-	// オーバーレイ表示
-	if (inRange_ && activeTimer_ <= 0.0f)
-	{
-		DrawStringFToHandle(Stage::INTERACTIVE_UI_POS.x, Stage::INTERACTIVE_UI_POS.y,
-			"Eキー/右ボタン: 長押しで発電機を起動する", 0xffffffu, font);
-	}
-
 	auto pos = transform_.position + Vector3(0, 20, 0);
 	auto& cPos = scnMng_.GetCameraPtr().GetPosition();
 	auto vec = (pos - cPos).Normalized();
@@ -50,15 +43,13 @@ void CapturePoint::DrawUI()
 
 	auto col = activeTimer_ > 0.0f ? COLOR_ACTIVE : COLOR_STANDBY;
 
-	DrawStringToCenterPos(MathUtil::Round(scPos.x), MathUtil::Round(scPos.y), "G", col, font);
+	DrawStringToCenterPos(MathUtil::Round(scPos.x), MathUtil::Round(scPos.y),
+		CP_IDENTIFIER[INDEX], col, font);
 }
 
 void CapturePoint::Activate()
 {
-	if (activeTimer_ <= 0.0f)
-	{
-		activeTimer_ = ACTIVE_TIME_MIN + GetRand(int(ACTIVE_TIME_MAX - ACTIVE_TIME_MIN));
-	}
+	activeTimer_ = ACTIVE_TIME_MIN + GetRand(int(ACTIVE_TIME_MAX - ACTIVE_TIME_MIN));
 }
 
 void CapturePoint::InitModel()
@@ -84,59 +75,43 @@ void CapturePoint::InitModel()
 void CapturePoint::Move()
 {
 	auto dt = scnMng_.GetDeltaTime();
+	auto pl = stage_.GetPlayerPtr();
 
-	auto plPos = stage_.GetPlayerPtr()->GetTransform().position;
+	auto plPos = pl->GetTransform().position;
+	auto srcI = (Player::INTERACT_TYPE)((int)(Player::INTERACT_TYPE::CAPTURE_POINT_A) + INDEX);
+	auto srcS = (ResourceManager::SRC)((int)(ResourceManager::SRC::IGM_CP_ACTIVATE_0) + INDEX);
 
-	if (activeTimer_ > 0.0f)
+	if (activeTimer_ <= 0.0f)
 	{
-		activeTimer_ = (std::max)(activeTimer_ - scnMng_.GetDeltaTime(), 0.0f);
+		AudioManager::GetInstance().Stop(srcS);
 
-		auto src = (ResourceManager::SRC)((int)(ResourceManager::SRC::IGM_CP_ACTIVATE_0)+INDEX);
+		if ((plPos - transform_.position).LengthSquare() <= 55.0f * 55.0f)
+		{
+			auto i = pl->GetInteract(srcI);
 
-		if (activeTimer_ > 0.0f)
-		{
-			AudioManager::GetInstance().Play3D(src, transform_.position);
-		}
-		else
-		{
-			AudioManager::GetInstance().Stop(src);
+			if (i >= 1.0f)
+			{
+				Activate();
+			}
+			else if (i == -1.0f)
+			{
+				pl->SetInteract(srcI,
+					INTERACT_TIME, "発電機を起動");
+			}
 		}
 	}
 	else
 	{
-		if ((plPos - transform_.position).LengthSquare() <= 55.0f * 55.0f)
-		{
-			inRange_ = true;
+		AudioManager::GetInstance().Play3D(srcS, transform_.position);
 
-			if (!interactTimer_ &&
-				InputManager::GetInstance().CheckDownMap(
-					stage_.GetPlayerPtr()->GetInputNumber(), InputManager::TAGS::INTERACT))
-			{
-				interactTimer_ += dt;
-			}
-			else if (interactTimer_ &&
-				InputManager::GetInstance().CheckNowMap(
-					stage_.GetPlayerPtr()->GetInputNumber(), InputManager::TAGS::INTERACT))
-			{
-				interactTimer_ += dt;
-			}
-			else
-			{
-				interactTimer_ = 0.0f;
-			}
-		}
-		else
-		{
-			inRange_ = false;
-			interactTimer_ = 0.0f;
-		}
+		pl->DeleteInteract(srcI);
+	}
 
-		if (interactTimer_ >= INTERACT_TIME)
-		{
-			Activate();
-			inRange_ = false;
-			interactTimer_ = 0.0f;
-		}
+	if (activeTimer_ > 0.0f)
+	{
+	}
+	else
+	{
 	}
 
 	// 本移動

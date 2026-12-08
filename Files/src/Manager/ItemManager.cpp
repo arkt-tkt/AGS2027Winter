@@ -57,7 +57,7 @@ void ItemManager::_LoadScript()
 		auto& script = script_.emplace_back();
 
 		script.duration = 2.0f;
-		script.color = 0xff4000u;
+		script.color = 0xff8000u;
 		script.healAdd = 25.0f;
 	}
 	{ // [1]

@@ -83,9 +83,9 @@ void Camera::Update()
 	if (mode_ == MODE::FOLLOW_TP)
 	{
 		CollisionStage();
-
-		CollisionPlayer();
 	}
+
+	CollisionPlayer();
 }
 
 void Camera::BeforeDraw()
@@ -100,8 +100,7 @@ void Camera::BeforeDraw()
 	ShakeScreen(finalPos, finalTarget);
 
 	// 反動を考慮して上ベクトルを曲げる四元数
-	auto nowAngles = _AngleClamp(angles_ + recoil_);
-	Quaternion qRot = AngleAxis(Vector3(0, 0, 1), nowAngles.z) * AngleAxis(Vector3(1, 0, 0), nowAngles.x) * AngleAxis(Vector3(0, 1, 0), nowAngles.y);
+	Quaternion qRot = CameraQuaternion();
 
 	// カメラの設定(位置と注視点による制御)
 	SetCameraPositionAndTargetAndUpVec(
@@ -252,6 +251,7 @@ void Camera::UpdateDxLibCamera()
 	ChangeLightTypeDir(Vec3ToVEC(LIGHT_DIRECTION));
 	// やや暗い色にする
 	SetLightDifColor(COLOR_F(0.3f, 0.3f, 0.3f));
+
 	if (followTarget_)
 	{
 		auto vec = LookRotation((targetPos_ - followTarget_->position).Normalized()) * Vector3(0, 0, 1);
@@ -290,8 +290,7 @@ void Camera::UpdateFollowTP()
 		return;
 	}
 
-	auto nowAngles = _AngleClamp(angles_ + recoil_);
-	Quaternion qRot = AngleAxis(Vector3(0, 0, 1), nowAngles.z) * AngleAxis(Vector3(1, 0, 0), nowAngles.x) * AngleAxis(Vector3(0, 1, 0), nowAngles.y);
+	Quaternion qRot = CameraQuaternion();
 
 	auto fPos = followTarget_->position;
 
@@ -309,14 +308,13 @@ void Camera::UpdateFollowFP()
 		return;
 	}
 
-	auto nowAngles = _AngleClamp(angles_ + recoil_);
-	Quaternion qRot = AngleAxis(Vector3(0, 0, 1), nowAngles.z) * AngleAxis(Vector3(1, 0, 0), nowAngles.x) * AngleAxis(Vector3(0, 1, 0), nowAngles.y);
+	Quaternion qRot = CameraQuaternion();
 
 	auto fPos = followTarget_->position;
 
 	auto fNeckPos = MV1GetFramePosition(followTarget_->modelId, 6);
 	auto fNeckMatrix = MV1GetFrameLocalWorldMatrix(followTarget_->modelId, 6);
-	fPos = VECToVec3(VAdd(fNeckPos, VTransformSR(VGet(7, 12, -9), fNeckMatrix)));
+	fPos = VECToVec3(VAdd(fNeckPos, VTransformSR(Vec3ToVEC(HEAD_LOCAL_POS), fNeckMatrix)));
 
 	targetPos_ = fPos + qRot * Position3(0, 0, 500);
 
@@ -348,28 +346,24 @@ void Camera::UpdateAngles()
 	angles_.y += (pVec.x + mVec.x) / zoomRatio_;
 
 	auto recovDiff = Lerp(Vector3(), recovery_, 4.0f * dt);
-	if (recovDiff.z != 0.0f)
-	{
-		angles_ -= recovDiff;
-		recovery_ -= recovDiff;
-	}
-	else
-	{
-		angles_.z = MathUtil::Lerp(angles_.z, 0.0f, 0.08f);
-	}
+	angles_ -= recovDiff;
+	recovery_ -= recovDiff;
 
 	auto kickDiff = Lerp(Vector3(), kickPower_, 20.0f * dt);
 	kickPower_ -= kickDiff;
-	recovery_ += Vector3(kickDiff.x * 0.75f, kickDiff.y * 0.75f, kickDiff.z);
+	recovery_ += Vector3(kickDiff.x * 0.7f, kickDiff.y * 0.7f, kickDiff.z);
 	angles_ += kickDiff;
 
-	angles_.x = MathUtil::Clamp(angles_.x, UP_ANGLE_LIMIT, DOWN_ANGLE_LIMIT);
-	angles_.y = MathUtil::RadIn2PI(angles_.y);
+	angles_ = CameraAngleClamp(angles_);
 }
 
 void Camera::CollisionStage()
 {
-	Quaternion qRot = AngleAxis(Vector3(1, 0, 0), angles_.x) * AngleAxis(Vector3(0, 1, 0), angles_.y);
+	Quaternion qRot = CameraQuaternion();
+
+	auto fNeckPos = MV1GetFramePosition(followTarget_->modelId, 6);
+	auto fNeckMatrix = MV1GetFrameLocalWorldMatrix(followTarget_->modelId, 6);
+	auto fPos = VECToVec3(VAdd(fNeckPos, VTransformSR(Vec3ToVEC(HEAD_LOCAL_POS), fNeckMatrix)));
 
 	for (const auto& c : awayColliders_)
 	{
@@ -377,22 +371,27 @@ void Camera::CollisionStage()
 
 		if (dat.type != Collider3D::TYPE::STAGE || dat.modelId == -1) continue;
 
+		// 線分コライダ(追従対象の頭？～目標点)
+		std::pair<Vector3, Vector3> lineCol = { fPos, pos_ };
+
+		// 線分コライダに最も距離が近いポリゴンから、各種衝突情報を入手
 		auto hitPoly = c.lock()->GetNearestHitPolyLine(
-			followTarget_->position + Vector3(0, FOLLOW_TP_LOCAL_POS_Y, 0),
-			pos_ + qRot * Vector3(2, 1, 0)
-		);
+			lineCol.first,
+			lineCol.second);
 
-		if (!hitPoly.HitFlag)
-		{
-			continue;
-		}
+		// ここからは地形に当たってなきゃ意味が無い
+		if (!hitPoly.HitFlag) continue;
 
+		// ローカル座標の逆向きに少し押す
 		auto pushBack =
-			Vector3(-FOLLOW_TP_LOCAL_POS_X, 0, -FOLLOW_TP_LOCAL_CAMERA_POS_Z).Normalized() * 0.5f;
+			Vector3(-posLocalX_, 0, -FOLLOW_TP_LOCAL_CAMERA_POS_Z).Normalized() * 0.5f;
 
+		// ヒットしたポリゴンの法線方向に押す
 		auto norm = VECToVec3(hitPoly.Normal).Normalized() * 3.0f;
 
+		// 上記のベクトルを足して新しい座標とする
 		Vector3 newPos = VECToVec3(hitPoly.HitPosition) + qRot * pushBack + norm;
+		// 本来の座標と新しい座標の差から、目標点を補正する
 		Vector3 targetPosAdjust = newPos - pos_;
 
 		pos_ = newPos;
@@ -452,10 +451,15 @@ void Camera::ShakeScreen(Vector3& cam_pos, Vector3& tgt_pos) const
 	}
 }
 
-Vector3 Camera::_AngleClamp(const Vector3& v) const
+Vector3 Camera::CameraAngleClamp(const Vector3& v) const
 {
 	Vector3 ret = v;
 	ret.x = MathUtil::Clamp(v.x, UP_ANGLE_LIMIT, DOWN_ANGLE_LIMIT);
 	ret.y = MathUtil::RadIn2PI(v.y);
 	return ret;
+}
+
+Quaternion Camera::CameraQuaternion() const
+{
+	return AngleAxis(Vector3(0, 0, 1), angles_.z) * AngleAxis(Vector3(1, 0, 0), angles_.x) * AngleAxis(Vector3(0, 1, 0), angles_.y);;
 }

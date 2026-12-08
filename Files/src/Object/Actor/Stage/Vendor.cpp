@@ -22,12 +22,7 @@ void Vendor::Draw()
 
 void Vendor::DrawUI()
 {
-	// オーバーレイ表示
-	if (inRange_)
-	{
-		DrawStringF(Stage::INTERACTIVE_UI_POS.x, Stage::INTERACTIVE_UI_POS.y,
-			"Eキー/右ボタン: 長押しでベンダーマシンを操作する", 0xffffffu);
-	}
+	auto& font = resMng_.Load(ResourceManager::SRC::FONT_GAME).handleId_;
 
 	Vector3 pos = transform_.position + Vector3(0, 20, 0);
 	auto& cPos = scnMng_.GetCameraPtr().GetPosition();
@@ -37,7 +32,7 @@ void Vendor::DrawUI()
 
 	if (!MathUtil::Within(scPos.z, 0.0f, 1.0f)) return;
 
-	DrawStringToCenterPos(MathUtil::Round(scPos.x), MathUtil::Round(scPos.y), "R", 0xffffffu);
+	DrawStringToCenterPos(MathUtil::Round(scPos.x), MathUtil::Round(scPos.y), "V", 0xffffffu, font);
 }
 
 void Vendor::Activate()
@@ -49,7 +44,7 @@ void Vendor::InitModel()
 {
 	transform_.modelId = resMng_.LoadModelDuplicate(ResourceManager::SRC::MODEL_AMMO_CRATE);
 	transform_.scale = Vector3(SCALE, SCALE, SCALE);
-	transform_.position = Position3(-700, 90, 2050);
+	transform_.position = Position3(-430, 20, 1550);
 
 	int frames = MV1GetFrameNum(transform_.modelId);
 	for (int i = 0; i < frames; ++i)
@@ -69,44 +64,28 @@ void Vendor::InitModel()
 
 void Vendor::Move()
 {
-
-
 	auto dt = scnMng_.GetDeltaTime();
+	auto pl = stage_.GetPlayerPtr();
 
-	auto plPos = stage_.GetPlayerPtr()->GetTransform().position;
+	auto plPos = pl->GetTransform().position;
 
 	if ((plPos - transform_.position).LengthSquare() <= 55.0f * 55.0f)
 	{
-		inRange_ = true;
+		auto i = pl->GetInteract(Player::INTERACT_TYPE::VENDOR);
 
-		if (!interactTimer_ &&
-			InputManager::GetInstance().CheckDownMap(
-				stage_.GetPlayerPtr()->GetInputNumber(), InputManager::TAGS::INTERACT))
+		if (i >= 1.0f)
 		{
-			interactTimer_ += dt;
+			Activate();
 		}
-		else if (interactTimer_ &&
-			InputManager::GetInstance().CheckNowMap(
-				stage_.GetPlayerPtr()->GetInputNumber(), InputManager::TAGS::INTERACT))
+		else if (i == -1.0f)
 		{
-			interactTimer_ += dt;
-		}
-		else
-		{
-			interactTimer_ = 0.0f;
+			pl->SetInteract(Player::INTERACT_TYPE::VENDOR,
+				INTERACT_TIME, "ベンダーマシンを起動");
 		}
 	}
 	else
 	{
-		inRange_ = false;
-		interactTimer_ = 0.0f;
-	}
-
-	if (interactTimer_ >= INTERACT_TIME)
-	{
-		Activate();
-		inRange_ = false;
-		interactTimer_ = 0.0f;
+		pl->DeleteInteract(Player::INTERACT_TYPE::VENDOR);
 	}
 
 	// 本移動

@@ -25,6 +25,8 @@ void CharacterBase3D::Update()
 		{
 			if (!stop_) Move();
 		}
+
+		AfterMove();
 	}
 
 	// アニメーション

@@ -40,12 +40,6 @@ void SceneManager::Update()
 		// アクティブなシーンだけ更新する
 		back->Update();
 
-		if (sceneList_.back()->GetMyScene() == SceneBase::SCENE::GAME)
-		{
-			// カメラの更新
-			camera_->Update();
-		}
-
 		back->LateUpdate();
 
 		// ポーズ中以外はエフェクトを更新する

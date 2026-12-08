@@ -189,10 +189,14 @@ void ResourceManager::Init()
 	resourcesMap_.emplace(SRC::JSON_ITEMDESCS, std::move(res));
 	res = std::make_unique<RES>(RES_T::JSON, "PathFind.json");
 	resourcesMap_.emplace(SRC::JSON_PATHFIND, std::move(res));
-
+	
 	// ïêäÌÉÇÉfÉã
 	res = std::make_unique<RES>(RES_T::MODEL, "Weapon/sg553-assault-rifle/source/sg553.mv1");
 	resourcesMap_.emplace(SRC::MODEL_WEAP_AR_SG553, std::move(res));
+	res = std::make_unique<RES>(RES_T::MODEL, "Weapon/qbz-95-low-poly/QBZ-95.mv1");
+	resourcesMap_.emplace(SRC::MODEL_WEAP_AR_QBZ95, std::move(res));
+	res = std::make_unique<RES>(RES_T::MODEL, "Weapon/low-poly-sig-mcx/Sig MCX.mv1");
+	resourcesMap_.emplace(SRC::MODEL_WEAP_AR_MCX, std::move(res));
 	res = std::make_unique<RES>(RES_T::MODEL, "Weapon/low-poly-mp5k/mp5k.mv1");
 	resourcesMap_.emplace(SRC::MODEL_WEAP_SMG_MP5K, std::move(res));
 	res = std::make_unique<RES>(RES_T::MODEL, "Weapon/low-poly-gl06/gl06.mv1");

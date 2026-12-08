@@ -4,6 +4,7 @@
 #include "CapturePoint.h"
 #include "Platform.h"
 #include "Resupply.h"
+#include "Vendor.h"
 #include "Stage.h"
 
 Stage::Stage(GameScene* ptr)
@@ -32,6 +33,10 @@ void Stage::Init()
 	resupply_ = std::make_shared<Resupply>(this);
 	resupply_->AddAwayColliders(platform_->GetTypedColliders(Collider3D::TYPE::STAGE));
 	resupply_->Init();
+
+	vendor_ = std::make_shared<Vendor>(this);
+	vendor_->AddAwayColliders(platform_->GetTypedColliders(Collider3D::TYPE::STAGE));
+	vendor_->Init();
 }
 
 void Stage::Update()
@@ -46,6 +51,8 @@ void Stage::Update()
 	}
 
 	resupply_->Update();
+
+	vendor_->Update();
 
 	auto spStabChange = (LOSS_STABILITY_PER_SECOND + GAIN_STABILITY_PER_SECOND * GetCaptureCount()) * dt;
 	stability_ = MathUtil::Clamp(stability_ + spStabChange, 0.0f, MAX_STABILITY);
@@ -68,6 +75,8 @@ void Stage::Draw()
 	}
 
 	resupply_->Draw();
+
+	vendor_->Draw();
 }
 
 void Stage::DrawUI()
@@ -78,12 +87,21 @@ void Stage::DrawUI()
 	}
 
 	resupply_->DrawUI();
+
+	vendor_->DrawUI();
 }
 
 void Stage::Release()
 {
 	platform_->Release();
+
+	for (auto& capPoint : capturePoints_)
+	{
+		capPoint->Release();
+	}
+
 	resupply_->Release();
+	vendor_->Release();
 }
 
 std::vector<std::shared_ptr<Collider3D>> Stage::GetColliders() const
@@ -103,6 +121,9 @@ std::vector<std::shared_ptr<Collider3D>> Stage::GetColliders() const
 
 	auto resupColliders = resupply_->GetTypedColliders(GET_COL_TYPE);
 	ret.insert(ret.end(), resupColliders.begin(), resupColliders.end());
+
+	auto vendColliders = vendor_->GetTypedColliders(GET_COL_TYPE);
+	ret.insert(ret.end(), vendColliders.begin(), vendColliders.end());
 
 	return ret;
 }
@@ -124,6 +145,9 @@ std::vector<std::weak_ptr<Collider3D>> Stage::GetWeakColliders() const
 
 	auto resupColliders = resupply_->GetTypedWeakColliders(GET_COL_TYPE);
 	ret.insert(ret.end(), resupColliders.begin(), resupColliders.end());
+
+	auto vendColliders = vendor_->GetTypedWeakColliders(GET_COL_TYPE);
+	ret.insert(ret.end(), vendColliders.begin(), vendColliders.end());
 
 	return ret;
 }

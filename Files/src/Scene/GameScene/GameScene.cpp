@@ -111,14 +111,6 @@ void GameScene::Update()
         nextScene_ = SceneBase::SCENE::END;
     }
 
-#ifdef _DEBUG
-    if (input.CheckNowKey(KEY_INPUT_LCONTROL) && input.CheckNowKey(KEY_INPUT_LSHIFT) &&
-        input.CheckDownKey(KEY_INPUT_G))
-    {
-        godMode_ = !godMode_;
-    }
-#endif
-
     _StageProgress();
 
     if (player_->GetHP() > 0.0f)
@@ -140,17 +132,20 @@ void GameScene::Update()
         scnMng_.GetCameraPtr().ChangeCameraMode(Camera::MODE::FOLLOW_FP);
     }
 
+    scnMng_.GetCameraPtr().Update();
+
     ProjectileManager::GetInstance().Update();
 
     stage_->Update();
 
 	EnemyManager::GetInstance().Update();
+
 #ifdef _DEBUG
     player_->SetGodMode(godMode_);
 #endif
-    buyMenu_->Update();
-
     player_->Update();
+
+    buyMenu_->Update();
 
     UpdateEffekseer3D();
 
@@ -235,8 +230,8 @@ void GameScene::Draw()
 void GameScene::DrawUI()
 {
 #ifdef _DEBUG
-    TestDrawShadowMap(shadowStaticMap_, 1520, 880, 1720, 1080);
-    TestDrawShadowMap(shadowMap_, 1720, 880, 1920, 1080);
+    //TestDrawShadowMap(shadowStaticMap_, 1720, 880, 1920, 1080);
+    //TestDrawShadowMap(shadowMap_, 1720, 680, 1920, 880);
 #endif
     stage_->DrawUI();
 
@@ -250,16 +245,41 @@ void GameScene::DrawUI()
 
 	auto fId = ResourceManager::GetInstance().Load(ResourceManager::SRC::FONT_GAME).handleId_;
 
-    DrawFormatStringToHandle(100, 700, 0xffffffu, fId, "HP %3d",
+    std::map<float, unsigned int> colorMap;
+    colorMap.emplace(0.0f, 0xff0000u);
+    colorMap.emplace(0.15f, 0xff0000u);
+    colorMap.emplace(0.35f, 0xff8000u);
+    colorMap.emplace(0.5f, 0xffff00u);
+    colorMap.emplace(0.8f, 0xffffffu);
+    colorMap.emplace(1.0f, 0xffffffu);
+    auto healthCol = LerpColorMap(colorMap,
+        MathUtil::Saturate(player_->GetHP() / CharacterBase3D::STATS_INIT.hp));
+
+    DrawFormatStringToHandle(100, 700, 0xffffffu, fId, "HP");
+    DrawFormatStringToHandle(100, 700, healthCol, fId, "@@ %3d",
         MathUtil::Round(player_->GetHP()));
 
 	auto ammo = player_->GetInventoryPtr()->GetAmmo();
     DrawFormatStringToHandle(100, 800, 0xffffffu, fId, "%s\n%s - %3d/%3d",
-        player_->GetInventoryPtr()->GetData().name.c_str(), player_->GetInventoryPtr()->GetFiremodeLabel().c_str(),
+        player_->GetInventoryPtr()->GetData().name.c_str(),
+        player_->GetInventoryPtr()->GetFiremodeLabel().c_str(),
         ammo.first, ammo.second);
 
     DrawFormatStringToHandle(100, 900, 0xffffffu, fId, "‹óŠÔˆÀ’è“x\n   %3d",
         MathUtil::Round(stage_->GetSpStability()));
+
+    int x = 1320, y = 900, xp = 500;
+    auto& interact = player_->GetInteractAll();
+    for (auto& i : interact)
+    {
+        DrawFormatStringToHandle(x, y, 0xffffffu, fId, i.second.message);
+
+        DrawBox(x, y + 32, x + xp, y + 62, 0u, TRUE);
+        DrawBox(x, y + 32, x + int(i.second.ratio * xp), y + 62, 0xff8000u, TRUE);
+        DrawBox(x, y + 32, x + xp, y + 62, 0xffffffu, FALSE);
+
+        y -= 100;
+    }
 
     buyMenu_->Draw();
 }
@@ -294,6 +314,21 @@ void GameScene::ActivateVendorMenu()
 
 void GameScene::_StageProgress()
 {
+    const auto& input = InputManager::GetInstance();
+
+#ifdef _DEBUG
+    if (input.CheckNowKey(KEY_INPUT_LCONTROL) && input.CheckNowKey(KEY_INPUT_LSHIFT) &&
+        input.CheckDownKey(KEY_INPUT_G))
+    {
+        godMode_ = !godMode_;
+    }
+
+    if (input.CheckDownKey(KEY_INPUT_P))
+    {
+        stage_->SetSpStability(14.0f);
+    }
+#endif
+
     auto dt = scnMng_.GetDeltaTime();
 
     auto stability = stage_->GetSpStability();

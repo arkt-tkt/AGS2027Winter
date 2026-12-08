@@ -123,7 +123,7 @@ std::vector<int> PathFind::PathGet(const Vector3& start_pos, const Vector3& goal
 	return {};
 }
 
-std::vector<int> PathFind::PathGetR(const Vector3& start_pos, const Vector3& goal_pos)
+std::vector<int> PathFind::PathGetR(const Vector3& start_pos, const Vector3& goal_pos, const Vector3& dir)
 {
 	std::priority_queue<NodeRecord, std::vector<NodeRecord>, std::greater<NodeRecord>> open_set;
 
@@ -138,7 +138,7 @@ std::vector<int> PathFind::PathGetR(const Vector3& start_pos, const Vector3& goa
 		g_score[pair.first] = std::numeric_limits<float>::infinity();
 	}
 
-	unsigned int start_id = GetNearestNode(start_pos);
+	unsigned int start_id = GetNearestNode(start_pos, dir);
 	unsigned int goal_id = GetNearestNode(goal_pos);
 
 	if (start_id == (unsigned int)(-1) ||
@@ -207,6 +207,32 @@ unsigned int PathFind::GetNearestNode(const Vector3& pos)
 	{
 		// ‹——£‚ÌŒvZ
 		float dist = (pair.second.pos - pos).LengthSquare();
+		if (dist < retLen)
+		{
+			ret = pair.first;
+			retLen = dist;
+		}
+	}
+
+	return ret;
+}
+
+unsigned int PathFind::GetNearestNode(const Vector3& pos, const Vector3& dir)
+{
+	Vector3 tDir(0.0f, 0.0f, 0.0f);
+	if (dir != Vector3()) tDir = dir;
+
+	unsigned int ret = (unsigned int)(-1);
+	float retLen = std::numeric_limits<float>::infinity();
+
+	for (const auto& pair : nodes_)
+	{
+		// ‹——£‚ÌŒvZ
+		float dist = (pair.second.pos - pos).LengthSquare();
+
+		// Œü‚«‚É‚æ‚éd‚İæZ
+		dist *= 2.0f - Dot(pair.second.pos - pos, tDir);
+
 		if (dist < retLen)
 		{
 			ret = pair.first;

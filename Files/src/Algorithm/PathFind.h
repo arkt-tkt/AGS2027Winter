@@ -33,10 +33,10 @@ public:
 	void DrawDebug();
 #endif
 
-	// Œo˜H’Tõ(‡)
+	// Œo˜H’Tõ
 	std::vector<int> PathGet(const Vector3& start_pos, const Vector3& goal_pos);
-	// Œo˜H’Tõ(‹t)
-	std::vector<int> PathGetR(const Vector3& start_pos, const Vector3& goal_pos);
+	// Œo˜H’Tõ(‹t‡)
+	std::vector<int> PathGetR(const Vector3& start_pos, const Vector3& goal_pos, const Vector3& dir = Vector3());
 
 	Vector3 NodeToPos(unsigned int node_id)
 	{
@@ -44,6 +44,7 @@ public:
 	}
 
 	unsigned int GetNearestNode(const Vector3& pos);
+	unsigned int GetNearestNode(const Vector3& pos, const Vector3& dir);
 
 private:
 	static constexpr size_t NODE_COUNT = 64ull;

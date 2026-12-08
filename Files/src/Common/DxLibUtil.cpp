@@ -233,32 +233,44 @@ unsigned int DxLibUtil::BlendColor(const std::map<unsigned int, float>& color_we
 	unsigned int base_color)
 {
 	int size = int(color_weight.size());
-	unsigned int r = 0, g = 0, b = 0;
+	unsigned int r = 0u, g = 0u, b = 0u;
 	float weight = 0.0f;
 
 	if (size == 0) return 0u;
 
 	for (auto& cw : color_weight)
 	{
-		r += cw.first / 0x10000u & 0xffu;
-		g += cw.first / 0x100u & 0xffu;
-		b += cw.first & 0xffu;
+		if (cw.second <= 0.0f) continue;
+
+		r += unsigned int(float(cw.first / 0x10000u & 0xffu) * cw.second);
+		g += unsigned int(float(cw.first / 0x100u & 0xffu) * cw.second);
+		b += unsigned int(float(cw.first & 0xffu) * cw.second);
 		weight += cw.second;
 	}
 
-	if (weight == 0.0f) return 0u;
-
-	if (weight < 1.0f)
+	if (weight == 0.0f)
 	{
-		return LerpColor(base_color, r * 0x10000u + g * 0x100u + b, weight);
+		return 0u;
+	}
+	else if (weight < 1.0f)
+	{
+		auto ret =
+			MathUtil::Clamp(r, 0u, 255u) * 0x10000u +
+			MathUtil::Clamp(g, 0u, 255u) * 0x100u +
+			MathUtil::Clamp(b, 0u, 255u);
+
+		return LerpColor(base_color, ret, weight);
 	}
 	else
 	{
-		r = unsigned int(r / weight);
-		g = unsigned int(g / weight);
-		b = unsigned int(b / weight);
+		r = unsigned int(float(r) / size);
+		g = unsigned int(float(g) / size);
+		b = unsigned int(float(b) / size);
 
-		return r * 0x10000u + g * 0x100u + b;
+		return
+			MathUtil::Clamp(r, 0u, 255u) * 0x10000u +
+			MathUtil::Clamp(g, 0u, 255u) * 0x100u +
+			MathUtil::Clamp(b, 0u, 255u);
 	}
 }
 

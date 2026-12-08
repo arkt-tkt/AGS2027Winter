@@ -50,9 +50,12 @@ void EnemyBase::GetSoundPos(const Position3& pos)
 		CHASE_UPDATE_SOUND_LEN_SPACE * CHASE_UPDATE_SOUND_LEN_SPACE)
 	{
 		chasePos_ = pos;
+		
+		auto look = LookRotation(chasePos_ - transform_.position) * Vector3(0, 0, 1);
+		transform_.rotation.y = look.y;
 
 		pathData_ = enmMng_.GetPathFindPtr().lock()->
-			PathGetR(transform_.position, chasePos_);
+			PathGetR(transform_.position, chasePos_, look);
 	}
 }
 
@@ -179,7 +182,8 @@ void EnemyBase::LateProc()
 			{
 				// ƒpƒX‚ÌÄŒvŽZ
 				pathData_ = enmMng_.GetPathFindPtr().lock()->
-					PathGetR(transform_.position, chasePos_);
+					PathGetR(transform_.position, chasePos_,
+						LookRotation(chasePos_ - transform_.position) * Vector3(0, 0, 1));
 			}
 
 			if (pathData_.size() > 1)

@@ -19,7 +19,7 @@ private:
     static constexpr unsigned int DIM_ALPHA = 128;
 
     static constexpr Vector2 WINDOW_MARGIN = { 160, 80 };
-    static constexpr Vector2 BUTTON_SIZE = { 180, 100 };
+    static constexpr Vector2 BUTTON_SIZE = { 360, 100 };
 
 	using FuncPtr = void (PauseLayer::*)();
 
@@ -27,8 +27,6 @@ private:
     FuncPtr draw_;
     float fadeRate_ = 0.0f;
 
-    Button resumeButton_;
-    Button titleButton_;
     std::vector<Button> buttons_;
     int buttonIndex_;
 

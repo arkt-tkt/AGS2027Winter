@@ -57,6 +57,33 @@ void Player::Release()
 	CharacterBase3D::Release();
 }
 
+float Player::GetInteract(INTERACT_TYPE type) const
+{
+	auto it = interact_.find(type);
+
+	if (it == interact_.end()) return -1.0f;
+
+	return (*it).second.ratio;
+}
+
+void Player::SetInteract(INTERACT_TYPE type, float time, const char* message)
+{
+	auto it = interact_.find(type);
+
+	if (it != interact_.end()) return;
+
+	interact_[type] = { 0.0f, time, message };
+}
+
+void Player::DeleteInteract(INTERACT_TYPE type)
+{
+	auto it = interact_.find(type);
+
+	if (it == interact_.end()) return;
+
+	interact_.erase(it);
+}
+
 void Player::InitParam()
 {
 	isAlive_ = true;
@@ -278,6 +305,32 @@ void Player::Move()
 	}
 }
 
+void Player::AfterMove()
+{
+	auto dt = scnMng_.GetDeltaTime();
+	auto& ins = InputManager::GetInstance();
+	using tag = InputManager::TAGS;
+
+	if (stop_ || !ins.CheckNowMap(INPUT_NUM, tag::INTERACT))
+	{
+		for (auto& [ty, i] : interact_) i.ratio = 0.0f;
+		return;
+	}
+	else
+	{
+		for (auto& [ty, i] : interact_)
+		{
+			if (i.ratio >= 1.0f)
+			{
+				i.ratio = 0.0f;
+				continue;
+			}
+
+			i.ratio += dt / i.time;
+		}
+	}
+}
+
 void Player::AnimationSwitch()
 {
 	auto& ins = InputManager::GetInstance();
@@ -398,7 +451,7 @@ void Player::TurnVisual()
 		// èôÅXÇ…ëÃÇê‹ÇËã»Ç∞ÇÈ
 		int frameCnt = _countof(ROTATABLE_FRAME_INDEX);
 
-		float visualAngleX = -scnMng_.GetCameraPtr().GetVisualAngles().x;
+		float visualAngleX = -scnMng_.GetCameraPtr().GetAngles().x;
 
 		Quaternion qRot = Quaternion().Euler(
 			visualAngleX * 0.8f / frameCnt,

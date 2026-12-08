@@ -16,12 +16,12 @@ bool PauseLayer::Init()
 
     auto& button = buttons_.emplace_back();
     button.label = "ゲームを再開";
-	button.pos = { reso.x / 2.0f - BUTTON_SIZE.x * 1.5f, reso.y / 2.0f };
+	button.pos = { reso.x / 2.0f - BUTTON_SIZE.x, reso.y / 2.0f };
 	button.size = BUTTON_SIZE;
 
     auto& button2 = buttons_.emplace_back();
     button2.label = "タイトル画面に戻る";
-    button2.pos = { reso.x / 2.0f + BUTTON_SIZE.x * 1.5f, reso.y / 2.0f };
+    button2.pos = { reso.x / 2.0f + BUTTON_SIZE.x, reso.y / 2.0f };
     button2.size = BUTTON_SIZE;
 
 	return true;
@@ -69,27 +69,21 @@ void PauseLayer::_UpdateFadeOut()
 }
 
 void PauseLayer::_UpdateStandard()
-{/*
-    if (InputManager::GetInstance().CheckDownMap(1, InputManager::TAGS::SYSTEM_OK))
-    {
-        nextScene_ = SceneBase::SCENE::TITLE;
-    }
+{
+    auto& input = InputManager::GetInstance();
 
-    if (InputManager::GetInstance().CheckDownMap(1, InputManager::TAGS::SYSTEM_NG))
-    {
-        update_ = &PauseLayer::_UpdateFadeOut;
-        draw_ = &PauseLayer::_DrawFading;
-    }
-    */
     for (int i = 0; i < buttons_.size(); ++i)
     {
         auto& button = buttons_[i];
 
-        if (button.CheckHit(InputManager::GetInstance().GetMousePos()))
+        if (button.CheckHit(input.GetMousePos()))
         {
-            buttonIndex_ = i;
+            if (input.IsMouseMoved())
+            {
+                buttonIndex_ = i;
+            }
 
-            if (InputManager::GetInstance().CheckDownMapMouse(1, InputManager::TAGS::SYSTEM_OK))
+            if (input.CheckDownMapMouse(1, InputManager::TAGS::SYSTEM_OK))
             {
                 PressButton();
             }
@@ -105,20 +99,20 @@ void PauseLayer::_UpdateStandard()
         }
 	}
 
-    if (InputManager::GetInstance().CheckDownMap(1, InputManager::TAGS::MOVE_RIGHT))
+    if (input.CheckDownMap(1, InputManager::TAGS::MOVE_RIGHT))
     {
-        buttonIndex_ = (buttonIndex_ + 1) % 2;
+        buttonIndex_ = (buttonIndex_ + 1) % int(buttons_.size());
     }
-    if (InputManager::GetInstance().CheckDownMap(1, InputManager::TAGS::MOVE_LEFT))
+    if (input.CheckDownMap(1, InputManager::TAGS::MOVE_LEFT))
     {
-        buttonIndex_ = (2 + buttonIndex_ - 1) % 2;
+        buttonIndex_ = (int(buttons_.size()) + buttonIndex_ - 1) % int(buttons_.size());
     }
 
-    if (InputManager::GetInstance().CheckDownMap(1, InputManager::TAGS::SYSTEM_OK, false))
+    if (input.CheckDownMap(1, InputManager::TAGS::SYSTEM_OK, false))
     {
         PressButton();
     }
-    if (InputManager::GetInstance().CheckDownMap(1, InputManager::TAGS::SYSTEM_NG, false))
+    if (input.CheckDownMap(1, InputManager::TAGS::SYSTEM_NG, false))
     {
         update_ = &PauseLayer::_UpdateFadeOut;
         draw_ = &PauseLayer::_DrawFading;
@@ -142,15 +136,18 @@ void PauseLayer::_DrawFading()
 
 void PauseLayer::_DrawStandard()
 {
+    auto fId = ResourceManager::GetInstance().Load(ResourceManager::SRC::FONT_GAME).handleId_;
+    auto sysFId = ResourceManager::GetInstance().Load(ResourceManager::SRC::FONT_SYSTEM).handleId_;
+
     DrawOverlay(DIM_ALPHA);
     DrawWindow(WINDOW_MARGIN, Application::RESOLUTION - WINDOW_MARGIN);
 
-    DrawStringToCenterPos(Application::RESOLUTION_WIDTH / 2, 200, "ポーズメニュー", 0xffffffu,
-        ResourceManager::GetInstance().Load(ResourceManager::SRC::FONT_SYSTEM).handleId_);
+    DrawStringToCenterPos(Application::RESOLUTION_WIDTH / 2, 200,
+        "ポーズメニュー", 0xffffffu, sysFId);
 
     for (auto& button : buttons_)
     {
-        button.Draw();
+        button.Draw(fId);
     }
 }
 

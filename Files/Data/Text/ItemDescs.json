@@ -3,9 +3,13 @@
 		"Name": "STG-556.3 'Commando'",
 		"Description": "URS工作員の標準装備。\n癖の無い反動が特徴のアサルトライフル。"
 	},
+	"Weap_QBZ95": {
+		"Name": "UMSR Dragon",
+		"Description": "堅牢な軍用アサルトライフル。"
+	},
 	"Weap_MCX": {
-		"Name": "MRX-6.5 Serial A",
-		"Description": "カスタムアサルトライフル。6.5mm特殊弾を使用する。"
+		"Name": "MRX.300 Shadow C",
+		"Description": "カスタムアサルトライフル。.300亜音速弾を使用。"
 	},
 	"Weap_MP5K": {
 		"Name": "MMP9 K",

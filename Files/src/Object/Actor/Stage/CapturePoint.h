@@ -36,6 +36,11 @@ private:
 	static constexpr unsigned int COLOR_STANDBY = 0x808080u;
 	static constexpr unsigned int COLOR_ACTIVE = 0xffff00u;
 
+	static constexpr const char* CP_IDENTIFIER[] =
+	{
+		"A", "B", "C", "D", "E"
+	};
+
 	const int INDEX;
 
 	Stage& stage_;

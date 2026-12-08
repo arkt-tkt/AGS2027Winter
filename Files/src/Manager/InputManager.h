@@ -111,6 +111,7 @@ public:
 
 	Vector2 GetMousePos() const;
 	Vector2 GetMouseMoveLength() const;
+	bool IsMouseMoved() const;
 
 	bool CheckNowMouse(int mouse_button_num) const;
 	bool CheckPrevMouse(int mouse_button_num) const;

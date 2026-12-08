@@ -71,7 +71,6 @@ public:
 	const Vector3& GetPosition() const { return pos_; }
 	const Vector3& GetTargetPosition() const { return targetPos_; }
 	const Vector3& GetAngles() const { return angles_; }
-	const Vector3 GetVisualAngles() const { return _AngleClamp(angles_ + recoil_); }
 	const MODE& GetCameraMode() const { return mode_; }
 
 	void StartShake(float intensity, float duration);
@@ -88,10 +87,12 @@ private:
 	static constexpr Vector3 FIXED_CAMERA_LOCAL_POS = { 0.0f, 0.0f, -320.0f };
 	static constexpr Vector3 FIXED_CAMERA_ANGLES = { 0.0f, 0.0f, 0.0f };
 	static constexpr Vector3 INIT_ANGLES = { 0.0f, MathUtil::PI_F, 0.0f };
+	static constexpr Vector3 HEAD_LOCAL_POS = { 7, 12, -9 };
 
 	static constexpr float FOLLOW_TP_LOCAL_POS_X_TRANS_RATE = 0.12f;
 	static constexpr float FOLLOW_TP_LOCAL_POS_X = 35.0f;
 	static constexpr float FOLLOW_TP_LOCAL_POS_Y = 60.0f;
+
 	static constexpr float FOLLOW_TP_LOCAL_TARGET_POS_Z = 500.0f;
 	static constexpr float FOLLOW_TP_LOCAL_CAMERA_POS_Z = -100.0f;
 
@@ -119,7 +120,6 @@ private:
 	Vector3 prevAngles_; // ƒ‰ƒWƒAƒ““x
 
 	Vector3 kickPower_;
-	Vector3 recoil_;
 	Vector3 recovery_;
 
 	float shakeTimer_ = 0.0f;
@@ -151,6 +151,7 @@ private:
 
 	void ShakeScreen(Vector3& cam_pos, Vector3& tgt_pos) const;
 
-	Vector3 _AngleClamp(const Vector3&) const;
+	Vector3 CameraAngleClamp(const Vector3&) const;
+	Quaternion CameraQuaternion() const;
 
 };

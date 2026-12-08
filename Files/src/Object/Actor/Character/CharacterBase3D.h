@@ -6,13 +6,6 @@
 class CharacterBase3D : public ActorBase3D
 {
 public:
-	static constexpr float JUMP_OFFSET = 3.0f;
-	static constexpr float JUMP_POW = 6.4f;
-	static constexpr float GRAVITY_POW = 32.0f;
-	static constexpr float MAX_FALL_VELOCITY = -24.0f;
-
-	static constexpr float DAMAGE_TIMER_MAX = 0.5f;
-
 	// ステータス構造体
 	struct Stats
 	{
@@ -44,6 +37,15 @@ public:
 		float healAdd = 0.0f;
 		float shieldAdd = 0.0f;
 	};
+
+	static constexpr Stats STATS_INIT = {};
+
+	static constexpr float JUMP_OFFSET = 3.0f;
+	static constexpr float JUMP_POW = 6.4f;
+	static constexpr float GRAVITY_POW = 32.0f;
+	static constexpr float MAX_FALL_VELOCITY = -24.0f;
+
+	static constexpr float DAMAGE_TIMER_MAX = 0.5f;
 
 	CharacterBase3D() : ActorBase3D() {}
 
@@ -133,6 +135,8 @@ protected:
 	// 視線判定
 	bool CheckLOS(int away_model_id);
 
+	// Move関数直後に走る処理
+	virtual void AfterMove() {}
 	// その他下位クラスの処理
 	virtual void LateProc() {}
 };

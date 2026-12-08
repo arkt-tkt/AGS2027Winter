@@ -10,6 +10,7 @@ class PathFind;
 class Platform;
 class Player;
 class Resupply;
+class Vendor;
 
 class Stage
 {
@@ -28,7 +29,8 @@ public:
 	std::vector<std::shared_ptr<Collider3D>> GetColliders() const;
 	std::vector<std::weak_ptr<Collider3D>> GetWeakColliders() const;
 	int GetCaptureCount();
-	float GetSpStability() { return stability_; }
+	float GetSpStability() const { return stability_; }
+	void SetSpStability(float stability) { stability_ = stability; }
 
 	void SetPlayerPtr(std::weak_ptr<Player> player) { player_ = player; }
 	Player* GetPlayerPtr() const { return player_.lock().get(); }
@@ -56,6 +58,7 @@ private:
 	std::shared_ptr<Platform> platform_;
 	std::shared_ptr<PathFind> pathFind_;
 	std::shared_ptr<Resupply> resupply_;
+	std::shared_ptr<Vendor> vendor_;
 	std::vector<std::shared_ptr<CapturePoint>> capturePoints_;
 
 	float stability_ = MAX_STABILITY;

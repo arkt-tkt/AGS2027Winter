@@ -17,12 +17,9 @@ Inventory::~Inventory()
 
 void Inventory::Init()
 {
-	Add(SLOT::SLOT_PRIMARY1, "Weap_SG553");
-	Add(SLOT::SLOT_PRIMARY2, "Weap_MP5K");
+	Add(SLOT::SLOT_PRIMARY1, "Weap_QBZ95");
 	Add(SLOT::SLOT_SECONDARY, "Weap_GL06");
-	Add(SLOT::SLOT_BATTERY, "Auxi_ShotHP");
-	Add(SLOT::SLOT_AUXILIARY1, "Weap_Scout");
-	Add(SLOT::SLOT_AUXILIARY2, "Weap_MG3");
+	Add(SLOT::SLOT_AUXILIARY1, "Auxi_ShotHP");
 
 	Switch(SLOT::SLOT_PRIMARY1);
 	LateUpdate();
@@ -50,7 +47,7 @@ void Inventory::Update()
 				SLOT nextSlot = static_cast<SLOT>
 					((static_cast<int>(nowSlot_) + 1) % static_cast<int>(SLOT::MAX));
 
-				if (inv_[nextSlot] != nullptr)
+				if (inv_.find(nextSlot) != inv_.end())
 				{
 					Switch(nextSlot);
 					break;
@@ -66,7 +63,7 @@ void Inventory::Update()
 				SLOT nextSlot = static_cast<SLOT>
 					((static_cast<int>(SLOT::MAX) + static_cast<int>(nowSlot_) - 1) % static_cast<int>(SLOT::MAX));
 
-				if (inv_[nextSlot] != nullptr)
+				if (inv_.find(nextSlot) != inv_.end())
 				{
 					Switch(nextSlot);
 					break;
@@ -142,9 +139,9 @@ void Inventory::Switch(SLOT slot)
 	if (inv_[slot] == nullptr) return;
 	if (inv_[slot]->IsFiring()) return;
 
-	inv_[nowSlot_]->Switch();
-
 	nowSlot_ = slot;
+
+	inv_[nowSlot_]->Switch();
 }
 
 void Inventory::Add(SLOT slot, const std::string& name, bool replace)

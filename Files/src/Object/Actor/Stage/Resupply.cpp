@@ -23,13 +23,6 @@ void Resupply::DrawUI()
 {
 	auto& font = resMng_.Load(ResourceManager::SRC::FONT_GAME).handleId_;
 
-	// オーバーレイ表示
-	if (inRange_ && activeTimer_ <= 0.0f)
-	{
-		DrawStringFToHandle(Stage::INTERACTIVE_UI_POS.x, Stage::INTERACTIVE_UI_POS.y,
-			"Eキー/右ボタン: 長押しで弾薬を補充する", 0xffffffu, font);
-	}
-
 	Vector3 pos = transform_.position + Vector3(0, 20, 0);
 	auto& cPos = scnMng_.GetCameraPtr().GetPosition();
 	auto vec = (pos - cPos).Normalized();
@@ -77,48 +70,28 @@ void Resupply::InitModel()
 void Resupply::Move()
 {
 	auto dt = scnMng_.GetDeltaTime();
+	auto pl = stage_.GetPlayerPtr();
 
-	auto plPos = stage_.GetPlayerPtr()->GetTransform().position;
+	auto plPos = pl->GetTransform().position;
 
-	if (activeTimer_ > 0.0f)
+	if (activeTimer_ <= 0.0f &&
+		(plPos - transform_.position).LengthSquare() <= 55.0f * 55.0f)
 	{
-		activeTimer_ = (std::max)(activeTimer_ - scnMng_.GetDeltaTime(), 0.0f);
+		auto i = pl->GetInteract(Player::INTERACT_TYPE::RESUPPLY);
+
+		if (i >= 1.0f)
+		{
+			Activate();
+		}
+		else if (i == -1.0f)
+		{
+			pl->SetInteract(Player::INTERACT_TYPE::RESUPPLY,
+				INTERACT_TIME, "弾薬を補充");
+		}
 	}
 	else
 	{
-		if ((plPos - transform_.position).LengthSquare() <= 55.0f * 55.0f)
-		{
-			inRange_ = true;
-
-			if (!interactTimer_ &&
-				InputManager::GetInstance().CheckDownMap(
-					stage_.GetPlayerPtr()->GetInputNumber(), InputManager::TAGS::INTERACT))
-			{
-				interactTimer_ += dt;
-			}
-			else if (interactTimer_ &&
-				InputManager::GetInstance().CheckNowMap(
-					stage_.GetPlayerPtr()->GetInputNumber(), InputManager::TAGS::INTERACT))
-			{
-				interactTimer_ += dt;
-			}
-			else
-			{
-				interactTimer_ = 0.0f;
-			}
-		}
-		else
-		{
-			inRange_ = false;
-			interactTimer_ = 0.0f;
-		}
-
-		if (interactTimer_ >= INTERACT_TIME)
-		{
-			Activate();
-			inRange_ = false;
-			interactTimer_ = 0.0f;
-		}
+		pl->DeleteInteract(Player::INTERACT_TYPE::RESUPPLY);
 	}
 
 	// 本移動
