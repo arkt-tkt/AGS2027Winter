@@ -138,7 +138,8 @@ std::vector<int> PathFind::PathGetR(const Vector3& start_pos, const Vector3& goa
 		g_score[pair.first] = std::numeric_limits<float>::infinity();
 	}
 
-	unsigned int start_id = GetNearestNode(start_pos, dir);
+	unsigned int start_id = GetNearestNode(start_pos);
+	//unsigned int start_id = GetNearestNode(start_pos, dir);
 	unsigned int goal_id = GetNearestNode(goal_pos);
 
 	if (start_id == (unsigned int)(-1) ||
@@ -231,7 +232,7 @@ unsigned int PathFind::GetNearestNode(const Vector3& pos, const Vector3& dir)
 		float dist = (pair.second.pos - pos).LengthSquare();
 
 		// Œü‚«‚É‚æ‚éd‚İæZ
-		dist *= 2.0f - Dot(pair.second.pos - pos, tDir);
+		dist *= 1.0f - Dot(pair.second.pos - pos, tDir) * 0.5f;
 
 		if (dist < retLen)
 		{

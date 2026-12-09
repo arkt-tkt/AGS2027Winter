@@ -47,7 +47,12 @@ namespace MathUtil
 		static_assert(std::is_arithmetic<T>::value);
 
 #ifndef _HAS_CXX17
-		if (low > high) return v;
+		if (low > high)
+		{
+			T temp = high;
+			high = low;
+			low = temp;
+		}
 
 		return (std::min)((std::max)(v, low), high);
 #else

@@ -197,6 +197,8 @@ void ResourceManager::Init()
 	resourcesMap_.emplace(SRC::MODEL_WEAP_AR_QBZ95, std::move(res));
 	res = std::make_unique<RES>(RES_T::MODEL, "Weapon/low-poly-sig-mcx/Sig MCX.mv1");
 	resourcesMap_.emplace(SRC::MODEL_WEAP_AR_MCX, std::move(res));
+	res = std::make_unique<RES>(RES_T::MODEL, "Weapon/low-poly-colt-9mm/Colt 9mm.mv1");
+	resourcesMap_.emplace(SRC::MODEL_WEAP_SMG_COLT9MM, std::move(res));
 	res = std::make_unique<RES>(RES_T::MODEL, "Weapon/low-poly-mp5k/mp5k.mv1");
 	resourcesMap_.emplace(SRC::MODEL_WEAP_SMG_MP5K, std::move(res));
 	res = std::make_unique<RES>(RES_T::MODEL, "Weapon/low-poly-gl06/gl06.mv1");
@@ -205,6 +207,8 @@ void ResourceManager::Init()
 	resourcesMap_.emplace(SRC::MODEL_WEAP_SR_SCOUT, std::move(res));
 	res = std::make_unique<RES>(RES_T::MODEL, "Weapon/gm6-lynx-low-poly/GM6 Lynx.mv1");
 	resourcesMap_.emplace(SRC::MODEL_WEAP_SR_GM6, std::move(res));
+	res = std::make_unique<RES>(RES_T::MODEL, "Weapon/low-poly-m249-saw/m249.mv1");
+	resourcesMap_.emplace(SRC::MODEL_WEAP_MG_M249, std::move(res));
 	res = std::make_unique<RES>(RES_T::MODEL, "Weapon/mg-3-low-poly/MG3.mv1");
 	resourcesMap_.emplace(SRC::MODEL_WEAP_MG_MG3, std::move(res));
 	res = std::make_unique<RES>(RES_T::MODEL, "Weapon/syringe-gun/syringe_gun_low.mv1");

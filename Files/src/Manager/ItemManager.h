@@ -57,6 +57,11 @@ public:
 		"Weap_", "Thro_", "Batt_", "Auxi_"
 	};
 
+	static constexpr const char* CATEGORY_NAME[] =
+	{
+		"AR", "SMG", "SG", "SR", "MG", "HG", "Other"
+	};
+
 	enum class SLOT : int
 	{
 		NONE = -1,

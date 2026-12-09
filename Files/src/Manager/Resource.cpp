@@ -139,6 +139,7 @@ void Resource::Load()
 		{
 			ifs >> json_;
 		}
+		ifs.close();
 		break;
 	}
 }

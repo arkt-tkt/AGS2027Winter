@@ -14,11 +14,12 @@ class ItemBase : public ActorBase3D
 public:
 	struct ItemData
 	{
-		std::string name = "_NAME_";
-		std::string description = "_DESC_";
+		std::string name = "[ƒAƒCƒeƒ€–³‚µ]";
+		std::string description = "";
 
 		int type = 0;
 		int slot = 0;
+		int category = 0;
 		int model = 0;
 		Vector3 scale = { 1.0f, 1.0f, 1.0f };
 		Vector3 offset = { 0.0f, 0.0f, 0.0f };
@@ -56,10 +57,10 @@ public:
 	void LateUpdate() override;
 	void Draw() override;
 
-	virtual bool Main(int pad_num, InputManager::TAGS tag);
-	virtual bool Sub(int pad_num, InputManager::TAGS tag);
+	virtual void Main(int pad_num, InputManager::TAGS tag);
+	virtual void Sub(int pad_num, InputManager::TAGS tag);
 	virtual void Alt();
-	virtual void Reload();
+	virtual void Reload(int pad_num, InputManager::TAGS tag);
 	virtual void CycleFiremode();
 
 	void Refill();
@@ -70,6 +71,7 @@ public:
 	const ItemData& GetData() const { return baseData_; }
 	const Vector3& GetSightPos() const { return sightPos_; }
 	bool IsFiring() const { return fireCount_ < fireCountTarget_; }
+	const bool& IsActed() const { return isActed_; }
 	float GetReloadProg() const;
 
 protected:
@@ -93,6 +95,7 @@ protected:
 	int ammoReserve_ = 0;
 	float shotTimer_ = 0.0f;
 	float reloadProg_ = 0.0f;
+	bool isActed_ = false;
 
 	bool muzzleLock_ = false;
 	unsigned int firemode_ = 0u;
@@ -107,6 +110,8 @@ protected:
 	void Collision() override;
 
 	void TurnVisual() override;
+
+	void ActUpdate(bool);
 
 	void _Shoot();
 

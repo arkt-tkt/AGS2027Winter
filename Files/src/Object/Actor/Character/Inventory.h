@@ -19,6 +19,9 @@ public:
 		MAX
 	};
 
+	using InventoryMap =
+		std::map<SLOT, std::pair<std::string, std::unique_ptr<ItemBase>>>;
+
 	Inventory(Player* player);
 	~Inventory();
 
@@ -29,16 +32,16 @@ public:
 	void DrawUI();
 	void Release();
 
-	void RefillEquipped() { inv_[nowSlot_]->Refill(); }
-	float GetReloadProg() { return inv_[nowSlot_]->GetReloadProg(); }
+	void RefillEquipped() { inv_[nowSlot_].second->Refill(); }
+	float GetReloadProg() { return inv_[nowSlot_].second->GetReloadProg(); }
 	bool IsActed() const { return isActed_; }
 
-	const std::map<SLOT, std::unique_ptr<ItemBase>>& GetInventory() const { return inv_; }
+	const InventoryMap& GetInventory() const { return inv_; }
 
 	void SetSharedAwayColliders(std::vector<std::weak_ptr<Collider3D>> cols) { sharedAwayCol_ = cols; }
-	const std::pair<const int&, const int&> GetAmmo() { return inv_[nowSlot_]->GetAmmo(); }
-	const std::string& GetFiremodeLabel() { return inv_[nowSlot_]->GetFiremodeLabel(); }
-	const ItemBase::ItemData& GetData() { return inv_[nowSlot_]->GetData(); }
+	const std::pair<const int&, const int&> GetAmmo() { return inv_[nowSlot_].second->GetAmmo(); }
+	const std::string& GetFiremodeLabel() { return inv_[nowSlot_].second->GetFiremodeLabel(); }
+	const ItemBase::ItemData& GetData() { return inv_[nowSlot_].second->GetData(); }
 	const ItemBase::ItemData& GetSlotData(SLOT slot);
 	std::pair<float&, float&> GetZoom() { return { zoomMult_, zoomLerp_ }; }
 
@@ -47,7 +50,7 @@ public:
 
 private:
 	Player* const player_;
-	std::map<SLOT, std::unique_ptr<ItemBase>> inv_;
+	InventoryMap inv_;
 	ItemBase::ItemData dummy_;
 
 	std::vector<std::weak_ptr<Collider3D>> sharedAwayCol_;

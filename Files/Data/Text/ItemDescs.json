@@ -11,9 +11,13 @@
 		"Name": "MRX.300 Shadow C",
 		"Description": "カスタムアサルトライフル。.300亜音速弾を使用。"
 	},
+	"Weap_Colt9mm": {
+		"Name": "PC16-357 Varmint",
+		"Description": "害獣駆除用ピストルカービン。"
+	},
 	"Weap_MP5K": {
 		"Name": "MMP9 K",
-		"Description": "短機関銃。軽量かつ低反動、走りながらでも発砲可能。"
+		"Description": "軽量かつ低反動なサブマシンガン。"
 	},
 	"Weap_GL06": {
 		"Name": "KL-40 'Breaker'/FLEC",
@@ -27,9 +31,13 @@
 		"Name": "TG127",
 		"Description": "対物ライフル。反動は強烈だが威力も申し分ない。"
 	},
+	"Weap_M249": {
+		"Name": "ELSAW 'Ripper'",
+		"Description": "改良型分隊支援火器。\nベルト給弾のため重いが長時間連続射撃できる。"
+	},
 	"Weap_MG3": {
-		"Name": "DMG 'Madness'",
-		"Description": "汎用機関銃。ベルト給弾のため重いが長時間連続射撃できる。"
+		"Name": "T&A Madness DMG",
+		"Description": "汎用機関銃。射撃レートを調整可能。"
 	},
 	"Weap_Glock": {
 		"Name": "DX10 Sidearm",

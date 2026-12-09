@@ -14,6 +14,8 @@
 
 void ItemBase::Update()
 {
+	isActed_ = false;
+
 	// ç¿ïW
 	auto lPos = VScale(Vec3ToVEC(HAND_OFFSET), 0.4f);
 	auto oPos = MV1GetFramePosition(parent_.GetTransform().modelId, 35);
@@ -66,7 +68,7 @@ void ItemBase::Update()
 		if (reloadProg_ <= 0.0f)
 		{
 			reloadProg_ = 0.0f;
-			
+
 			int ammo = ammoReserve_ < baseData_.clipSize ?
 				ammoReserve_ : baseData_.clipSize;
 
@@ -79,6 +81,9 @@ void ItemBase::Update()
 
 			ammoClip_ = (std::min)(ammoClip_ + ammo, maxClip);
 		}
+
+		auto& cat = baseData_.category;
+		ActUpdate(cat == 0 || cat == 3 || cat == 4);
 	}
 
 	Collision();
@@ -123,27 +128,30 @@ void ItemBase::Draw()
 #endif
 }
 
-bool ItemBase::Main(int pad_num, InputManager::TAGS tag)
+void ItemBase::Main(int pad_num, InputManager::TAGS tag)
 {
 	const auto& ins = InputManager::GetInstance();
 
 	bool ret = false;
 
-	if (ins.CheckNowMap(pad_num, tag)) ret = true;
+	auto& cat = baseData_.category;
+	bool shotReact = cat != 1;
 
-	if (shotTimer_ > 0.0f) return ret;
+	if (ins.CheckNowMap(pad_num, tag)) ret = shotReact;
+
+	if (shotTimer_ > 0.0f) return;
 
 	if (reloadProg_ || ammoClip_ == 0 || muzzleLock_)
 	{
 		fireCount_ = fireCountTarget_ = -1;
-		return ret;
+		return;
 	}
 
 	if (fireCount_ < fireCountTarget_)
 	{
-		ret = true;
+		ret = shotReact;
 
-		if (pad_num != -1) return ret;
+		if (pad_num != -1) ActUpdate(ret);
 
 		++fireCount_;
 	}
@@ -154,17 +162,18 @@ bool ItemBase::Main(int pad_num, InputManager::TAGS tag)
 		if (fireRound <= -1 && !ins.CheckNowMap(pad_num, tag) ||
 			fireRound > 0 && !ins.CheckDownMap(pad_num, tag))
 		{
-			return ret;
+			return;
 		}
 
-		ret = true;
+		ret = shotReact;
 
 		fireCountTarget_ = fireRound;
 		fireCount_ = fireRound > 0 ? 1 : -1;
 	}
 	else
 	{
-		return ret;
+		ActUpdate(ret);
+		return;
 	}
 
 	// íe-1
@@ -183,10 +192,10 @@ bool ItemBase::Main(int pad_num, InputManager::TAGS tag)
 		parent_.GainStatEffect(baseData_.script);
 	}
 
-	return ret;
+	ActUpdate(ret);
 }
 
-bool ItemBase::Sub(int pad_num, InputManager::TAGS tag)
+void ItemBase::Sub(int pad_num, InputManager::TAGS tag)
 {
 	auto ret = false;
 	float mult, lerp;
@@ -224,21 +233,24 @@ bool ItemBase::Sub(int pad_num, InputManager::TAGS tag)
 
 	scnMng_.GetCameraPtr().SetZoom(mult, lerp);
 
-	return ret;
+	ActUpdate(ret);
 }
 
 void ItemBase::Alt()
 {
 }
 
-void ItemBase::Reload()
+void ItemBase::Reload(int pad_num, InputManager::TAGS tag)
 {
-	if (ammoClip_ >= baseData_.clipSize + baseData_.chambering ||
-		ammoReserve_ == 0) return;
-
-	if (!reloadProg_)
+	if (InputManager::GetInstance().CheckNowMap(pad_num, tag))
 	{
-		reloadProg_ = baseData_.reloadTime;
+		if (ammoClip_ >= baseData_.clipSize + baseData_.chambering ||
+			ammoReserve_ == 0) return;
+
+		if (!reloadProg_)
+		{
+			reloadProg_ = baseData_.reloadTime;
+		}
 	}
 }
 
@@ -369,6 +381,7 @@ void ItemBase::TurnVisual()
 	Vector3 forwardB;
 
 	float ratio = parent_.GetSprintPower();
+	if (baseData_.category == 1) ratio = 0.0f;
 	if (reloadProg_ || parent_.GetHP() <= 0.0f) ratio = 1.0f;
 
 	//if (parent_.GetSprintPower() || reloadProg_ || parent_.GetHP() <= 0.0f)
@@ -393,6 +406,11 @@ void ItemBase::TurnVisual()
 	Quaternion qRotA = LookRotation(forwardA);
 	Quaternion qRotB = LookRotation(forwardB);
 	transform_.rotation = LerpRad(qRotB.ToEuler(), qRotA.ToEuler(), ratio);
+}
+
+void ItemBase::ActUpdate(bool b)
+{
+	isActed_ = true ? isActed_ : b;
 }
 
 void ItemBase::_Shoot()

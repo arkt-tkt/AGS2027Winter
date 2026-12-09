@@ -382,10 +382,17 @@ void Player::AnimationSwitch()
 
 		if (sprintStance_)
 		{
-			for (auto i = 0; i <= 7; ++i)
+			if (inv_->GetData().category != 1)
 			{
 				animation_->Play(ResourceManager::SRC::ANIME_PL_RF_DOWN, 0, true, 0.32f * sprintStance_);
+			}
+			else
+			{
+				animation_->Stop(ResourceManager::SRC::ANIME_PL_RF_DOWN, 0);
+			}
 
+			for (auto i = 0; i <= 7; ++i)
+			{
 				float dot = (Dot(moveDir_, dirs[i].Normalized()) - DOT_RATE) / (1.0f - DOT_RATE);
 
 				if (dot > 0.0f)

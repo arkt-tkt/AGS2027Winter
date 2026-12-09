@@ -8,7 +8,7 @@ struct Button
 	std::string text;
 	std::string id;
 	Vector2 pos;
-	Vector2 size;
+	Vector2 size = { 40, 40 };
 	Vector2 textPos = { 8, 8 };
 	unsigned int fill = 0x000000u;
 	unsigned int outline = 0xffffffu;

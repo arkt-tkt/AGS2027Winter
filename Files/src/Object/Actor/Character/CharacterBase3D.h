@@ -58,6 +58,8 @@ public:
 	virtual const bool& IsAlive() const { return isAlive_; }
 	// ダッシュ状態を取得
 	const float& GetSprintPower() const { return sprintStance_; }
+	// 移動禁止フラグを取得
+	const bool& IsStop() const { return stop_; }
 	// 移動禁止フラグを設定
 	void SetStop(bool stop) { stop_ = stop; }
 	// HPを取得

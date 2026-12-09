@@ -132,8 +132,6 @@ void GameScene::Update()
         scnMng_.GetCameraPtr().ChangeCameraMode(Camera::MODE::FOLLOW_FP);
     }
 
-    scnMng_.GetCameraPtr().Update();
-
     ProjectileManager::GetInstance().Update();
 
     stage_->Update();
@@ -154,6 +152,8 @@ void GameScene::Update()
 
 void GameScene::LateUpdate()
 {
+    scnMng_.GetCameraPtr().Update();
+
     EnemyManager::GetInstance().LateUpdate();
 
     player_->LateUpdate();

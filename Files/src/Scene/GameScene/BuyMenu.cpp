@@ -13,38 +13,41 @@ BuyMenu::BuyMenu(std::weak_ptr<Player> player)
 
 	_ChangeSlot(buySlot_);
 
-	slotButton_.min = INVENTORY_BUTTON_MIN;
-	slotButton_.max = INVENTORY_BUTTON_MAX;
-	slotButton_.textPos = slotButton_.min + TEXT_OFFSET;
+	slotButton_.pos = INVENTORY_BUTTON_POS;
+	slotButton_.size = STANDARD_BUTTON_SIZE;
 
-	basketButton_.min = BASKET_BUTTON_MIN;
-	basketButton_.max = BASKET_BUTTON_MAX;
-	basketButton_.textPos = basketButton_.min + TEXT_OFFSET;
+	basketButton_.pos = BASKET_BUTTON_POS;
+	basketButton_.size = STANDARD_BUTTON_SIZE;
 
-	buyButton_.min = BUY_BUTTON_MIN;
-	buyButton_.max = BUY_BUTTON_MAX;
-	buyButton_.textPos = buyButton_.min + TEXT_OFFSET;
+	buyButton_.pos = BUY_BUTTON_POS;
+	buyButton_.size = STANDARD_BUTTON_SIZE;
 
-	cancelButton_.min = CANCEL_BUTTON_MIN;
-	cancelButton_.max = CANCEL_BUTTON_MAX;
-	cancelButton_.textPos = cancelButton_.min + TEXT_OFFSET;
+	cancelButton_.pos = CANCEL_BUTTON_POS;
+	cancelButton_.size = STANDARD_BUTTON_SIZE;
+
+	lineupFrame_.pos = LINEUP_FRAME_OFFSET;
+	lineupFrame_.size = LINEUP_FRAME_SIZE;
+	lineupFrame_.fill = 0x1000000u;
+	lineupFrame_.outline = 0x1000000u;
 }
 
 void BuyMenu::Update()
 {
 	if (!isActive_) return;
 
-	if (InputManager::GetInstance().CheckDownMap(
+	auto& input = InputManager::GetInstance();
+
+	if (input.CheckDownMap(
 		player_.lock()->GetInputNumber(), InputManager::TAGS::SYSTEM_NG))
 	{
 		_Deactive();
 	}
 
-	if (InputManager::GetInstance().CheckDownMap(
+	auto mPos = input.GetMousePos();
+
+	if (input.CheckDownMap(
 		player_.lock()->GetInputNumber(), InputManager::TAGS::SYSTEM_OK))
 	{
-		auto mPos = InputManager::GetInstance().GetMousePos();
-
 		if (slotButton_.CheckHit(mPos))
 		{
 			_ChangeSlot((Inventory::SLOT)(((int)buySlot_ + 1) % (int)Inventory::SLOT::MAX));
@@ -64,7 +67,7 @@ void BuyMenu::Update()
 			_Deactive();
 		}
 
-		float yOffset = LINEUP_BUTTON_OFFSET_MIN_Y;
+		float yOffset = lineUpOffset_;
 		for (const auto& elem : buyList_)
 		{
 			if (elem.CheckHit(mPos, { 0.0f, yOffset }))
@@ -77,6 +80,21 @@ void BuyMenu::Update()
 			yOffset += LINEUP_BUTTON_SIZE.y + 20.0f;
 		}
 	}
+
+	if (-lineUpMax_ < 0.0f)
+	{
+		if (lineupFrame_.CheckHit(mPos))
+		{
+			lineUpOffset_ += input.CheckNowMouse(9) * 50.0f;
+			lineUpOffset_ -= input.CheckNowMouse(10) * 50.0f;
+
+			lineUpOffset_ = MathUtil::Clamp(lineUpOffset_, -lineUpMax_, 0.0f);
+		}
+	}
+	else
+	{
+		lineUpOffset_ = 0.0f;
+	}
 }
 
 void BuyMenu::Draw()
@@ -88,27 +106,33 @@ void BuyMenu::Draw()
 		0x202020u, TRUE);
 	SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0x0);
 
+	auto font = ResourceManager::GetInstance().Load(ResourceManager::SRC::FONT_GAME).handleId_;
+
 	slotButton_.label = std::string("購入先: ") + INV_SLOT_NAME[(int)buySlot_];
-	slotButton_.text = "\n  " + slotData_.name;
-	slotButton_.Draw();
+	slotButton_.text = "  " + slotData_.name;
+	slotButton_.Draw(font);
 
 	basketButton_.label = std::string("購入品: ");
-	basketButton_.text = "\n  " + buyItemName_;
-	basketButton_.Draw();
+	basketButton_.text = "  " + buyItemName_;
+	basketButton_.Draw(font);
 	
 	buyButton_.label = buyItemId_.empty() ? "アイテムを選択して下さい" : "購入";
-	buyButton_.Draw();
+	buyButton_.Draw(font);
 
 	cancelButton_.label = "キャンセル";
-	cancelButton_.Draw();
+	cancelButton_.Draw(font);
+
+	lineupFrame_.Draw(font);
 	
-	float yOffset = LINEUP_BUTTON_OFFSET_MIN_Y;
-	for (ButtonOld elem : buyList_)
+	float yOffset = lineUpOffset_;
+	for (auto& elem : buyList_)
 	{
-		elem.Draw({ 0.0f, yOffset });
+		elem.Draw(-1, { 0.0f, yOffset });
 
 		yOffset += LINEUP_BUTTON_SIZE.y + 20.0f;
 	}
+
+	lineUpMax_ = yOffset - lineUpOffset_ - Application::RESOLUTION_HEIGHT + 20.0f;
 }
 
 void BuyMenu::Activate()
@@ -147,7 +171,6 @@ void BuyMenu::_ChangeSlot(Inventory::SLOT slot)
 		break;
 	}
 
-	Vector2 lineupOffset = { Application::RESOLUTION_WIDTH / 2.0f, 0.0f };
 	auto& items = ItemManager::GetInstance().GetSlotItemsData(slotType);
 	buyList_.clear();
 
@@ -157,11 +180,10 @@ void BuyMenu::_ChangeSlot(Inventory::SLOT slot)
 
 		elem.id = key;
 		elem.label = value->name;
-		elem.text = std::to_string(value->price) + "\n\n" + value->description;
+		elem.text = "$ " + std::to_string(value->price) + "\n\n" + value->description;
 
-		elem.min = lineupOffset + LINEUP_BUTTON_OFFSET;
-		elem.max = lineupOffset + LINEUP_BUTTON_OFFSET + LINEUP_BUTTON_SIZE;
-		elem.textPos = elem.min + TEXT_OFFSET;
+		elem.pos = LINEUP_BUTTON_OFFSET;
+		elem.size = LINEUP_BUTTON_SIZE;
 	}
 }
 
@@ -171,30 +193,4 @@ void BuyMenu::_Deactive()
 	player_.lock()->SetStop(false);
 
 	InputManager::GetInstance().SetMouseVisibility(false);
-}
-
-bool ButtonOld::CheckHit(Vector2 point, Vector2 offset) const
-{
-	Vector2 minOffset = min + offset;
-	Vector2 maxOffset = max + offset;
-
-	return (point.x >= minOffset.x && point.x <= maxOffset.x &&
-		point.y >= minOffset.y && point.y <= maxOffset.y);
-}
-
-void ButtonOld::Draw(Vector2 offset) const
-{
-	Vector2 minOffset = min + offset;
-	Vector2 maxOffset = max + offset;
-
-	SetDrawBlendMode(DX_BLENDMODE_ALPHA, 0x80);
-	DrawBoxAA(minOffset.x, minOffset.y,
-		maxOffset.x, maxOffset.y, 0x000000u, TRUE);
-	SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0x0);
-
-	DrawBoxAA(minOffset.x, minOffset.y,
-		maxOffset.x, maxOffset.y, 0xffffffu, FALSE);
-
-	DrawFormatStringF(textPos.x + offset.x, textPos.y + offset.y,
-		0xffffffu, (label + "\n" + text).c_str());
 }

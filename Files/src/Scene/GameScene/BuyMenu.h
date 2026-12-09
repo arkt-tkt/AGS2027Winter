@@ -5,19 +5,7 @@
 #include "../../Common/Geometry.h"
 #include "../../Object/Actor/Item/ItemBase.h"
 #include "../../Object/Actor/Character/Inventory.h"
-
-struct ButtonOld
-{
-	std::string id;
-	std::string label;
-	std::string text;
-	Vector2 min;
-	Vector2 max;
-	Vector2 textPos;
-
-	bool CheckHit(Vector2 point, Vector2 offset = { 0.0f, 0.0f }) const;
-	void Draw(Vector2 offset = { 0.0f, 0.0f }) const;
-};
+#include "../Button.h"
 
 class Player;
 
@@ -44,39 +32,38 @@ private:
 
 	static constexpr Vector2 TEXT_OFFSET = { 8, 8 };
 
-	static constexpr Vector2 INVENTORY_BUTTON_MIN = { 60, 440 };
-	static constexpr Vector2 INVENTORY_BUTTON_MAX = { INVENTORY_BUTTON_MIN.x + 480, INVENTORY_BUTTON_MIN.y + 100 };
+	static constexpr Vector2 INVENTORY_BUTTON_POS = { 300, 490 };
+	static constexpr Vector2 BASKET_BUTTON_POS = { 300, 590 };
+	static constexpr Vector2 BUY_BUTTON_POS = { 1620, 490 };
+	static constexpr Vector2 CANCEL_BUTTON_POS = { 1620, 590 };
 
-	static constexpr Vector2 BASKET_BUTTON_MIN = { 60, 540 };
-	static constexpr Vector2 BASKET_BUTTON_MAX = { BASKET_BUTTON_MIN.x + 480, BASKET_BUTTON_MIN.y + 100 };
+	static constexpr Vector2 STANDARD_BUTTON_SIZE = { 480, 100 };
 
-	static constexpr Vector2 BUY_BUTTON_MIN = { 1380, 440 };
-	static constexpr Vector2 BUY_BUTTON_MAX = { BUY_BUTTON_MIN.x + 480, BUY_BUTTON_MIN.y + 100 };
-
-	static constexpr Vector2 CANCEL_BUTTON_MIN = { 1380, 540 };
-	static constexpr Vector2 CANCEL_BUTTON_MAX = { CANCEL_BUTTON_MIN.x + 480, CANCEL_BUTTON_MIN.y + 100 };
-
-	static constexpr float LINEUP_BUTTON_OFFSET_MIN_Y = 40;
+	static constexpr Vector2 LINEUP_BUTTON_OFFSET = { 1920 / 2, 110 };
 	static constexpr Vector2 LINEUP_BUTTON_SIZE = { 800, 180 };
-	static constexpr Vector2 LINEUP_BUTTON_OFFSET = { -LINEUP_BUTTON_SIZE.x * 0.5f, 40 };
+
+	static constexpr Vector2 LINEUP_FRAME_OFFSET = { 1920 / 2, 1080 / 2 };
+	static constexpr Vector2 LINEUP_FRAME_SIZE = { 820, 1080 };
 
 	std::weak_ptr<Player> player_;
 
 	Inventory::SLOT buySlot_ = Inventory::SLOT::SLOT_PRIMARY1;
 	ItemBase::ItemData slotData_;
 	
-	ButtonOld slotButton_;
-	ButtonOld basketButton_;
-	ButtonOld buyButton_;
-	ButtonOld cancelButton_;
+	Button slotButton_;
+	Button basketButton_;
+	Button buyButton_;
+	Button cancelButton_;
+	Button lineupFrame_;
 
 	std::string buyItemId_;
 	std::string buyItemName_;
 
 	bool isActive_ = false;
-	Vector2 lineUpOffset_;
+	float lineUpOffset_;
+	float lineUpMax_;
 
-	std::list<ButtonOld> buyList_;
+	std::list<Button> buyList_;
 
 	void _Init();
 	void _ChangeSlot(Inventory::SLOT slot);

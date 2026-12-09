@@ -94,6 +94,20 @@ void ItemManager::_LoadValue()
 		if (ci == _countof(SLOT_NAME)) continue;
 		item.slot = ci;
 
+		if (data.contains("Category"))
+		{
+			auto category = data["Category"].get<std::string>();
+			for (ci = 0; ci < _countof(CATEGORY_NAME) - 1; ++ci)
+			{
+				if (category.find(CATEGORY_NAME[ci]) != std::string::npos) break;
+			}
+			item.category = ci;
+		}
+		else
+		{
+			item.category = _countof(CATEGORY_NAME) - 1;
+		}
+
 		std::string keyName = "Model";
 		if (data.contains(keyName))
 			item.model = data[keyName].get<int>();
