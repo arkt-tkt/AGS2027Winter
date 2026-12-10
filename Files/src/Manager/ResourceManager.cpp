@@ -50,9 +50,12 @@ void ResourceManager::Init()
 	// フォント
 	res = std::make_unique<RES>(RES_T::FONT, "851Gkktt_005.ttf", "851ゴチカクット", 50, 5, 1);
 	resourcesMap_.emplace(SRC::FONT_SYSTEM, std::move(res));
-	// フォント
 	res = std::make_unique<RES>(RES_T::FONT, "851Gkktt_005.ttf", "851ゴチカクット", 28, 5, 1);
 	resourcesMap_.emplace(SRC::FONT_GAME, std::move(res));
+
+	// 画像
+	res = std::make_unique<RES>(RES_T::IMAGE, "RingT.png");
+	resourcesMap_.emplace(SRC::IMAGE_RING, std::move(res));
 
 	// モデル
 	res = std::make_unique<RES>(RES_T::MODEL, "Stage/fruzer-city/city.mv1");
@@ -165,6 +168,8 @@ void ResourceManager::Init()
 	resourcesMap_.emplace(SRC::SE_SWITCH_FIREMODE, std::move(res));
 	res = std::make_unique<RES>(RES_T::SE, "決定ボタンを押す38.mp3", 1.2f, false);
 	resourcesMap_.emplace(SRC::SE_ATTACK_HIT, std::move(res));
+	res = std::make_unique<RES>(RES_T::SE, "狙撃銃のボルトアクション.mp3", 1.0f, false);
+	resourcesMap_.emplace(SRC::SE_BOLT_ACTION, std::move(res));
 	res = std::make_unique<RES>(RES_T::SE, "狙撃銃発射.mp3", 1.0f, false);
 	resourcesMap_.emplace(SRC::SE_FIRE_AR, std::move(res));
 

@@ -46,6 +46,8 @@
     <ClCompile Include="src\Scene\GameScene\BuyMenu.cpp" />
     <ClCompile Include="src\Object\Actor\Stage\Vendor.cpp" />
     <ClCompile Include="src\Scene\Button.cpp" />
+    <ClCompile Include="src\Setting.cpp" />
+    <ClCompile Include="src\Object\Common\Polygon3D.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\Object\Actor\ActorBase3D.h" />
@@ -94,6 +96,8 @@
     <ClInclude Include="src\Object\Actor\Stage\Vendor.h" />
     <ClInclude Include="src\Object\Actor\Stage\Resupply.h" />
     <ClInclude Include="src\Scene\Button.h" />
+    <ClInclude Include="src\Setting.h" />
+    <ClInclude Include="src\Object\Common\Polygon3D.h" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="src\Shader\PostEffect\ScreenEffect.hlsl" />

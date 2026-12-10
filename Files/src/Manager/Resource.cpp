@@ -209,3 +209,15 @@ void Resource::CopyHandle(std::vector<int>& imgs) const
 		imgs[i] = handleIds_[i];
 	}
 }
+
+void Resource::SaveJSON(const nlohmann::json& json) const
+{
+	std::ofstream ofs(path_);
+
+	if (ofs.is_open() && ofs.good())
+	{
+		ofs << json.dump(4);
+	}
+
+	ofs.close();
+}

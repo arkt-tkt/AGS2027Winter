@@ -21,8 +21,10 @@ bool Application::Init()
 {
 	if (InitSystem() == false) return false;
 
+	// 画面解像度に合わせる直前の描画対象
 	preDrawScreen_ = MakeScreen(RESOLUTION_WIDTH, RESOLUTION_HEIGHT, TRUE);
 
+	// 疑似乱数生成クラス
 	rng_ = std::make_shared<RNG>();
 
 	// ResourceManager

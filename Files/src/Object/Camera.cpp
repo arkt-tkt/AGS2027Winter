@@ -461,5 +461,6 @@ Vector3 Camera::CameraAngleClamp(const Vector3& v) const
 
 Quaternion Camera::CameraQuaternion() const
 {
-	return AngleAxis(Vector3(0, 0, 1), angles_.z) * AngleAxis(Vector3(1, 0, 0), angles_.x) * AngleAxis(Vector3(0, 1, 0), angles_.y);;
+    return Quaternion().EulerZXY(angles_);
+	//return AngleAxis(Vector3(0, 1, 0), angles_.y) * AngleAxis(Vector3(1, 0, 0), angles_.x) * AngleAxis(Vector3(0, 0, 1), angles_.z);
 }

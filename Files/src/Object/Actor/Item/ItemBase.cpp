@@ -48,7 +48,14 @@ void ItemBase::Update()
 
 	if (shotTimer_ > 0.0f)
 	{
-		shotTimer_ -= dt;
+		auto tmp = shotTimer_ - dt;
+
+		if (baseData_.type == 0 && tmp < 0.9f && shotTimer_ > 0.9f)
+		{
+			AudioManager::GetInstance().Play(ResourceManager::SRC::SE_BOLT_ACTION);
+		}
+
+		shotTimer_ = tmp;
 	}
 
 	if (fireCount_ > 0 && fireCount_ < fireCountTarget_)
@@ -83,7 +90,8 @@ void ItemBase::Update()
 		}
 
 		auto& cat = baseData_.category;
-		ActUpdate(cat == 0 || cat == 3 || cat == 4);
+		bool flag = !(cat == 1 || cat == 2);
+		ActUpdate(flag);
 	}
 
 	Collision();
@@ -410,7 +418,8 @@ void ItemBase::TurnVisual()
 
 void ItemBase::ActUpdate(bool b)
 {
-	isActed_ = true ? isActed_ : b;
+	if (isActed_) return;
+	isActed_ = b;
 }
 
 void ItemBase::_Shoot()

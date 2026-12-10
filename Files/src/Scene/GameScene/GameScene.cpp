@@ -85,14 +85,14 @@ bool GameScene::Init()
     screenEffect_->AddConstantBuffer(VIGNETTE_COLOR);
     screenEffect_->AddConstantBuffer({ 0.0f, 1.0f, 0.0f, 0.75f });
 
-    shadowStaticMap_ = MakeShadowMap(512 * 32, 512 * 32);
+    shadowStaticMap_ = MakeShadowMap(SHADOW_MAP_SIZE, SHADOW_MAP_SIZE);
     SetShadowMapDrawArea(shadowStaticMap_, VGet(-3000, -500, -3000), VGet(3000, 2000, 3000));
 
     ShadowMap_DrawSetup(shadowStaticMap_);
     stage_->DrawStatic();
     ShadowMap_DrawEnd();
     
-    shadowMap_ = MakeShadowMap(512 * 32, 512 * 32);
+    shadowMap_ = MakeShadowMap(SHADOW_MAP_SIZE, SHADOW_MAP_SIZE);
     //SetShadowMapDrawArea(shadowMap_, VGet(-1500, -500, -1500), VGet(1500, 1500, 1500));
 
     return true;
@@ -190,6 +190,18 @@ void GameScene::Draw()
     SetUseShadowMap(0, -1);
     SetUseShadowMap(1, -1);
 
+    auto& rot = scnMng_.GetCameraPtr().GetAngles();
+    uiPoly_.pos_ = scnMng_.GetCameraPtr().GetPosition() + 
+        Quaternion().EulerZXY(rot) * Vector3(0, 0, 20);
+    uiPoly_.rot_ = rot;
+    uiPoly_.rot_.x += 15.0f * MathUtil::PI_F / 180.0f;
+    uiPoly_.rot_.y -= 15.0f * MathUtil::PI_F / 180.0f;
+    uiPoly_.handle_ = ResourceManager::GetInstance().Load(ResourceManager::SRC::IMAGE_RING).handleId_;
+
+    SetUseLighting(FALSE);
+    uiPoly_.Draw();
+    SetUseLighting(TRUE);
+
 #ifdef _DEBUG
     if (godMode_) return;
 #endif
@@ -230,8 +242,8 @@ void GameScene::Draw()
 void GameScene::DrawUI()
 {
 #ifdef _DEBUG
-    //TestDrawShadowMap(shadowStaticMap_, 1720, 880, 1920, 1080);
-    //TestDrawShadowMap(shadowMap_, 1720, 680, 1920, 880);
+    TestDrawShadowMap(shadowStaticMap_, 1720, 0, 1920, 200);
+    TestDrawShadowMap(shadowMap_, 1720, 200, 1920, 400);
 #endif
     stage_->DrawUI();
 

@@ -56,6 +56,7 @@ void Inventory::Update()
 			}
 		}
 #endif
+		if (player_->IsStop()) return;
 
 		if (INS.CheckDownMap(INPUT_NUM, InputManager::TAGS::WEAPON_SWITCH_F))
 		{

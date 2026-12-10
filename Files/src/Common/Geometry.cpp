@@ -764,6 +764,19 @@ Quaternion& Quaternion::Euler(const Vector3& rad)
 	return Euler(rad.x, rad.y, rad.z);
 }
 
+Quaternion& Quaternion::EulerZXY(double rad_x, double rad_y, double rad_z)
+{
+	*this = AngleAxis(Vector3(0, 0, 1), rad_z) *
+		AngleAxis(Vector3(1, 0, 0), rad_x) *
+		AngleAxis(Vector3(0, 1, 0), rad_y);
+	return *this;
+}
+
+Quaternion& Quaternion::EulerZXY(const Vector3& rad)
+{
+	return EulerZXY(rad.x, rad.y, rad.z);
+}
+
 double Quaternion::Magnitude() const
 {
 	return sqrt(MagnitudeSquare());

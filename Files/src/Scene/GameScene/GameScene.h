@@ -1,6 +1,7 @@
 #include <memory>
 #include "../../Shader/PostEffect.h"
 #include "../../Object/Actor/Stage/Stage.h"
+#include "../../Object/Common/Polygon3D.h"
 #include "../SceneBase.h"
 #include "BuyMenu.h"
 
@@ -41,9 +42,12 @@ private:
         (unsigned int)(VIGNETTE_COLOR.z * 255);
     static constexpr unsigned int VIGNETTE_COLOR_DAMAGE_UINT = 0x600000u;
 
+    static constexpr int SHADOW_MAP_SIZE = 512 * 32;
+
     std::shared_ptr<Player> player_;
     std::unique_ptr<Stage> stage_;
     std::unique_ptr<BuyMenu> buyMenu_;
+    Polygon3D uiPoly_;
 
     std::unique_ptr<PostEffect> gaussian_;
     std::unique_ptr<PostEffect> screenEffect_;

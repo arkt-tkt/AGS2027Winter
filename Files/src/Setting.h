@@ -1,5 +1,8 @@
 #pragma once
 #include <vector>
+#include "Application.h"
+
+struct Button;
 
 class Setting
 {
@@ -11,8 +14,10 @@ public:
 private:
 	static Setting* instance_;
 
-	Setting() {}
-	~Setting() {}
+	Setting();
+	~Setting();
+
+	void Draw();
 
 	Setting(const Setting&) = delete;
 	Setting& operator=(const Setting&) = delete;
@@ -27,12 +32,19 @@ public:
 		int outputResolutionY = 1080;
 		float bgmVolume = 1.0f;
 		float seVolume = 1.0f;
+		float mouseSensitivity = 1.0f;
 	};
 
 	void Load();
 	void Save();
 
 private:
+	static constexpr Vector2 MENU_POS = { Application::RESOLUTION_WIDTH / 2, 240 };
+	static constexpr Vector2 MENU_SIZE = { 480, 72 };
+	static constexpr float MENU_MARGIN_Y = MENU_SIZE.y * 1.5f;
+
 	Settings settings_;
+	Settings tempSettings_;
+	std::vector<Button> btns_;
 };
 

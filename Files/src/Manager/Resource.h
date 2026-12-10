@@ -62,6 +62,9 @@ public:
 	// 複数画像ハンドルを別配列にコピー
 	void CopyHandle(std::vector<int>& imgs) const;
 
+	// JSONを保存
+	void SaveJSON(const nlohmann::json& json) const;
+
 	// 汎用
 	TYPE type_ = TYPE::NONE; // リソースタイプ
 	std::string path_ = ""; // リソースの読み込み先

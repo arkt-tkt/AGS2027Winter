@@ -70,6 +70,7 @@ public:
 
 	const Vector3& GetPosition() const { return pos_; }
 	const Vector3& GetTargetPosition() const { return targetPos_; }
+	Vector3 GetTargetVector() const { return (targetPos_ - pos_).Normalized(); }
 	const Vector3& GetAngles() const { return angles_; }
 	const MODE& GetCameraMode() const { return mode_; }
 

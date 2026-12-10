@@ -320,13 +320,12 @@ void Player::AfterMove()
 	{
 		for (auto& [ty, i] : interact_)
 		{
+			i.ratio += dt / i.time;
+
 			if (i.ratio >= 1.0f)
 			{
-				i.ratio = 0.0f;
-				continue;
+				i.ratio = 1.0f;
 			}
-
-			i.ratio += dt / i.time;
 		}
 	}
 }
@@ -436,7 +435,7 @@ void Player::AnimationSwitch()
 
 void Player::LateProc()
 {
-	if (!isAlive_ || stop_) return;
+	if (!isAlive_) return;
 
 	inv_->Update();
 

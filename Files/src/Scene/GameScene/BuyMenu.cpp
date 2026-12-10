@@ -13,22 +13,27 @@ BuyMenu::BuyMenu(std::weak_ptr<Player> player)
 
 	_ChangeSlot(buySlot_);
 
+	auto font = ResourceManager::GetInstance().Load(ResourceManager::SRC::FONT_GAME).handleId_;
+
 	slotButton_.pos = INVENTORY_BUTTON_POS;
 	slotButton_.size = STANDARD_BUTTON_SIZE;
+	slotButton_.font = font;
 
 	basketButton_.pos = BASKET_BUTTON_POS;
 	basketButton_.size = STANDARD_BUTTON_SIZE;
+	basketButton_.font = font;
 
 	buyButton_.pos = BUY_BUTTON_POS;
 	buyButton_.size = STANDARD_BUTTON_SIZE;
+	buyButton_.font = font;
 
 	cancelButton_.pos = CANCEL_BUTTON_POS;
 	cancelButton_.size = STANDARD_BUTTON_SIZE;
+	cancelButton_.font = font;
 
 	lineupFrame_.pos = LINEUP_FRAME_OFFSET;
 	lineupFrame_.size = LINEUP_FRAME_SIZE;
-	lineupFrame_.fill = 0x1000000u;
-	lineupFrame_.outline = 0x1000000u;
+	lineupFrame_.alpha = 0u;
 }
 
 void BuyMenu::Update()
@@ -106,28 +111,26 @@ void BuyMenu::Draw()
 		0x202020u, TRUE);
 	SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0x0);
 
-	auto font = ResourceManager::GetInstance().Load(ResourceManager::SRC::FONT_GAME).handleId_;
-
 	slotButton_.label = std::string("購入先: ") + INV_SLOT_NAME[(int)buySlot_];
 	slotButton_.text = "  " + slotData_.name;
-	slotButton_.Draw(font);
+	slotButton_.Draw();
 
 	basketButton_.label = std::string("購入品: ");
 	basketButton_.text = "  " + buyItemName_;
-	basketButton_.Draw(font);
+	basketButton_.Draw();
 	
 	buyButton_.label = buyItemId_.empty() ? "アイテムを選択して下さい" : "購入";
-	buyButton_.Draw(font);
+	buyButton_.Draw();
 
 	cancelButton_.label = "キャンセル";
-	cancelButton_.Draw(font);
+	cancelButton_.Draw();
 
-	lineupFrame_.Draw(font);
+	lineupFrame_.Draw();
 	
 	float yOffset = lineUpOffset_;
 	for (auto& elem : buyList_)
 	{
-		elem.Draw(-1, { 0.0f, yOffset });
+		elem.Draw({ 0.0f, yOffset });
 
 		yOffset += LINEUP_BUTTON_SIZE.y + 20.0f;
 	}
@@ -171,6 +174,7 @@ void BuyMenu::_ChangeSlot(Inventory::SLOT slot)
 		break;
 	}
 
+	auto font = ResourceManager::GetInstance().Load(ResourceManager::SRC::FONT_GAME).handleId_;
 	auto& items = ItemManager::GetInstance().GetSlotItemsData(slotType);
 	buyList_.clear();
 
@@ -184,6 +188,7 @@ void BuyMenu::_ChangeSlot(Inventory::SLOT slot)
 
 		elem.pos = LINEUP_BUTTON_OFFSET;
 		elem.size = LINEUP_BUTTON_SIZE;
+		elem.font = font;
 	}
 }
 
@@ -193,4 +198,6 @@ void BuyMenu::_Deactive()
 	player_.lock()->SetStop(false);
 
 	InputManager::GetInstance().SetMouseVisibility(false);
+	InputManager::GetInstance().LockMap(player_.lock()->GetInputNumber(),
+		InputManager::TAGS::ATTACK_MAIN, InputManager::UNLOCK::UP);
 }

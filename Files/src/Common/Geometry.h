@@ -281,6 +281,10 @@ struct Quaternion
 	// オイラー角(3次元ベクトル)から、Quaternionに変換
 	Quaternion& Euler(const Vector3& rad);
 
+    // Z-X-Y順のオイラー角から、Quaternionに変換
+	Quaternion& EulerZXY(double rad_x, double rad_y, double rad_z);
+	// Z-X-Y順のオイラー角から、Quaternionに変換
+	Quaternion& EulerZXY(const Vector3& rad);
 	// 平方和(各要素の2乗の和)の平方根
 	double Magnitude() const;
 	// 平方和(各要素の2乗の和)

@@ -17,10 +17,10 @@ public:
 		std::string name = "[アイテム無し]";
 		std::string description = "";
 
-		int type = 0;
-		int slot = 0;
-		int category = 0;
-		int model = 0;
+		int type = 0; // アイテムタイプ
+		int slot = 0; // 対応するスロット
+		int category = 0; // タイプ内カテゴリ
+		int model = 0; // モデルのリソース番号
 		Vector3 scale = { 1.0f, 1.0f, 1.0f };
 		Vector3 offset = { 0.0f, 0.0f, 0.0f };
 		Vector3 muzzle = { 0.0f, 0.0f, 0.0f };

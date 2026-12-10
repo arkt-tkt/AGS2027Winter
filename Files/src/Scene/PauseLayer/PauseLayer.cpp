@@ -12,17 +12,22 @@ bool PauseLayer::Init()
     update_ = &PauseLayer::_UpdateFadeIn;
     draw_ = &PauseLayer::_DrawFading;
 
+    auto fId = ResourceManager::GetInstance().Load(ResourceManager::SRC::FONT_GAME).handleId_;
     auto reso = Application::RESOLUTION;
 
     auto& button = buttons_.emplace_back();
     button.label = "ゲームを再開";
 	button.pos = { reso.x / 2.0f - BUTTON_SIZE.x, reso.y / 2.0f };
 	button.size = BUTTON_SIZE;
+    button.font = fId;
+    button.ChangeDrawPattern(Button::DRAW_PATT::CENTER);
 
     auto& button2 = buttons_.emplace_back();
     button2.label = "タイトル画面に戻る";
     button2.pos = { reso.x / 2.0f + BUTTON_SIZE.x, reso.y / 2.0f };
     button2.size = BUTTON_SIZE;
+    button2.font = fId;
+    button2.ChangeDrawPattern(Button::DRAW_PATT::CENTER);
 
 	return true;
 }
@@ -112,7 +117,7 @@ void PauseLayer::_UpdateStandard()
     {
         PressButton();
     }
-    if (input.CheckDownMap(1, InputManager::TAGS::SYSTEM_NG, false))
+    if (input.CheckDownMap(1, InputManager::TAGS::SYSTEM_NG))
     {
         update_ = &PauseLayer::_UpdateFadeOut;
         draw_ = &PauseLayer::_DrawFading;
@@ -136,7 +141,6 @@ void PauseLayer::_DrawFading()
 
 void PauseLayer::_DrawStandard()
 {
-    auto fId = ResourceManager::GetInstance().Load(ResourceManager::SRC::FONT_GAME).handleId_;
     auto sysFId = ResourceManager::GetInstance().Load(ResourceManager::SRC::FONT_SYSTEM).handleId_;
 
     DrawOverlay(DIM_ALPHA);
@@ -147,7 +151,7 @@ void PauseLayer::_DrawStandard()
 
     for (auto& button : buttons_)
     {
-        button.Draw(fId);
+        button.Draw();
     }
 }
 

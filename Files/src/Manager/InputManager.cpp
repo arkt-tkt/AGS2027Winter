@@ -17,6 +17,7 @@ InputManager::InputManager(int pad_max)
 	// gamepads_[0]は未使用とする（inputMap_と数を合わせるため）
 	// ゲーム側が想定している最大プレイ人数分の領域を確保しておく
 	gamepads_.resize(PAD_NUM_MAX);
+	lockMap_.resize(PAD_NUM_MAX);
 
 	// キー入力の状態を初期化
 	nowKey_.fill(false);
@@ -42,12 +43,15 @@ void InputManager::Update()
 	UpdateMouse();
 
 	UpdatePad();
+
+	UpdateMapLock();
 }
 
 bool InputManager::Release()
 {
 	inputMap_.clear();
 	gamepads_.clear();
+	lockMap_.clear();
 
 	return true;
 }
@@ -137,9 +141,12 @@ void InputManager::ReplaceKeyMap(int padNum, TAGS tag, int replace, size_t index
 		(*it).second.keyMap[index] = replace;
 }
 
-int InputManager::CheckNowMap(int padNum, TAGS tag, bool include_mouse) const
+int InputManager::CheckNowMap(int padNum, TAGS tag, bool include_mouse, bool lock_cond) const
 {
 	if (!InputBoundCheck(padNum)) return false;
+
+	if (lockMap_[padNum].find(tag) != lockMap_[padNum].end() &&
+		lock_cond) return false;
 
 	auto it = inputMap_[padNum].find(tag);
 
@@ -161,9 +168,12 @@ int InputManager::CheckNowMap(int padNum, TAGS tag, bool include_mouse) const
 	return 0;
 }
 
-int InputManager::CheckPrevMap(int padNum, TAGS tag, bool include_mouse) const
+int InputManager::CheckPrevMap(int padNum, TAGS tag, bool include_mouse, bool lock_cond) const
 {
 	if (!InputBoundCheck(padNum)) return false;
+
+	if (lockMap_[padNum].find(tag) != lockMap_[padNum].end() &&
+		lock_cond) return false;
 
 	auto it = inputMap_[padNum].find(tag);
 
@@ -185,7 +195,7 @@ int InputManager::CheckPrevMap(int padNum, TAGS tag, bool include_mouse) const
 	return 0;
 }
 
-bool InputManager::CheckDownMap(int padNum, TAGS tag, bool include_mouse) const
+bool InputManager::CheckDownMap(int padNum, TAGS tag, bool include_mouse, bool lock_cond) const
 {
 	if (!InputBoundCheck(padNum)) return false;
 
@@ -193,14 +203,14 @@ bool InputManager::CheckDownMap(int padNum, TAGS tag, bool include_mouse) const
 
 	if (it != inputMap_[padNum].end())
 	{
-		return !CheckPrevMap(padNum, tag, include_mouse) &&
-			CheckNowMap(padNum, tag, include_mouse);
+		return !CheckPrevMap(padNum, tag, include_mouse, lock_cond) &&
+			CheckNowMap(padNum, tag, include_mouse, lock_cond);
 	}
 
 	return false;
 }
 
-bool InputManager::CheckUpMap(int padNum, TAGS tag, bool include_mouse) const
+bool InputManager::CheckUpMap(int padNum, TAGS tag, bool include_mouse, bool lock_cond) const
 {
 	if (!InputBoundCheck(padNum)) return false;
 
@@ -208,8 +218,8 @@ bool InputManager::CheckUpMap(int padNum, TAGS tag, bool include_mouse) const
 
 	if (it != inputMap_[padNum].end())
 	{
-		return CheckPrevMap(padNum, tag, include_mouse) &&
-			!CheckNowMap(padNum, tag, include_mouse);
+		return CheckPrevMap(padNum, tag, include_mouse, lock_cond) &&
+			!CheckNowMap(padNum, tag, include_mouse, lock_cond);
 	}
 
 	return false;
@@ -336,6 +346,14 @@ bool InputManager::IsExistPad(int pad_num) const
 {
 	// 0～9：接続あり、-1：接続なし
 	return gamepads_.at(pad_num)->GetPadTypeNumber() >= 0;
+}
+
+void InputManager::LockMap(int padNum, TAGS tag, UNLOCK unlock_cond)
+{
+	if (lockMap_[padNum].find(tag) != lockMap_[padNum].end())
+		return;
+
+	lockMap_[padNum].emplace(tag, unlock_cond);
 }
 
 void InputManager::InitInputMap()
@@ -476,6 +494,40 @@ void InputManager::UpdatePad()
 	for (int i = PAD_NUM_MIN; i < gamepads_.size(); ++i)
 	{
 		gamepads_[i]->Update();
+	}
+}
+
+void InputManager::UpdateMapLock()
+{
+	// マップロック解除処理
+	for (int i = 0; i < lockMap_.size(); ++i)
+	{
+		auto& pad = lockMap_[i];
+
+		for (auto it = pad.begin(); it != pad.end(); )
+		{
+			auto& [map, cond] = (*it);
+
+			switch (cond)
+			{
+			case UNLOCK::DOWN:
+				if (InputManager::CheckDownMap(i, map, true, false))
+				{
+					it = pad.erase(it);
+					continue;
+				}
+				break;
+			case UNLOCK::UP:
+				if (InputManager::CheckUpMap(i, map, true, false))
+				{
+					it = pad.erase(it);
+					continue;
+				}
+				break;
+			}
+
+			++it;
+		}
 	}
 }
 

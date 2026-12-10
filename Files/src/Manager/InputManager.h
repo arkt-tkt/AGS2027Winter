@@ -69,8 +69,15 @@ public:
 		END
 	};
 
+	enum class UNLOCK
+	{
+		DOWN,
+		UP,
+		MAX
+	};
+
 	using KEY_STATE_ARRAY = std::array<char, 256ULL>;
-	// 該当なしの0番 + Dxライブラリの8ボタン + マウスホイール上下 = 11スロット
+	// 欠番 + Dxライブラリの8ボタン + マウスホイール上下 = 11スロット
 	using MOUSE_STATE_ARRAY = std::array<int, 11ULL>;
 
 	using PAD_MAP_ARRAY = std::array<Gamepad::PAD_INPUT, 2ULL>;
@@ -99,18 +106,21 @@ public:
 	void ReplaceKeyMap(int padNum, TAGS tag, KEY_MAP_ARRAY replace);
 	void ReplaceKeyMap(int padNum, TAGS tag, int replace, size_t index);
 
-	int CheckNowMap(int padNum, TAGS tag, bool include_mouse = true) const;
-	int CheckPrevMap(int padNum, TAGS tag, bool include_mouse = true) const;
-	bool CheckDownMap(int padNum, TAGS tag, bool include_mouse = true) const;
-	bool CheckUpMap(int padNum, TAGS tag, bool include_mouse = true) const;
+	int CheckNowMap(int padNum, TAGS tag, bool include_mouse = true, bool lock_cond = true) const;
+	int CheckPrevMap(int padNum, TAGS tag, bool include_mouse = true, bool lock_cond = true) const;
+	bool CheckDownMap(int padNum, TAGS tag, bool include_mouse = true, bool lock_cond = true) const;
+	bool CheckUpMap(int padNum, TAGS tag, bool include_mouse = true, bool lock_cond = true) const;
 
 	bool CheckNowKey(int DxLib_KEYcode) const;
 	bool CheckPrevKey(int DxLib_KEYcode) const;
 	bool CheckDownKey(int DxLib_KEYcode) const;
 	bool CheckUpKey(int DxLib_KEYcode) const;
 
+	// マウスポインタの座標を取得
 	Vector2 GetMousePos() const;
+	// マウスポインタの移動距離を取得 ※マウスロック中専用
 	Vector2 GetMouseMoveLength() const;
+	// マウスポインタが移動したかどうか
 	bool IsMouseMoved() const;
 
 	bool CheckNowMouse(int mouse_button_num) const;
@@ -125,6 +135,8 @@ public:
 
 	// 指定した番号のゲームパッドの接続状態を返す
 	bool IsExistPad(int pad_num) const;
+	// 指定されたタグのマップで入力取得を一時停止、unlock_condの条件を満たすと自動的に解除
+	void LockMap(int padNum, TAGS tag, UNLOCK unlock_cond);
 
 private:
 	static constexpr int KEYBOARD_NUM = 0; // キーボード入力を割り当てる番号（添字）
@@ -135,6 +147,8 @@ private:
 
 	std::vector<std::map<TAGS, INPUT_MAP>> inputMap_; // タグと入力マップの対応表
 	std::vector<std::unique_ptr<Gamepad>> gamepads_; // Gamepad クラスのポインタ配列
+
+	std::vector<std::map<TAGS, UNLOCK>> lockMap_;
 
 	KEY_STATE_ARRAY nowKey_; // 現在のキー情報
 	KEY_STATE_ARRAY prevKey_; // 直前のキー情報
@@ -152,6 +166,7 @@ private:
 	void UpdateKey(); // キーボード更新
 	void UpdateMouse(); // マウス更新
 	void UpdatePad(); // ジョイパッド更新
+	void UpdateMapLock(); // ジョイパッド更新
 	
 	bool InputBoundCheck(int padNum) const;
 
