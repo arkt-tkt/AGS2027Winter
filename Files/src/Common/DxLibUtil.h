@@ -73,7 +73,7 @@ namespace DxLibUtil
 
 	COLOR_F UInt2ColorF(const unsigned int& color_code);
 
-	void DrawStringToCenterPos(int x, int y, const char* string, unsigned int color, int handleId = -1);
+	void DrawStringC(int x, int y, const char* string, unsigned int color, int handleId = -1);
 };
 
 using namespace DxLibUtil;

@@ -1,5 +1,6 @@
 #pragma once
 #include <algorithm>
+#include <cassert>
 #include <cmath>
 #include <concepts>
 #include <map>
@@ -36,7 +37,7 @@ namespace MathUtil
 	// std::lerp(a, b, t) ※C++20で追加
 	// 二点 a と b の間を、時間 t で線形補間 (linear interpolate) する。
 
-	// 以下の2つの関数定義文は同じ動作をする、下の定義文はC++20以降でのみ動作する
+	// 以下の2つの関数定義文は同じ動作をする、ただし下の定義文はC++20以降でのみ動作する
 	//template<std::floating_point _Ty> _Ty Func(_Ty vars);
 	//auto Func(_Ty auto vars);
 
@@ -46,16 +47,10 @@ namespace MathUtil
 	{
 		static_assert(std::is_arithmetic<T>::value);
 
-#ifndef _HAS_CXX17
-		if (low > high)
-		{
-			T temp = high;
-			high = low;
-			low = temp;
-		}
+		if (low > high) std::swap(low, high);
 
 		return (std::min)((std::max)(v, low), high);
-#else
+#if false
 		return std::clamp(v, low, high);
 #endif
 	}
@@ -66,7 +61,7 @@ namespace MathUtil
 	{
 		static_assert(std::is_floating_point<T>::value);
 
-		return Clamp(x, 0.0f, 1.0f);
+		return Clamp(x, T(0.0), T(1.0));
 	}
 
 	// 線形保管 (C++20未満のバージョンでも実行可能)
@@ -76,22 +71,23 @@ namespace MathUtil
 		static_assert(std::is_arithmetic<T>::value);
 		static_assert(std::is_floating_point<fp>::value);
 
-#ifndef _HAS_CXX20
-		return a + (T)((b - a) * t);
-#else
+		return a + T((b - a) * t);
+#if false
 		return std::lerp(a, b, t);
 #endif
 	}
 
 	// エルミート補間
-	template<typename T, typename fp>
-	T SmoothStep(T min, T max, fp x)
+	template<typename T>
+	T SmoothStep(T a, T b, T t)
 	{
 		static_assert(std::is_floating_point<T>::value);
-		static_assert(std::is_floating_point<fp>::value);
 
-		T t = Saturate((x - min) / (max - min));
-		return t * t * (3.0f - (2.0f * t));
+		// 0除算の防止
+		if (a == b) return (t < a) ? T(0) : T(1);
+
+		T x = Saturate((t - a) / (b - a));
+		return x * x * (T(3) - T(2) * x);
 	}
 
 	// 弧度を0～360に収める
@@ -161,7 +157,7 @@ namespace MathUtil
 	{
 		static_assert(std::is_floating_point<T>::value);
 
-		return static_cast<int>(std::floor(n));
+		return int(std::floor(n));
 	}
 	// 少数部を切り上げ
 	template<typename T>
@@ -169,7 +165,7 @@ namespace MathUtil
 	{
 		static_assert(std::is_floating_point<T>::value);
 
-		return static_cast<int>(std::ceil(n));
+		return int(std::ceil(n));
 	}
 
 	// 少数部のみを返す (符号付き)

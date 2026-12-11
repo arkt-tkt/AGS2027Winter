@@ -282,6 +282,14 @@ void ItemManager::_LoadValue()
 		if (data.contains(keyName))
 			item.aimDown = data[keyName].get<float>();
 
+		keyName = "DrawTime";
+		if (data.contains(keyName))
+			item.drawTime = data[keyName].get<float>();
+
+		keyName = "Loudness";
+		if (data.contains(keyName))
+			item.loudness = data[keyName].get<float>();
+
 		keyName = "Script";
 		if (data.contains(keyName))
 		{

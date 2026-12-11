@@ -129,7 +129,7 @@ void ProjectileManager::CreateDamagePopUp(const Position3& pos, float damage)
 	{
 		int handle = MakeScreen(int(DAMAGE_RENDER_SIZE.x), int(DAMAGE_RENDER_SIZE.y), TRUE);
 		SetDrawScreen(handle);
-		DrawStringToCenterPos(int(DAMAGE_RENDER_SIZE.x / 2), int(DAMAGE_RENDER_SIZE.y / 2),
+		DrawStringC(int(DAMAGE_RENDER_SIZE.x / 2), int(DAMAGE_RENDER_SIZE.y / 2),
 			std::to_string(cell.damage).c_str(), 0xffffffu,
 			ResourceManager::GetInstance().Load(ResourceManager::SRC::FONT_GAME).handleId_);
 

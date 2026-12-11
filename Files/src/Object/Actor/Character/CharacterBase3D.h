@@ -54,6 +54,8 @@ public:
 
 	void Draw() override;
 
+	//
+	const std::unique_ptr<AnimationController>& GetAnimControl() const { return animation_; }
 	// 生存フラグを取得
 	virtual const bool& IsAlive() const { return isAlive_; }
 	// ダッシュ状態を取得

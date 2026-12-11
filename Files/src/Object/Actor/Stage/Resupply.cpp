@@ -33,7 +33,7 @@ void Resupply::DrawUI()
 
 	auto col = activeTimer_ > 0.0f ? 0x808080u : 0xffffffu;
 
-	DrawStringToCenterPos(MathUtil::Round(scPos.x), MathUtil::Round(scPos.y), "R", col, font);
+	DrawStringC(MathUtil::Round(scPos.x), MathUtil::Round(scPos.y), "R", col, font);
 }
 
 void Resupply::Activate()

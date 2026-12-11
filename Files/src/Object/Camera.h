@@ -29,12 +29,16 @@ public:
 	void Reset();
 
 	void Update();
+
 	// カメラおよび3D機能のセットアップ(SetDrawScreen関数使用後は呼び出し必須)
 	void BeforeDraw();
 
 #ifdef _DEBUG
 	void DebugDraw(); // デバッグ用
 #endif
+
+	// カメラの回転を計算して適用
+	void CalcCameraRotation();
 
 	void AddAwayCollider(std::weak_ptr<Collider3D> col);
 	void AddAwayColliders(std::vector<std::shared_ptr<Collider3D>> cols);
@@ -52,13 +56,14 @@ public:
 	void SwitchFollowMode();
 	// MODE::FOLLOW_xxのカメラ座標X軸を反転
 	void SwitchCameraSide() { isReverseX_ = !isReverseX_; }
-	//
+
+	const std::pair<float, float> GetZoom() const {
+		return { zoomRatio_, zoomLerpRatio_ }; }
 	void GetZoom(float& mult, float& lerp) const {
 		mult = zoomRatio_; lerp = zoomLerpRatio_; }
-	//
 	void SetZoom(float mult = 1.0f, float lerp = 0.0f) {
 		zoomRatio_ = mult; zoomLerpRatio_ = lerp; }
-	//
+
 	void SetNearFar(float c_near = CAMERA_NEAR_RANGE, float c_far = CAMERA_FAR_RANGE);
 	// 移動速度による追加FOV値を得る
 	float GetSpeedFOV() const { return speedFOV_ / SPEED_FOV_MULT; }
@@ -72,6 +77,7 @@ public:
 	const Vector3& GetTargetPosition() const { return targetPos_; }
 	Vector3 GetTargetVector() const { return (targetPos_ - pos_).Normalized(); }
 	const Vector3& GetAngles() const { return angles_; }
+	Vector3 GetUpVector() const { return CameraQuaternion() * Vector3(0, 1, 0); }
 	const MODE& GetCameraMode() const { return mode_; }
 
 	void StartShake(float intensity, float duration);

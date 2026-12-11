@@ -65,27 +65,12 @@ void Camera::Update()
 
 	mouseCamControl_ = !InputManager::GetInstance().GetMouseVisibility();
 
-	if (!SceneManager::GetInstance().IsPause()) switch (mode_)
-	{
-	case MODE::FIXED:
-		UpdateFixed(); break;
-	case MODE::FOLLOW_TP:
-		UpdateFollowTP(); break;
-	case MODE::FOLLOW_FP:
-		UpdateFollowFP(); break;
-	}
-
 	UpdateAngles();
 
 	shakeTimer_ -= SceneManager::GetInstance().GetDeltaTime();
 	if (shakeTimer_ < 0.0f) shakeTimer_ = 0.0f;
 
-	if (mode_ == MODE::FOLLOW_TP)
-	{
-		CollisionStage();
-	}
-
-	CollisionPlayer();
+	CalcCameraRotation();
 }
 
 void Camera::BeforeDraw()
@@ -93,23 +78,7 @@ void Camera::BeforeDraw()
 	// 描画の際は必ず直前に呼び出しておく
 	UpdateDxLibCamera();
 
-	Vector3 finalPos = pos_;
-	Vector3 finalTarget = targetPos_;
-
-	// 画面の揺れを計算して反映させる
-	ShakeScreen(finalPos, finalTarget);
-
-	// 反動を考慮して上ベクトルを曲げる四元数
-	Quaternion qRot = CameraQuaternion();
-
-	// カメラの設定(位置と注視点による制御)
-	SetCameraPositionAndTargetAndUpVec(
-		Vec3ToVEC(finalPos), Vec3ToVEC(finalTarget), Vec3ToVEC(qRot * Vector3(0, 1, 0)));
-
-	auto front = (finalTarget - finalPos).Normalized();
-
-	AudioManager::GetInstance().Set3DListenerPos(
-			finalPos, front, Vector3(0, 1, 0));
+	CalcCameraRotation();
 
 	// カメラの座標と回転を適用した後、Effekseerとの同期を行う
 	Effekseer_Sync3DSetting();
@@ -140,6 +109,41 @@ void Camera::DebugDraw()
 	}
 }
 #endif
+
+void Camera::CalcCameraRotation()
+{
+	switch (mode_)
+	{
+	case MODE::FIXED:
+		UpdateFixed(); break;
+	case MODE::FOLLOW_TP:
+		UpdateFollowTP(); break;
+	case MODE::FOLLOW_FP:
+		UpdateFollowFP(); break;
+	}
+
+	if (mode_ == MODE::FOLLOW_TP) CollisionStage();
+
+	Vector3 finalPos = pos_;
+	Vector3 finalTarget = targetPos_;
+
+	// 画面の揺れを計算して反映させる
+	ShakeScreen(finalPos, finalTarget);
+
+	// 反動を考慮して上ベクトルを曲げる四元数
+	Quaternion qRot = CameraQuaternion();
+
+	// カメラの設定(位置と注視点による制御)
+	SetCameraPositionAndTargetAndUpVec(
+		Vec3ToVEC(finalPos), Vec3ToVEC(finalTarget), Vec3ToVEC(qRot * Vector3(0, 1, 0)));
+
+	auto front = (finalTarget - finalPos).Normalized();
+
+	AudioManager::GetInstance().Set3DListenerPos(
+		finalPos, front, Vector3(0, 1, 0));
+
+	CollisionPlayer();
+}
 
 void Camera::AddAwayCollider(std::weak_ptr<Collider3D> col)
 {
@@ -310,11 +314,9 @@ void Camera::UpdateFollowFP()
 
 	Quaternion qRot = CameraQuaternion();
 
-	auto fPos = followTarget_->position;
-
 	auto fNeckPos = MV1GetFramePosition(followTarget_->modelId, 6);
 	auto fNeckMatrix = MV1GetFrameLocalWorldMatrix(followTarget_->modelId, 6);
-	fPos = VECToVec3(VAdd(fNeckPos, VTransformSR(Vec3ToVEC(HEAD_LOCAL_POS), fNeckMatrix)));
+	auto fPos = VECToVec3(VAdd(fNeckPos, VTransformSR(Vec3ToVEC(HEAD_LOCAL_POS), fNeckMatrix)));
 
 	targetPos_ = fPos + qRot * Position3(0, 0, 500);
 

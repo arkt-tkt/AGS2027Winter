@@ -43,7 +43,7 @@ void CapturePoint::DrawUI()
 
 	auto col = activeTimer_ > 0.0f ? COLOR_ACTIVE : COLOR_STANDBY;
 
-	DrawStringToCenterPos(MathUtil::Round(scPos.x), MathUtil::Round(scPos.y),
+	DrawStringC(MathUtil::Round(scPos.x), MathUtil::Round(scPos.y),
 		CP_IDENTIFIER[INDEX], col, font);
 }
 

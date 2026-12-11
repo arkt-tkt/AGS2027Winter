@@ -146,7 +146,7 @@ void PauseLayer::_DrawStandard()
     DrawOverlay(DIM_ALPHA);
     DrawWindow(WINDOW_MARGIN, Application::RESOLUTION - WINDOW_MARGIN);
 
-    DrawStringToCenterPos(Application::RESOLUTION_WIDTH / 2, 200,
+    DrawStringC(Application::RESOLUTION_WIDTH / 2, 200,
         "ポーズメニュー", 0xffffffu, sysFId);
 
     for (auto& button : buttons_)

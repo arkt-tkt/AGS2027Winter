@@ -55,7 +55,9 @@ void ResourceManager::Init()
 
 	// ‰æ‘œ
 	res = std::make_unique<RES>(RES_T::IMAGE, "RingT.png");
-	resourcesMap_.emplace(SRC::IMAGE_RING, std::move(res));
+	resourcesMap_.emplace(SRC::IMAGE_RING_T, std::move(res));
+	res = std::make_unique<RES>(RES_T::IMAGE, "RingN.png");
+	resourcesMap_.emplace(SRC::IMAGE_RING_N, std::move(res));
 
 	// ƒ‚ƒfƒ‹
 	res = std::make_unique<RES>(RES_T::MODEL, "Stage/fruzer-city/city.mv1");
@@ -87,6 +89,8 @@ void ResourceManager::Init()
 	resourcesMap_.emplace(SRC::ANIME_PL_RF_IDLE, std::move(res));
 	res = std::make_unique<RES>(RES_T::MODEL, "Chara/Animation/rifle/Rifle Idle.mv1");
 	resourcesMap_.emplace(SRC::ANIME_PL_RF_DOWN, std::move(res));
+	res = std::make_unique<RES>(RES_T::MODEL, "Chara/Animation/rifle/Rifle Pull Out.mv1");
+	resourcesMap_.emplace(SRC::ANIME_PL_DRAW_WEAPON, std::move(res));
 
 	res = std::make_unique<RES>(RES_T::MODEL, "Chara/Animation/walking.mv1");
 	resourcesMap_.emplace(SRC::ANIME_PL_RF_WALK_F, std::move(res));
@@ -216,6 +220,9 @@ void ResourceManager::Init()
 	resourcesMap_.emplace(SRC::MODEL_WEAP_MG_M249, std::move(res));
 	res = std::make_unique<RES>(RES_T::MODEL, "Weapon/mg-3-low-poly/MG3.mv1");
 	resourcesMap_.emplace(SRC::MODEL_WEAP_MG_MG3, std::move(res));
+	res = std::make_unique<RES>(RES_T::MODEL, "Weapon/low-poly-g17/G17.mv1");
+	resourcesMap_.emplace(SRC::MODEL_WEAP_HG_G17, std::move(res));
+
 	res = std::make_unique<RES>(RES_T::MODEL, "Weapon/syringe-gun/syringe_gun_low.mv1");
 	resourcesMap_.emplace(SRC::MODEL_AUXI_SHOT, std::move(res));
 }

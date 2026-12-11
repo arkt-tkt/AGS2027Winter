@@ -2,6 +2,7 @@
 	"Enem_Rusher": {
 		"Model": 0,
 		"Scale": 0.4,
+		"Level": 0.0,
 		"Bounty": 12,
 		"HP": 150.0,
 		"Regen": 0.0,
@@ -13,6 +14,7 @@
 	"Enem_Armorer": {
 		"Model": 1,
 		"Scale": 0.4,
+		"Level": 0.2,
 		"Bounty": 28,
 		"HP": 350.0,
 		"Regen": 0.0,
@@ -24,17 +26,19 @@
 	"Enem_Sprinter": {
 		"Model": 0,
 		"Scale": [ 0.38, 0.46, 0.38 ],
+		"Level": 0.8,
 		"Bounty": 10,
 		"HP": 75.0,
 		"Regen": 0.0,
 		"Armor": 0.0,
 		"Damage": 10.0,
-		"AttackSpeed": 1.0,
+		"AttackSpeed": 1.2,
 		"Movement": 276.0
 	},
 	"Enem_Puncher": {
 		"Model": 2,
 		"Scale": 0.4,
+		"Level": 1.2,
 		"Bounty": 36,
 		"HP": 225.0,
 		"Regen": 0.0,

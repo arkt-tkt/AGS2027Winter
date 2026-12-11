@@ -9,7 +9,7 @@ struct Polygon3D
 	void Draw();
 
 	Position3 pos_;
-	Position3 size_ = { 10, 10, 0 };
+	Position3 size_ = { 8, 8, 0 };
 	Vector3 rot_;
 	int handle_ = -1;
 

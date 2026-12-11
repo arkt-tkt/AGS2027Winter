@@ -63,6 +63,8 @@ public:
 
 	// 指定アニメーションを停止
 	void Stop(ResourceManager::SRC res, int anim_index);
+	// 指定アニメーションを強制停止
+	void ForceStop(ResourceManager::SRC res, int anim_index);
 	// 全アニメーションを停止
 	void StopAll();
 

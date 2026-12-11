@@ -32,7 +32,7 @@ void Vendor::DrawUI()
 
 	if (!MathUtil::Within(scPos.z, 0.0f, 1.0f)) return;
 
-	DrawStringToCenterPos(MathUtil::Round(scPos.x), MathUtil::Round(scPos.y), "V", 0xffffffu, font);
+	DrawStringC(MathUtil::Round(scPos.x), MathUtil::Round(scPos.y), "V", 0xffffffu, font);
 }
 
 void Vendor::Activate()

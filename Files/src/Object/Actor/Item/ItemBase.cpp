@@ -16,35 +16,16 @@ void ItemBase::Update()
 {
 	isActed_ = false;
 
-	// 座標
-	auto lPos = VScale(Vec3ToVEC(HAND_OFFSET), 0.4f);
-	auto oPos = MV1GetFramePosition(parent_.GetTransform().modelId, 35);
-	auto lwMat = MV1GetFrameLocalWorldMatrix(parent_.GetTransform().modelId, 35);
-	auto pos = VTransformSR(lPos, lwMat);
-	transform_.position = VECToVec3(VAdd(oPos, pos));
-
-	muzzlePos_ = transform_.position + Quaternion().Euler(transform_.rotation) * baseData_.muzzle;
-	muzzleFrontPos_ = transform_.position + Quaternion().Euler(transform_.rotation) * (baseData_.muzzle + Vector3(0, 0, 1));
-
-	sightPos_ = transform_.position + Quaternion().Euler(transform_.rotation) * baseData_.sight;
-
-	for (auto it = muzzleFlash_.begin(); it != muzzleFlash_.end(); )
-	{
-		if (IsEffekseer3DEffectPlaying(*it) == -1)
-		{
-			it = muzzleFlash_.erase(it);
-			continue;
-		}
-
-		SetPosPlayingEffekseer3DEffect(*it,
-			muzzlePos_.x, muzzlePos_.y, muzzlePos_.z);
-
-		++it;
-	}
-
 	if (parent_.GetHP() <= 0.0f) return;
 
 	auto dt = SceneManager::GetInstance().GetDeltaTime();
+
+	if (drawTimer_ > 0.0f)
+	{
+		drawTimer_ -= dt;
+
+		return;
+	}
 
 	if (shotTimer_ > 0.0f)
 	{
@@ -90,7 +71,7 @@ void ItemBase::Update()
 		}
 
 		auto& cat = baseData_.category;
-		bool flag = !(cat == 1 || cat == 2);
+		bool flag = !(cat == 1 || cat == 2 || cat == 5);
 		ActUpdate(flag);
 	}
 
@@ -99,7 +80,32 @@ void ItemBase::Update()
 
 void ItemBase::LateUpdate()
 {
+	// 座標
+	auto lPos = VScale(Vec3ToVEC(HAND_OFFSET), 0.4f);
+	auto oPos = MV1GetFramePosition(parent_.GetTransform().modelId, 35);
+	auto lwMat = MV1GetFrameLocalWorldMatrix(parent_.GetTransform().modelId, 35);
+	auto pos = VTransformSR(lPos, lwMat);
+	transform_.position = VECToVec3(VAdd(oPos, pos));
+
+	for (auto it = muzzleFlash_.begin(); it != muzzleFlash_.end(); )
+	{
+		if (IsEffekseer3DEffectPlaying(*it) == -1)
+		{
+			it = muzzleFlash_.erase(it);
+			continue;
+		}
+
+		SetPosPlayingEffekseer3DEffect(*it,
+			muzzlePos_.x, muzzlePos_.y, muzzlePos_.z);
+
+		++it;
+	}
+
 	TurnVisual();
+
+	muzzlePos_ = transform_.position + Quaternion().Euler(transform_.rotation) * baseData_.muzzle;
+	muzzleFrontPos_ = muzzlePos_ + Quaternion().Euler(transform_.rotation) * Vector3(0, 0, 1);
+	sightPos_ = transform_.position + Quaternion().Euler(transform_.rotation) * baseData_.sight;
 
 	transform_.Update();
 }
@@ -125,9 +131,9 @@ void ItemBase::Draw()
 	auto lwMat = MV1GetFrameLocalWorldMatrix(parent_.GetTransform().modelId, 35);
 
 	auto pos = VTransformSR(lPos, lwMat);
-	auto vx = VTransformSR(VAdd(lPos, VECTOR(40, 0, 0)), lwMat);
-	auto vy = VTransformSR(VAdd(lPos, VECTOR(0, 40, 0)), lwMat);
-	auto vz = VTransformSR(VAdd(lPos, VECTOR(0, 0, 40)), lwMat);
+	auto vx = VTransformSR(VAdd(lPos, VECTOR(60, 0, 0)), lwMat);
+	auto vy = VTransformSR(VAdd(lPos, VECTOR(0, 60, 0)), lwMat);
+	auto vz = VTransformSR(VAdd(lPos, VECTOR(0, 0, 60)), lwMat);
 
 	DrawLine3D(VAdd(oPos, pos), VAdd(oPos, vx), 0xff0000u);
 	DrawLine3D(VAdd(oPos, pos), VAdd(oPos, vy), 0xff00u);
@@ -147,7 +153,7 @@ void ItemBase::Main(int pad_num, InputManager::TAGS tag)
 
 	if (ins.CheckNowMap(pad_num, tag)) ret = shotReact;
 
-	if (shotTimer_ > 0.0f) return;
+	if (shotTimer_ > 0.0f || drawTimer_ > 0.0f) return;
 
 	if (reloadProg_ || ammoClip_ == 0 || muzzleLock_)
 	{
@@ -214,7 +220,7 @@ void ItemBase::Sub(int pad_num, InputManager::TAGS tag)
 	auto zoomPerSec = (baseData_.zoom - 1.0f) / baseData_.aimDown;
 
 	// ADS処理
-	if (baseData_.type == 0 && !reloadProg_ &&
+	if (baseData_.type == 0 && !reloadProg_ && drawTimer_ <= 0.0f &&
 		InputManager::GetInstance().CheckNowMap(pad_num, tag))
 	{
 		if (!parent_.GetSprintPower())
@@ -250,6 +256,8 @@ void ItemBase::Alt()
 
 void ItemBase::Reload(int pad_num, InputManager::TAGS tag)
 {
+	if (drawTimer_ > 0.0f) return;
+
 	if (InputManager::GetInstance().CheckNowMap(pad_num, tag))
 	{
 		if (ammoClip_ >= baseData_.clipSize + baseData_.chambering ||
@@ -295,7 +303,9 @@ void ItemBase::Switch()
 
 	muzzleFlash_.clear();
 
+	shotTimer_ = 0.0f;
 	reloadProg_ = 0.0f;
+	drawTimer_ = baseData_.drawTime;
 }
 
 float ItemBase::GetReloadProg() const
@@ -316,6 +326,8 @@ void ItemBase::InitParam()
 		baseData_.chambering;
 
 	ammoReserve_ = baseData_.reserve;
+
+	drawTimer_ = baseData_.drawTime;
 
 	_SetFiremodeLabel();
 }
@@ -374,15 +386,7 @@ void ItemBase::TurnVisual()
 	using namespace DxLibUtil;
 
 	// 一般的なmixamorigの35番は右手首
-	auto lPos = VScale(Vec3ToVEC(HAND_OFFSET), 0.4f);
-	auto oPos = MV1GetFramePosition(parent_.GetTransform().modelId, 35);
 	auto lwMat = MV1GetFrameLocalWorldMatrix(parent_.GetTransform().modelId, 35);
-	auto pos = VTransformSR(lPos, lwMat);
-	transform_.position = VECToVec3(VAdd(oPos, pos));
-
-	muzzlePos_ = transform_.position + Quaternion().Euler(transform_.rotation) * baseData_.muzzle;
-
-	sightPos_ = transform_.position + Quaternion().Euler(transform_.rotation) * baseData_.sight;
 
 	auto basePos = sightPos_;
 	Vector3 forwardA;
@@ -390,9 +394,8 @@ void ItemBase::TurnVisual()
 
 	float ratio = parent_.GetSprintPower();
 	if (baseData_.category == 1) ratio = 0.0f;
-	if (reloadProg_ || parent_.GetHP() <= 0.0f) ratio = 1.0f;
+	if (IsDrawing() || GetReloadProg() || parent_.GetHP() <= 0.0f) ratio = 1.0f;
 
-	//if (parent_.GetSprintPower() || reloadProg_ || parent_.GetHP() <= 0.0f)
 	{
 		// ※行列はジンバルロックか何かを起こしてそうだったので、
 		// 多少強引だがLookRotation関数で銃口の方向を向かせる
@@ -402,7 +405,7 @@ void ItemBase::TurnVisual()
 		forwardA = (basePos + VECToVec3(vec) - basePos).Normalized();
 		forwardA = AngleAxis(Vector3(0, 1, 0), 0.015 * MathUtil::PI) * forwardA;
 	}
-	//else
+
 	{
 		// 右手から注視点へのベクトルを取り、
 		// その方向に銃口を向ける
@@ -411,7 +414,7 @@ void ItemBase::TurnVisual()
 		forwardB = (lookPos - basePos).Normalized();
 	}
 
-	Quaternion qRotA = LookRotation(forwardA);
+	Quaternion qRotA = LookRotation(forwardA, scnMng_.GetCameraPtr().GetUpVector());
 	Quaternion qRotB = LookRotation(forwardB);
 	transform_.rotation = LerpRad(qRotB.ToEuler(), qRotA.ToEuler(), ratio);
 }

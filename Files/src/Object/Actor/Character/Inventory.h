@@ -34,6 +34,7 @@ public:
 
 	void RefillEquipped() { inv_[nowSlot_].second->Refill(); }
 	float GetReloadProg() { return inv_[nowSlot_].second->GetReloadProg(); }
+	bool IsDrawing() { return inv_[nowSlot_].second->IsDrawing(); }
 	bool IsActed() const { return isActed_; }
 
 	const InventoryMap& GetInventory() const { return inv_; }

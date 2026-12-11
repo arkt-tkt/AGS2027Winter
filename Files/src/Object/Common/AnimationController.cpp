@@ -386,6 +386,24 @@ void AnimationController::Stop(ResourceManager::SRC res, int anim_index)
 	}
 }
 
+void AnimationController::ForceStop(ResourceManager::SRC res, int anim_index)
+{
+	int id = ResourceManager::GetInstance().Load(res).handleId_;
+
+	for (auto it = playData_.begin(); it != playData_.end(); )
+	{
+		if ((*it)->resId == id &&
+			(*it)->animIndex == anim_index)
+		{
+			_Detach(it);
+
+			return;
+		}
+
+		++it;
+	}
+}
+
 void AnimationController::StopAll()
 {
 	for (auto it = playData_.begin(); it != playData_.end(); ++it)

@@ -282,10 +282,13 @@ COLOR_F DxLibUtil::UInt2ColorF(const unsigned int& color_code)
 	return COLOR_F(float(red) / 255.0f, float(green) / 255.0f, float(blue) / 255.0f, 1.0f);
 }
 
-void DxLibUtil::DrawStringToCenterPos(int x, int y, const char* string, unsigned int color, int handleId)
+void DxLibUtil::DrawStringC(int x, int y, const char* string, unsigned int color, int handleId)
 {
 	if (handleId == -1) handleId = GetDefaultFontHandle();
 
-	DrawStringToHandle(x - MathUtil::Round(GetFontSizeToHandle(handleId) * GetStringLength(string) * 0.5f), y,
+	int width = GetDrawStringWidthToHandle(string, -1, handleId);
+	int height = GetFontAscentToHandle(handleId) * 1.2f;
+
+	DrawStringToHandle(x - width / 2, y - height / 2,
 		string, color, handleId);
 }

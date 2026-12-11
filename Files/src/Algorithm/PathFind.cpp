@@ -41,7 +41,7 @@ void PathFind::DrawDebug()
 
 		if (!MathUtil::Within(scPos.z, 0.0f, 1.0f)) continue;
 
-		DrawStringToCenterPos(MathUtil::Round(scPos.x), MathUtil::Round(scPos.y),
+		DrawStringC(MathUtil::Round(scPos.x), MathUtil::Round(scPos.y),
 			std::to_string(node.first).c_str(), 0x00ff00u);
 	}
 }

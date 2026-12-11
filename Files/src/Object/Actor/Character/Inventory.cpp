@@ -17,9 +17,8 @@ Inventory::~Inventory()
 
 void Inventory::Init()
 {
-	Add(SLOT::SLOT_PRIMARY1, "Weap_Colt9mm");
-	Add(SLOT::SLOT_PRIMARY2, "Weap_M249");
-	Add(SLOT::SLOT_SECONDARY, "Weap_GL06");
+	Add(SLOT::SLOT_PRIMARY1, "Weap_SG553");
+	Add(SLOT::SLOT_SECONDARY, "Weap_Glock");
 	Add(SLOT::SLOT_AUXILIARY1, "Auxi_ShotHP");
 
 	Switch(SLOT::SLOT_PRIMARY1);
@@ -28,16 +27,10 @@ void Inventory::Init()
 
 void Inventory::Update()
 {
-	for (auto& [slot, item] : inv_)
-	{
-		if (inv_.find(slot) != inv_.end()) item.second->Update();
-	}
+	isActed_ = false;
 
 	if (player_->GetHP() > 0.0f)
 	{
-		SceneManager::GetInstance().GetCameraPtr().SetSightPosFP(
-			inv_[nowSlot_].second->GetSightPos());
-
 		const auto& INS = InputManager::GetInstance();
 		const int INPUT_NUM = player_->GetInputNumber();
 
@@ -56,6 +49,8 @@ void Inventory::Update()
 			}
 		}
 #endif
+		inv_[nowSlot_].second->Update();
+
 		if (player_->IsStop()) return;
 
 		if (INS.CheckDownMap(INPUT_NUM, InputManager::TAGS::WEAPON_SWITCH_F))
@@ -116,7 +111,13 @@ void Inventory::Update()
 
 void Inventory::LateUpdate()
 {
+	SceneManager::GetInstance().GetCameraPtr().
+		CalcCameraRotation();
+
 	inv_[nowSlot_].second->LateUpdate();
+
+	SceneManager::GetInstance().GetCameraPtr().
+		SetSightPosFP(inv_[nowSlot_].second->GetSightPos());
 }
 
 void Inventory::Draw()
@@ -158,6 +159,7 @@ void Inventory::Switch(SLOT slot)
 	if (inv_[slot].second->IsFiring()) return;
 
 	inv_[nowSlot_].second->Switch();
+	player_->GetAnimControl()->ForceStop(ResourceManager::SRC::ANIME_PL_DRAW_WEAPON, 0);
 
 	nowSlot_ = slot;
 }

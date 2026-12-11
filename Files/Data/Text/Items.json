@@ -6,7 +6,7 @@
 		"Scale": 0.036,
 		"Offset": [ 0.0, -1.0, 5.0 ],
 		"Muzzle": [ 0.0, 2.9, 20.5 ],
-		"Sight": [ 0.0, 5.2, -4.0 ],
+		"Sight": [ 0.0, 5.2, -3.0 ],
 		"Price": 200,
 		"Movement": 1.0,
 		"SprintTrans": 1.0,
@@ -26,6 +26,7 @@
 		"RecoilShake": [ 0.005, 0.01, 0.025 ],
 		"Zoom": 1.75,
 		"AimDown": 0.3,
+		"DrawTime": 0.5,
 		"Loudness": 2000.0
 	},
 	"Weap_QBZ95": {
@@ -54,6 +55,8 @@
 		"RecoilKick": [ -0.07, 0.0, 0.0 ],
 		"RecoilShake": [ 0.004, 0.016, 0.04 ],
 		"Zoom": 1.75,
+		"AimDown": 0.3,
+		"DrawTime": 0.5,
 		"Loudness": 2200.0
 	},
 	"Weap_MCX": {
@@ -82,6 +85,7 @@
 		"RecoilShake": [ 0.01, 0.014, 0.024 ],
 		"Zoom": 1.75,
 		"AimDown": 0.3,
+		"DrawTime": 0.5,
 		"Loudness": 1800.0
 	},
 	"Weap_Colt9mm": {
@@ -111,6 +115,7 @@
 		"RecoilShake": [ 0.004, 0.01, 0.006 ],
 		"Zoom": 1.75,
 		"AimDown": 0.3,
+		"DrawTime": 0.5,
 		"Loudness": 1600.0
 	},
 	"Weap_MP5K": {
@@ -140,6 +145,7 @@
 		"RecoilShake": [ 0.004, 0.008, 0.015 ],
 		"Zoom": 1.75,
 		"AimDown": 0.3,
+		"DrawTime": 0.5,
 		"Loudness": 1700.0
 	},
 	"Weap_GL06": {
@@ -168,7 +174,8 @@
 		"RecoilKick": [ -0.3, 0.0, 0.0 ],
 		"RecoilShake": [ 0.1, 0.2, 0.5 ],
 		"Zoom": 1.6,
-		"AimDown": 0.25,
+		"AimDown": 0.3,
+		"DrawTime": 0.5,
 		"Loudness": 1300.0
 	},
 	"Weap_Scout": {
@@ -198,6 +205,7 @@
 		"RecoilShake": [ 0.06, 0.1, 0.04 ],
 		"Zoom": 4.0,
 		"AimDown": 0.4,
+		"DrawTime": 0.5,
 		"Loudness": 2100.0
 	},
 	"Weap_GM6": {
@@ -227,6 +235,7 @@
 		"RecoilShake": [ 0.1, 0.16, 0.2 ],
 		"Zoom": 6.0,
 		"AimDown": 0.5,
+		"DrawTime": 0.5,
 		"Loudness": 3300.0
 	},
 	"Weap_M249": {
@@ -256,6 +265,7 @@
 		"RecoilShake": [ 0.001, 0.016, 0.036 ],
 		"Zoom": 2.0,
 		"AimDown": 0.5,
+		"DrawTime": 0.5,
 		"Loudness": 2300.0
 	},
 	"Weap_MG3": {
@@ -285,30 +295,41 @@
 		"RecoilShake": [ 0.001, 0.02, 0.05 ],
 		"Zoom": 2.0,
 		"AimDown": 0.5,
+		"DrawTime": 0.5,
 		"Loudness": 2400.0
 	},
 	"Weap_Glock": {
 		"Slot": "Secondary",
 		"Category": "HG",
+		"Model": 50,
+		"Scale": 0.43,
+		"Offset": [ 0.0, 1.0, 1.0 ],
+		"Muzzle": [ 0.0, 2.45, 6.0 ],
+		"Sight": [ 0.0, 3.1, -6.2 ],
 		"Price": 100,
 		"Movement": 1.07,
 		"OneHanded": true,
 		"FireMode": [ 1, 3 ],
 		"Chambering": 1,
-		"Damage": 30,
+		"Damage": 45,
 		"Penetration": 0,
 		"Shots": 1,
 		"ClipSize": 17,
-		"ReserveClip": 6,
-		"DispersionRad": 0.015,
-		"RPM": [ 400.0, 1000.0 ],
+		"ReserveClip": 8,
+		"DispersionRad": 0.02,
+		"RPM": [ 550.0, 1080.0 ],
 		"Velocity": 3500.0,
 		"ReloadTime": 1.9,
+		"RecoilKick": [ -0.045, 0.0, 0.0 ],
+		"RecoilShake": [ 0.0, 0.015, 0.01 ],
+		"Zoom": 1.5,
+		"AimDown": 0.2,
+		"DrawTime": 0.3,
 		"Loudness": 1600.0
 	},
 	"Auxi_ShotHP": {
 		"Slot": "Auxiliary",
-		"Model": 50,
+		"Model": 60,
 		"Scale": 0.004,
 		"Offset": [ 0.0, 2.5, 2.0 ],
 		"Price": 100,
@@ -321,7 +342,7 @@
 	},
 	"Batt_Standard": {
 		"Slot": "Battery",
-		"Model": 50,
+		"Model": 60,
 		"Price": 100,
 		"Movement": 1.12,
 		"OneHanded": true,

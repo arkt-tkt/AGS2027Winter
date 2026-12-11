@@ -269,9 +269,8 @@ void EnemyBase::TurnVisual()
 
 void EnemyBase::AttackPlayer()
 {
-	if ((enmMng_.GetPlayerPtr()->GetTransform().position - transform_.position).LengthSquare() <=
-		ATTACK_RANGE * ATTACK_RANGE &&
-		!animation_->IsPlaying(ResourceManager::SRC::ANIME_EN_PUNCH, 0))
+	if ((enmMng_.GetPlayerPtr()->GetTransform().position.XZ() - transform_.position.XZ()).LengthSquare() <=
+		ATTACK_RANGE * ATTACK_RANGE && !animation_->IsPlaying(ResourceManager::SRC::ANIME_EN_PUNCH, 0))
 	{
 		animation_->Play(ResourceManager::SRC::ANIME_EN_PUNCH, 0, false);
 

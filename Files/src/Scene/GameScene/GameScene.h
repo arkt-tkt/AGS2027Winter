@@ -16,7 +16,6 @@ public:
     void Draw() override;
     void DrawUI() override;
     bool Release() override;
-
     void ActivateVendorMenu();
 
 #ifdef _DEBUG
@@ -52,6 +51,8 @@ private:
     std::unique_ptr<PostEffect> gaussian_;
     std::unique_ptr<PostEffect> screenEffect_;
 
+    int uiScreen_;
+    int filteredRingNId_;
     int shadowStaticMap_;
     int shadowMap_;
 
@@ -60,11 +61,18 @@ private:
     float sigma_ = 0.0f;
     float spDmgTimer_ = 0.0f;
 
+    // UIån
+    double prevAmmo_;
+    double prevReserve_;
+
+    // Ç¢Ç∏ÇÍè¡Ç∑
     float surviveTime_ = 0.0f;
 
 #ifdef _DEBUG
     bool godMode_ = false;
 #endif
+
+    void Draw3DUI();
 
     void _StageProgress();
     void _PostEffect();

@@ -85,6 +85,16 @@ bool GameScene::Init()
     screenEffect_->AddConstantBuffer(VIGNETTE_COLOR);
     screenEffect_->AddConstantBuffer({ 0.0f, 1.0f, 0.0f, 0.75f });
 
+    // 画像系
+    int w, h;
+    GetGraphSize(ResourceManager::GetInstance().Load(ResourceManager::SRC::IMAGE_RING_N).handleId_,
+        &w, &h);
+    filteredRingNId_ = MakeGraph(w, h);
+    GraphFilterBlt(ResourceManager::GetInstance().Load(ResourceManager::SRC::IMAGE_RING_N).handleId_,
+        filteredRingNId_, DX_GRAPH_FILTER_HSB, 0, 0, 0, -0x60);
+    
+    uiScreen_ = MakeScreen(512, 512, TRUE);
+
     shadowStaticMap_ = MakeShadowMap(SHADOW_MAP_SIZE, SHADOW_MAP_SIZE);
     SetShadowMapDrawArea(shadowStaticMap_, VGet(-3000, -500, -3000), VGet(3000, 2000, 3000));
 
@@ -152,15 +162,23 @@ void GameScene::Update()
 
 void GameScene::LateUpdate()
 {
-    scnMng_.GetCameraPtr().Update();
+    scnMng_.GetCameraPtr().Update(); 
 
     EnemyManager::GetInstance().LateUpdate();
 
     player_->LateUpdate();
+
+    scnMng_.GetCameraPtr().CalcCameraRotation();
+
+    player_->GetInventoryPtr()->LateUpdate();
+
+    scnMng_.GetCameraPtr().CalcCameraRotation();
 }
 
 void GameScene::Draw()
 {
+    Draw3DUI();
+
     ShadowMap_DrawSetup(shadowMap_);
 
     stage_->Draw();
@@ -189,18 +207,6 @@ void GameScene::Draw()
 
     SetUseShadowMap(0, -1);
     SetUseShadowMap(1, -1);
-
-    auto& rot = scnMng_.GetCameraPtr().GetAngles();
-    uiPoly_.pos_ = scnMng_.GetCameraPtr().GetPosition() + 
-        Quaternion().EulerZXY(rot) * Vector3(0, 0, 20);
-    uiPoly_.rot_ = rot;
-    uiPoly_.rot_.x += 15.0f * MathUtil::PI_F / 180.0f;
-    uiPoly_.rot_.y -= 15.0f * MathUtil::PI_F / 180.0f;
-    uiPoly_.handle_ = ResourceManager::GetInstance().Load(ResourceManager::SRC::IMAGE_RING).handleId_;
-
-    SetUseLighting(FALSE);
-    uiPoly_.Draw();
-    SetUseLighting(TRUE);
 
 #ifdef _DEBUG
     if (godMode_) return;
@@ -257,29 +263,21 @@ void GameScene::DrawUI()
 
 	auto fId = ResourceManager::GetInstance().Load(ResourceManager::SRC::FONT_GAME).handleId_;
 
-    std::map<float, unsigned int> colorMap;
-    colorMap.emplace(0.0f, 0xff0000u);
-    colorMap.emplace(0.15f, 0xff0000u);
-    colorMap.emplace(0.35f, 0xff8000u);
-    colorMap.emplace(0.5f, 0xffff00u);
-    colorMap.emplace(0.8f, 0xffffffu);
-    colorMap.emplace(1.0f, 0xffffffu);
-    auto healthCol = LerpColorMap(colorMap,
-        MathUtil::Saturate(player_->GetHP() / CharacterBase3D::STATS_INIT.hp));
+    auto& cam = scnMng_.GetCameraPtr();
+    auto zoom = cam.GetZoom().first;
+    auto& rot = cam.GetAngles();
+    uiPoly_.pos_ = cam.GetPosition() + Quaternion().EulerZXY(rot) * (Vector3(-8 / zoom, -3 / zoom, 12));
+    uiPoly_.size_ = Vector3(7, 7, 0) / zoom;
+    uiPoly_.rot_ = rot;
+    uiPoly_.rot_.x += 15.0f * MathUtil::PI_F / 180.0f;
+    uiPoly_.rot_.y -= 15.0f * MathUtil::PI_F / 180.0f;
+    uiPoly_.rot_.z += 5.0f * MathUtil::PI_F / 180.0f;
+    uiPoly_.handle_ = uiScreen_;
 
-    DrawFormatStringToHandle(100, 700, 0xffffffu, fId, "HP");
-    DrawFormatStringToHandle(100, 700, healthCol, fId, "　　 %3d",
-        MathUtil::Round(player_->GetHP()));
-
-	auto ammo = player_->GetInventoryPtr()->GetAmmo();
-    DrawFormatStringToHandle(100, 800, 0xffffffu, fId, "%s\n%s - %3d/%3d",
-        player_->GetInventoryPtr()->GetData().name.c_str(),
-        player_->GetInventoryPtr()->GetFiremodeLabel().c_str(),
-        ammo.first, ammo.second);
-
-    DrawFormatStringToHandle(100, 900, 0xffffffu, fId, "空間安定度\n   %3d",
-        MathUtil::Round(stage_->GetSpStability()));
-
+    SetUseZBuffer3D(FALSE); SetUseLighting(FALSE);
+    uiPoly_.Draw();
+    SetUseZBuffer3D(TRUE); SetUseLighting(TRUE);
+    
     int x = 1320, y = 900, xp = 500;
     auto& interact = player_->GetInteractAll();
     for (auto& i : interact)
@@ -298,10 +296,12 @@ void GameScene::DrawUI()
 
 bool GameScene::Release()
 {
-	DeleteShadowMap(shadowMap_);
-
     DeleteGraph(effectScreen1Id_);
     DeleteGraph(effectScreen2Id_);
+
+    DeleteGraph(uiScreen_);
+    DeleteGraph(filteredRingNId_);
+	DeleteShadowMap(shadowMap_);
 
     AudioManager::GetInstance().Stop(ResourceManager::SRC::BGM_GAME);
 
@@ -322,6 +322,56 @@ bool GameScene::Release()
 void GameScene::ActivateVendorMenu()
 {
     if (buyMenu_) buyMenu_->Activate();
+}
+
+void GameScene::Draw3DUI()
+{
+    SetDrawScreen(uiScreen_);
+    ClearDrawScreen();
+
+    auto fId = ResourceManager::GetInstance().Load(ResourceManager::SRC::FONT_GAME).handleId_;
+
+    std::map<float, unsigned int> colorMap;
+    colorMap.emplace(0.0f, 0xff0000u);
+    colorMap.emplace(0.15f, 0xff0000u);
+    colorMap.emplace(0.35f, 0xff8000u);
+    colorMap.emplace(0.5f, 0xffff00u);
+    colorMap.emplace(0.8f, 0xffffffu);
+    colorMap.emplace(1.0f, 0xffffffu);
+    auto healthCol = LerpColorMap(colorMap,
+        MathUtil::Saturate(player_->GetHP() / CharacterBase3D::STATS_INIT.hp));
+
+    auto& iDat = player_->GetInventoryPtr()->GetData();
+    auto ammo = player_->GetInventoryPtr()->GetAmmo();
+
+    DrawFormatStringToHandle(100, 125, 0xffffffu, fId, "空間安定度\n%3d",
+        MathUtil::Round(stage_->GetSpStability()));
+
+    DrawFormatStringToHandle(100, 250, 0xffffffu, fId, "HP");
+    DrawFormatStringToHandle(100, 250, healthCol, fId, "　　 %3d",
+        MathUtil::Round(player_->GetHP()));
+    
+    auto width = GetDrawStringWidthToHandle(iDat.name.c_str(), -1, fId);
+    double scale = 312.0 / width;
+
+    DrawExtendStringToHandle(100, 360, scale, 1.0, iDat.name.c_str(),
+        0xffffffu, fId);
+    DrawFormatStringToHandle(100, 360 + 30, 0xffffffu, fId, "%s",
+        player_->GetInventoryPtr()->GetFiremodeLabel().c_str());
+
+    // リング部分
+    double nowAmmo = double(ammo.first - iDat.chambering) / iDat.clipSize;
+    prevAmmo_ = MathUtil::Lerp(prevAmmo_, nowAmmo, 0.14f);
+    DrawCircleGauge(256, 256, 100.0 * prevAmmo_,
+        ResourceManager::GetInstance().Load(ResourceManager::SRC::IMAGE_RING_T).handleId_);
+
+    nowAmmo = iDat.reserve == 0 ? 0 : double(ammo.second) / iDat.reserve;
+    prevReserve_ = MathUtil::Lerp(prevReserve_, nowAmmo, 0.14f);
+    DrawCircleGauge(256, 256, 100.0 * prevReserve_,
+        filteredRingNId_);
+
+    SetDrawScreen(Application::GetInstance().GetPreDrawScreen());
+    scnMng_.GetCameraPtr().BeforeDraw();
 }
 
 void GameScene::_StageProgress()

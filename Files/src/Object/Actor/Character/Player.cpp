@@ -127,8 +127,10 @@ void Player::InitAnim()
 	animation_ = std::make_unique<AnimationController>(transform_.modelId);
 	
 	animation_->AddFromOther(ResourceManager::SRC::ANIME_PL_RF_IDLE, 0, 30.0f);
-
+	
 	animation_->AddFromOther(ResourceManager::SRC::ANIME_PL_RF_DOWN, 0, 30.0f,
+		AnimationController::ARMS);
+	animation_->AddFromOther(ResourceManager::SRC::ANIME_PL_DRAW_WEAPON, 0, 30.0f,
 		AnimationController::ARMS);
 	animation_->AddFromOther(ResourceManager::SRC::ANIME_UN_DEATH, 0, 40.0f,
 		AnimationController::MASTER);
@@ -335,8 +337,6 @@ void Player::AnimationSwitch()
 	auto& ins = InputManager::GetInstance();
 	using tag = InputManager::TAGS;
 
-	auto pistol = inv_->GetData().oneHanded;
-
 	if (hp_ <= 0.0f)
 	{
 		animation_->Play(ResourceManager::SRC::ANIME_UN_DEATH, 0, false, 1.0f, 1.0f, false);
@@ -346,14 +346,20 @@ void Player::AnimationSwitch()
 		return;
 	}
 
-	if (inv_->GetReloadProg())
+	if (inv_->IsDrawing())
+	{
+		float animLen = inv_->GetData().drawTime;
+		float power = MathUtil::Lerp(0.6f, 0.3f, sprintStance_);
+		animation_->PlayInSeconds(ResourceManager::SRC::ANIME_PL_DRAW_WEAPON, 0, animLen, power);
+	}
+	else if (inv_->GetReloadProg())
 	{
 		float animLen = inv_->GetData().reloadTime;
 		animation_->PlayInSeconds(ResourceManager::SRC::ANIME_PL_RF_RELOAD, 0, animLen);
 	}
 	else
 	{
-		animation_->Stop(ResourceManager::SRC::ANIME_PL_RF_RELOAD, 0);
+		animation_->ForceStop(ResourceManager::SRC::ANIME_PL_RF_RELOAD, 0);
 	}
 
 	Vector3 dirs[] =
@@ -371,6 +377,16 @@ void Player::AnimationSwitch()
 	auto srcW = int(ResourceManager::SRC::ANIME_PL_RF_WALK_F);
 	auto srcR = int(ResourceManager::SRC::ANIME_PL_RF_RUN_F);
 
+	auto pistol = inv_->GetData().oneHanded;
+	if (pistol && !inv_->GetReloadProg())
+	{
+		animation_->Play(ResourceManager::SRC::ANIME_PL_HG_IDLE, 0);
+	}
+	else
+	{
+		animation_->Stop(ResourceManager::SRC::ANIME_PL_HG_IDLE, 0);
+	}
+
 	if (isLanding_)
 	{
 		animation_->Stop(ResourceManager::SRC::ANIME_PL_RF_JUMP, 0);
@@ -381,7 +397,8 @@ void Player::AnimationSwitch()
 
 		if (sprintStance_)
 		{
-			if (inv_->GetData().category != 1)
+			if (inv_->GetData().category != 1 ||
+				inv_->IsDrawing() || inv_->GetReloadProg())
 			{
 				animation_->Play(ResourceManager::SRC::ANIME_PL_RF_DOWN, 0, true, 0.32f * sprintStance_);
 			}
@@ -425,7 +442,7 @@ void Player::AnimationSwitch()
 
 		for (auto i = 0; i <= 7; ++i)
 		{
-			//animation_->Stop(ResourceManager::SRC(srcW + i), 0);
+			animation_->Stop(ResourceManager::SRC(srcW + i), 0);
 			animation_->Stop(ResourceManager::SRC(srcR + i), 0);
 		}
 	}
@@ -476,6 +493,4 @@ void Player::TurnVisual()
 
 		transform_.Update();
 	}
-
-	inv_->LateUpdate();
 }

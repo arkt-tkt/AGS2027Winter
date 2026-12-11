@@ -46,6 +46,8 @@ public:
 		Vector3 recoilShake = { 0.0f, 0.0f, 0.0f };
 		float zoom = 1.5f;
 		float aimDown = 0.2f;
+		float drawTime = 0.5f;
+		float loudness = 2000.0f;
 
 		int script = -1;
 	};
@@ -70,16 +72,17 @@ public:
 	const std::string& GetFiremodeLabel() const { return firemodeLabel_; }
 	const ItemData& GetData() const { return baseData_; }
 	const Vector3& GetSightPos() const { return sightPos_; }
-	bool IsFiring() const { return fireCount_ < fireCountTarget_; }
+	bool IsDrawing() const { return drawTimer_ > 0.0f; }
+	bool IsFiring() const { return shotTimer_ > 0.0f; }
 	const bool& IsActed() const { return isActed_; }
 	float GetReloadProg() const;
 
 protected:
-	static constexpr const char* FIREMODE_LABEL_AUTO = "オート";
-	static constexpr const char* FIREMODE_LABEL_AUTO_ALT = "オート+";
+	static constexpr const char* FIREMODE_LABEL_AUTO = "フルオート";
+	static constexpr const char* FIREMODE_LABEL_AUTO_ALT = "高速フルオート";
 	static constexpr const char* FIREMODE_LABEL_BURST = "点バースト";
-	static constexpr const char* FIREMODE_LABEL_SEMI = "セミ";
-	static constexpr Position3 HAND_OFFSET = { 3.5f, 22.5f, -12.0f };
+	static constexpr const char* FIREMODE_LABEL_SEMI = "セミオート";
+	static constexpr Position3 HAND_OFFSET = { 3.5f, 22.5f, -8.0f };
 
 	CharacterBase3D& parent_;
 
@@ -95,6 +98,7 @@ protected:
 	int ammoReserve_ = 0;
 	float shotTimer_ = 0.0f;
 	float reloadProg_ = 0.0f;
+	float drawTimer_ = 0.0f;
 	bool isActed_ = false;
 
 	bool muzzleLock_ = false;
