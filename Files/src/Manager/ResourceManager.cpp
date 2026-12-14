@@ -164,19 +164,28 @@ void ResourceManager::Init()
 	res = std::make_unique<RES>(RES_T::MUSIC, capPoint, 1.0f, true);
 	resourcesMap_.emplace(SRC::IGM_CP_ACTIVATE_4, std::move(res));
 
-
 	// 効果音
 	res = std::make_unique<RES>(RES_T::SE, "革靴で歩く.mp3", 1.0f, true);
 	resourcesMap_.emplace(SRC::SE_FOOTSTEP, std::move(res));
+	res = std::make_unique<RES>(RES_T::SE, "ゾンビの声3.mp3", 1.2f, false);
+	resourcesMap_.emplace(SRC::SE_ENEMY_GROWL, std::move(res));
+	res = std::make_unique<RES>(RES_T::SE, "衣擦れ2.mp3", 1.0f, false);
+	resourcesMap_.emplace(SRC::SE_DRAW_START, std::move(res));
+	res = std::make_unique<RES>(RES_T::SE, "拳銃をチャッと構える.mp3", 0.6f, false);
+	resourcesMap_.emplace(SRC::SE_DRAW_END, std::move(res));
 	res = std::make_unique<RES>(RES_T::SE, "カーソル移動2.mp3", 1.0f, false);
 	resourcesMap_.emplace(SRC::SE_SWITCH_FIREMODE, std::move(res));
 	res = std::make_unique<RES>(RES_T::SE, "決定ボタンを押す38.mp3", 1.2f, false);
 	resourcesMap_.emplace(SRC::SE_ATTACK_HIT, std::move(res));
 	res = std::make_unique<RES>(RES_T::SE, "狙撃銃のボルトアクション.mp3", 1.0f, false);
 	resourcesMap_.emplace(SRC::SE_BOLT_ACTION, std::move(res));
+	res = std::make_unique<RES>(RES_T::SE, "拳銃の弾切れ.mp3", 0.7f, false);
+	resourcesMap_.emplace(SRC::SE_AMMO_OUT, std::move(res));
+	res = std::make_unique<RES>(RES_T::SE, "拳銃を撃つ.mp3", 1.0f, false);
+	resourcesMap_.emplace(SRC::SE_FIRE_HG, std::move(res));
 	res = std::make_unique<RES>(RES_T::SE, "狙撃銃発射.mp3", 1.0f, false);
-	resourcesMap_.emplace(SRC::SE_FIRE_AR, std::move(res));
-
+	resourcesMap_.emplace(SRC::SE_FIRE_RF, std::move(res));
+	
 	// シェーダ
 	res = std::make_unique<RES>(RES_T::PIXEL_SHADER, "GaussianCustom.pso", 2u);
 	resourcesMap_.emplace(SRC::SHADER_GAUSS, std::move(res));

@@ -1,4 +1,5 @@
 #include <DxLib.h>
+#include "Common/DxLibUtil.h"
 #include "Manager/ResourceManager.h"
 #include "Scene/Button.h"
 #include "Setting.h"
@@ -18,7 +19,9 @@ void Setting::Draw()
 	auto fsid = ResourceManager::GetInstance().Load(ResourceManager::SRC::FONT_SYSTEM).handleId_;
 	auto fid = ResourceManager::GetInstance().Load(ResourceManager::SRC::FONT_GAME).handleId_;
 
-	DrawStringToHandle(400, 240, "ê›íË", 0xffffffu, fsid);
+	DrawStringC(Application::RESOLUTION_WIDTH / 2, 240, "ê›íË", 0xffffffu, fsid);
+	
+
 
 
 }

@@ -3,6 +3,7 @@
 #include <memory>
 #include <string>
 #include "../../Common/Geometry.h"
+#include "../../Manager/ItemManager.h"
 #include "../../Object/Actor/Item/ItemBase.h"
 #include "../../Object/Actor/Character/Inventory.h"
 #include "../Button.h"
@@ -48,6 +49,7 @@ private:
 	std::weak_ptr<Player> player_;
 
 	Inventory::SLOT buySlot_ = Inventory::SLOT::SLOT_PRIMARY1;
+	ItemManager::SLOT prevItemSlot_ = ItemManager::SLOT::PRIMARY;
 	ItemBase::ItemData slotData_;
 	
 	Button slotButton_;

@@ -15,11 +15,17 @@ void CharacterBase3D::Update()
 	damageTimer_ = (std::max)(damageTimer_ - dt, 0.0f);
 
 	// ñàïbHPâÒïú
-	if (hp_ > 0.0f)
+	if (GetHP() > 0.0f)
 	{
 		UpdateStatEffects();
 
 		hp_ = MathUtil::Clamp(hp_ + dt * (stats_.regen + stats_.heal), 0.0f, baseStats_.hp);
+
+		if (GetShield() <= 0.0f)
+		{
+			stats_.recharge -= baseStats_.recharge;
+		}
+		shield_ = MathUtil::Clamp(shield_ + dt * stats_.recharge, 0.0f, baseStats_.shield);
 
 		// à⁄ìÆ
 		{
@@ -45,7 +51,7 @@ void CharacterBase3D::Update()
 
 		CollisionGravity();
 
-		if (hp_ > 0.0f) CollisionProjectile();
+		if (GetHP() > 0.0f) CollisionProjectile();
 	}
 
 	// çXêV
@@ -77,18 +83,50 @@ void CharacterBase3D::Draw()
 #endif
 }
 
-void CharacterBase3D::CalcHP(float add)
+void CharacterBase3D::CalcDamage(float num, bool ignore_shield, bool ignore_hp)
 {
-	if (IsInvincible() && add < 0.0f)
-	{
-		return;
-	}
-	else if (add <= -1.0f)
-	{
-		damageTimer_ = DAMAGE_TIMER_MAX;
-	}
+	if (ignore_shield && ignore_hp) return;
 
-	hp_ = MathUtil::Clamp(hp_ + add, 0.0f, baseStats_.hp);
+	if (num > 0.0f)
+	{
+		if (IsInvincible()) return;
+
+		if (num >= 1.0f) damageTimer_ = DAMAGE_TIMER_MAX;
+
+		if (!ignore_shield && stats_.shield > 0.0f)
+		{
+			auto shieldRatio = shield_ / stats_.shield;
+			auto absorve = num * MathUtil::Lerp(SHIELD_ABSORVE_MIN, SHIELD_ABSORVE_MAX, shieldRatio);
+
+			hp_ = MathUtil::Clamp(hp_ - num + absorve, 0.0f, stats_.hp);
+			shield_ -= absorve;
+
+			if (shield_ < 0.0f)
+			{
+				hp_ = MathUtil::Clamp(hp_ + shield_, 0.0f, stats_.hp);
+				shield_ = 0.0f;
+			}
+		}
+		else if (ignore_hp)
+		{
+			shield_ = MathUtil::Clamp(shield_ - num, 0.0f, stats_.shield);
+		}
+		else
+		{
+			hp_ = MathUtil::Clamp(hp_ - num, 0.0f, stats_.hp);
+		}
+	}
+	else
+	{
+		stats_.hp -= num;
+
+		if (stats_.hp > baseStats_.hp)
+		{
+			stats_.shield = MathUtil::Clamp(stats_.shield + stats_.hp - baseStats_.hp, 0.0f, baseStats_.shield);
+
+			stats_.hp = baseStats_.hp;
+		}
+	}
 }
 
 void CharacterBase3D::GainStatEffect(int num)
@@ -138,7 +176,7 @@ void CharacterBase3D::UpdateStatEffects()
 		}
 
 		stats_.heal += tmp.healAdd;
-		stats_.shield += tmp.shieldAdd;
+		stats_.recharge += tmp.shieldAdd;
 	}
 }
 
@@ -390,7 +428,7 @@ void CharacterBase3D::CollisionProjectile()
 
 					auto finalDmg = p->GetData().damage * dMult;
 
-					CalcHP(-finalDmg);
+					CalcDamage(finalDmg);
 
 					ProjectileManager::GetInstance().CreateDamagePopUp(
 						VECToVec3(hits.Dim[0].Position[0]),

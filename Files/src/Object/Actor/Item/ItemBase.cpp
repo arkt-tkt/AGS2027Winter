@@ -4,7 +4,6 @@
 #include "../../../Manager/AudioManager.h"
 #include "../../../Manager/EnemyManager.h"
 #include "../../../Manager/ProjectileManager.h"
-#include "../../../Manager/ResourceManager.h"
 #include "../../../Manager/SceneManager.h"
 #include "../../../Utility/RNG.h"
 #include "../../../Application.h"
@@ -23,6 +22,13 @@ void ItemBase::Update()
 	if (drawTimer_ > 0.0f)
 	{
 		drawTimer_ -= dt;
+
+		if (drawTimer_ <= 0.0f)
+		{
+			drawTimer_ = 0.0f;
+
+			AudioManager::GetInstance().Play(ResourceManager::SRC::SE_DRAW_END);
+		}
 
 		return;
 	}
@@ -71,7 +77,7 @@ void ItemBase::Update()
 		}
 
 		auto& cat = baseData_.category;
-		bool flag = !(cat == 1 || cat == 2 || cat == 5);
+		bool flag = cat == 3 || cat == 4;
 		ActUpdate(flag);
 	}
 
@@ -155,9 +161,10 @@ void ItemBase::Main(int pad_num, InputManager::TAGS tag)
 
 	if (shotTimer_ > 0.0f || drawTimer_ > 0.0f) return;
 
-	if (reloadProg_ || ammoClip_ == 0 || muzzleLock_)
+	if (reloadProg_ || muzzleLock_)
 	{
 		fireCount_ = fireCountTarget_ = -1;
+
 		return;
 	}
 
@@ -165,7 +172,17 @@ void ItemBase::Main(int pad_num, InputManager::TAGS tag)
 	{
 		ret = shotReact;
 
-		if (pad_num != -1) ActUpdate(ret);
+		if (pad_num != -1)
+		{
+			return;
+		}
+		else if (ammoClip_ == 0)
+		{
+			fireCount_ = fireCountTarget_ = -1;
+
+			ActUpdate(ret);
+			return;
+		}
 
 		++fireCount_;
 	}
@@ -180,6 +197,19 @@ void ItemBase::Main(int pad_num, InputManager::TAGS tag)
 		}
 
 		ret = shotReact;
+
+		if (ammoClip_ == 0)
+		{
+			fireCount_ = fireCountTarget_ = -1;
+
+			if (ins.CheckDownMap(pad_num, tag))
+			{
+				AudioManager::GetInstance().Play(ResourceManager::SRC::SE_AMMO_OUT);
+			}
+
+			ActUpdate(ret);
+			return;
+		}
 
 		fireCountTarget_ = fireRound;
 		fireCount_ = fireRound > 0 ? 1 : -1;
@@ -197,13 +227,14 @@ void ItemBase::Main(int pad_num, InputManager::TAGS tag)
 	shotTimer_ += _FireRate();
 
 	// ”­ŽË
-	if (baseData_.type == 0)
+	switch (baseData_.type)
 	{
+	case 0:
 		_Shoot();
-	}
-	else
-	{
+		break;
+	default:
 		parent_.GainStatEffect(baseData_.script);
+		break;
 	}
 
 	ActUpdate(ret);
@@ -329,6 +360,9 @@ void ItemBase::InitParam()
 
 	drawTimer_ = baseData_.drawTime;
 
+	fireSoundSrc_ = baseData_.category == 1 || baseData_.category == 5 ?
+		ResourceManager::SRC::SE_FIRE_HG : ResourceManager::SRC::SE_FIRE_RF;
+
 	_SetFiremodeLabel();
 }
 
@@ -443,6 +477,8 @@ void ItemBase::_Shoot()
 
 	scnMng_.GetCameraPtr().Kick((baseData_.recoilKick + recShake) * kMult);
 
+	AudioManager::GetInstance().Play(fireSoundSrc_);
+
 	Vector3 dirBase = !parent_.GetSprintPower() ?
 		(scnMng_.GetCameraPtr().GetTargetPosition() - muzzlePos_).Normalized() : (muzzleFrontPos_ - muzzlePos_).Normalized();
 	Vector3 dir;
@@ -487,8 +523,6 @@ void ItemBase::_Shoot()
 
 		if (ProjectileManager::GetInstance().CreateProjectile(dat))
 		{
-			AudioManager::GetInstance().Play(ResourceManager::SRC::SE_FIRE_AR);
-
 			muzzleFlash_.emplace_back(
 				PlayEffekseer3DEffect(resMng_.Load(ResourceManager::SRC::EFFEKSEER_MUZZLE).handleId_));
 

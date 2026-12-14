@@ -4,6 +4,7 @@
 #include <vector>
 #include "../../../Common/Geometry.h"
 #include "../../../Manager/InputManager.h"
+#include "../../../Manager/ResourceManager.h"
 #include "../ActorBase3D.h"
 
 class CharacterBase3D;
@@ -94,6 +95,7 @@ protected:
 
 	std::list<int> muzzleFlash_;
 
+	ResourceManager::SRC fireSoundSrc_ = ResourceManager::SRC::NONE;
 	int ammoClip_ = 0;
 	int ammoReserve_ = 0;
 	float shotTimer_ = 0.0f;

@@ -1,3 +1,4 @@
+#include "../../../Manager/AudioManager.h"
 #include "../../../Manager/ItemManager.h"
 #include "../../../Manager/SceneManager.h"
 #include "../../../Object/Camera.h"
@@ -19,6 +20,7 @@ void Inventory::Init()
 {
 	Add(SLOT::SLOT_PRIMARY1, "Weap_SG553");
 	Add(SLOT::SLOT_SECONDARY, "Weap_Glock");
+	Add(SLOT::SLOT_BATTERY, "Batt_Standard");
 	Add(SLOT::SLOT_AUXILIARY1, "Auxi_ShotHP");
 
 	Switch(SLOT::SLOT_PRIMARY1);
@@ -160,6 +162,8 @@ void Inventory::Switch(SLOT slot)
 
 	inv_[nowSlot_].second->Switch();
 	player_->GetAnimControl()->ForceStop(ResourceManager::SRC::ANIME_PL_DRAW_WEAPON, 0);
+
+	AudioManager::GetInstance().Play(ResourceManager::SRC::SE_DRAW_START);
 
 	nowSlot_ = slot;
 }

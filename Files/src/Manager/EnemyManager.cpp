@@ -79,8 +79,18 @@ void EnemyManager::Spawn()
 	// とりあえず1種類を定期的に生成する
 	for (auto& cell : pool_)
 	{
-		if (cell == nullptr || !cell->IsAlive())
+		if (!cell->IsAlive())
 		{
+			cell->Release();
+			cell->baseStats_ = data_[ret];
+			cell->Init();
+			for (auto& col : awayColliders_) cell->AddAwayCollider(col);
+			active_.push_back(cell.get());
+			return;
+		}
+		else if (cell == nullptr)
+		{
+			// ここに来た場合、何かしらの異常動作を起こしているため要観察
 			cell = std::make_unique<EnemyBase>(this);
 			cell->baseStats_ = data_[ret];
 			cell->Init();
@@ -151,6 +161,9 @@ void EnemyManager::_LoadValue()
 		keyName = "Regen";
 		if (data.contains(keyName))
 			stats.regen = data[keyName].get<float>();
+
+		stats.shield = 0.0f;
+		stats.recharge = 0.0f;
 
 		keyName = "Armor";
 		if (data.contains(keyName))

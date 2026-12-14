@@ -41,6 +41,8 @@ private:
         (unsigned int)(VIGNETTE_COLOR.z * 255);
     static constexpr unsigned int VIGNETTE_COLOR_DAMAGE_UINT = 0x600000u;
 
+    static constexpr Vector3 UI3D_ROT = {
+        15 * MathUtil::PI_F / 180.0f, -15 * MathUtil::PI_F / 180.0f, 5 * MathUtil::PI_F / 180.0f };
     static constexpr int SHADOW_MAP_SIZE = 512 * 32;
 
     std::shared_ptr<Player> player_;
@@ -51,7 +53,6 @@ private:
     std::unique_ptr<PostEffect> gaussian_;
     std::unique_ptr<PostEffect> screenEffect_;
 
-    int uiScreen_;
     int filteredRingNId_;
     int shadowStaticMap_;
     int shadowMap_;
@@ -72,7 +73,7 @@ private:
     bool godMode_ = false;
 #endif
 
-    void Draw3DUI();
+    void DrawUI3D();
 
     void _StageProgress();
     void _PostEffect();

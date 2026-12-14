@@ -14,10 +14,10 @@ public:
 		int bounty = 0;
 
 		float hp = 100;
-		float regen = 1.0f; // HP自然回復量
+		float regen = 0.5f; // HP自然回復量
 		float heal = 0; // HP回復量
-		float shield = 0;
-		float recharge = 0.0f;
+		float shield = 100;
+		float recharge = 1.0f;
 		float armor = 0; // 装甲値(敵専用)
 		float damage = 5; // 攻撃力(敵専用)
 		float attackSpeed = 1.0f;
@@ -64,12 +64,18 @@ public:
 	const bool& IsStop() const { return stop_; }
 	// 移動禁止フラグを設定
 	void SetStop(bool stop) { stop_ = stop; }
+
 	// HPを取得
 	float GetHP() const { return hp_; }
 	// 最大HPを取得
-	float GetMaxHP() const { return baseStats_.hp; }
-	// HPを計算
-	virtual void CalcHP(float add);
+	float GetMaxHP() const { return stats_.hp; }
+	// シールド値を取得
+	float GetShield() const { return shield_; }
+	// 最大シールド値を取得
+	float GetMaxShield() const { return stats_.shield; }
+
+	// ダメージを計算
+	virtual void CalcDamage(float num, bool ignore_shield = false, bool ignore_hp = false);
 	// ダメージタイマを取得
 	float GetDamageTimer() const { return damageTimer_; }
 	// 無敵状態を取得
@@ -82,6 +88,11 @@ public:
 	std::map<int, float> GetStatEffectMap() { return statEffects_; }
 
 protected:
+	// シールドのダメージ吸収率(0付近)
+	static constexpr float SHIELD_ABSORVE_MIN = 0.4f;
+	// シールドのダメージ吸収率(最大値)
+	static constexpr float SHIELD_ABSORVE_MAX = 0.667f;
+
 	// アニメータ
 	std::unique_ptr<AnimationController> animation_;
 	// 地面用線分コライダ
@@ -102,6 +113,8 @@ protected:
 
 	// 現在のHP
 	float hp_ = 100.0f;
+	// 現在のシールド
+	float shield_ = 100.0f;
 	// ダメージを受けると作動するタイマ
 	float damageTimer_ = 0.0f;
 

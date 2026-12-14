@@ -99,19 +99,16 @@ void CapturePoint::Move()
 					INTERACT_TIME, "発電機を起動");
 			}
 		}
+		else
+		{
+			pl->DeleteInteract(srcI);
+		}
 	}
 	else
 	{
 		AudioManager::GetInstance().Play3D(srcS, transform_.position);
 
 		pl->DeleteInteract(srcI);
-	}
-
-	if (activeTimer_ > 0.0f)
-	{
-	}
-	else
-	{
 	}
 
 	// 本移動

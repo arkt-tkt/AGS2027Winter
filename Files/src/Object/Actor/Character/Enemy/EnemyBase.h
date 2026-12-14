@@ -25,6 +25,8 @@ private:
 	static constexpr float ATTACK_RANGE = TARGET_NEAR * 1.25f;
 	static constexpr float ATTACK_HIT_RADIUS = 12.5f;
 
+	static constexpr float GROWL_COOLTIME = 1.75f;
+
 	// マネージャ
 	EnemyManager& enmMng_;
 
@@ -43,6 +45,8 @@ private:
 	unsigned int lastNode_ = (unsigned int)(-1);
 	// 攻撃が当たる状態
 	bool isCanHit_ = false;
+	// 唸り声を上げるクールタイム
+	float growlCT_ = 0.0f;
 
 	void InitParam() override;
 	void InitModel() override;

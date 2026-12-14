@@ -76,12 +76,12 @@ public:
 private:
 	static constexpr float POWER_ADJUST_PER_SECOND = 6.0f;
 
-	int modelId_;
+	int modelId_ = -1;
 
-	int rootFrameIdx_;
-	int upperFrameIdx_;
-	std::pair<int, int> armFrameIdx_;
-	std::pair<int, int> legFrameIdx_;
+	int rootFrameIdx_ = -1;
+	int upperFrameIdx_ = -1;
+	std::pair<int, int> armFrameIdx_ = { -1, -1 };
+	std::pair<int, int> legFrameIdx_ = { -1, -1 };
 
 	std::vector<Animation> animData_;
 	std::vector<Animation*> playData_;

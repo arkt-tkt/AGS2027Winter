@@ -1,6 +1,7 @@
 #include "../../../../Algorithm/PathFind.h"
 #include "../../../../Common/DxLibUtil.h"
 #include "../../../../Common/MathUtil.h"
+#include "../../../../Manager/AudioManager.h"
 #include "../../../../Manager/EnemyManager.h"
 #include "../../../../Manager/SceneManager.h"
 #include "../../../../Utility/RNG.h"
@@ -13,7 +14,7 @@ EnemyBase::EnemyBase(EnemyManager* manager)
 	enmMng_(*manager)
 {
 	isAlive_ = false;
-	hp_ = 0.0f;
+	stats_.hp = 0.0f;
 }
 
 void EnemyBase::Draw()
@@ -89,15 +90,15 @@ void EnemyBase::InitModel()
 		std::make_shared<Collider3D>(
 			Collider3D::TYPE::COLLIDER,
 			Vector3(0, 24, 0),
-			Vector3(0, 24, 0) + Vector3(0, 36, 0) * baseStats_.scale.y,
-			8.0f * (baseStats_.scale.x + baseStats_.scale.z) / 2.0f));
+			Vector3(0, 24, 0) + Vector3(0, 36, 0) * baseStats_.scale.y / 0.4f,
+			8.0f * (baseStats_.scale.x + baseStats_.scale.z) / 2.0f / 0.4f));
 
 	colliders_.emplace_back(
 		std::make_shared<Collider3D>(
 			Collider3D::TYPE::ENEMY,
 			transform_.modelId));
 
-	lineCollider_ = { Vector3(0, -4, 0), Vector3(0, 68, 0) * baseStats_.scale.y };
+	lineCollider_ = { Vector3(0, -4, 0), Vector3(0, 68, 0) * baseStats_.scale.y / 0.4f };
 }
 
 void EnemyBase::InitAnim()
@@ -108,7 +109,7 @@ void EnemyBase::InitAnim()
 
 	animation_->AddFromOther(ResourceManager::SRC::ANIME_UN_DEATH, 0, 40.0f,
 		AnimationController::MASTER);
-	animation_->AddFromOther(ResourceManager::SRC::ANIME_EN_MOVE, 0, 30.0f * baseStats_.movement / 160.0f,
+	animation_->AddFromOther(ResourceManager::SRC::ANIME_EN_MOVE, 0, 30.0f * baseStats_.movement / 140.0f,
 		AnimationController::PARTS::FULL_BODY);
 	animation_->AddFromOther(ResourceManager::SRC::ANIME_EN_JUMP, 0, 30.0f,
 		AnimationController::PARTS::FULL_BODY);
@@ -139,7 +140,7 @@ void EnemyBase::Move()
 
 void EnemyBase::LateProc()
 {
-	if (hp_ <= 0.0f) return;
+	if (GetHP() <= 0.0f) return;
 
 	if (!stop_)
 	{
@@ -162,6 +163,8 @@ void EnemyBase::LateProc()
 
 		Vector2 moveDir;
 
+		growlCT_ = (std::max)(growlCT_ - scnMng_.GetDeltaTime(), 0.0f);
+
 		// ’ÇÕ‚¨‚æ‚ÑŒo˜H’Tõ
 		if (chasing_)
 		{
@@ -175,6 +178,17 @@ void EnemyBase::LateProc()
 
 			// ’Ç‚Á‚©‚¯‘ÎÛ‚ÌÀ•W‚ðŠo‚¦‚Ä‚¨‚­
 			chasePos_ = playerPos;
+
+			auto growl = Application::GetInstance().GetRNGPointer().GetRandUInt(
+				MathUtil::Round(1000 * 60 * scnMng_.GetDeltaTime()));
+
+			if (growl < 19u && growlCT_ <= 0.0f)
+			{
+				AudioManager::GetInstance().Play3D(ResourceManager::SRC::SE_ENEMY_GROWL,
+					transform_.position, 750.0f);
+
+				growlCT_ = GROWL_COOLTIME;
+			}
 		}
 		else
 		{
@@ -217,7 +231,7 @@ void EnemyBase::LateProc()
 
 void EnemyBase::AnimationSwitch()
 {
-	if (hp_ <= 0.0f)
+	if (GetHP() <= 0.0f)
 	{
 		animation_->Play(ResourceManager::SRC::ANIME_UN_DEATH, 0, false, 1.0f, 1.0f, false);
 
@@ -292,7 +306,7 @@ void EnemyBase::AttackPlayer()
 
 			if (hit.HitNum)
 			{
-				enmMng_.GetPlayerPtr()->CalcHP(-baseStats_.damage);
+				enmMng_.GetPlayerPtr()->CalcDamage(baseStats_.damage);
 
 				isCanHit_ = false;
 

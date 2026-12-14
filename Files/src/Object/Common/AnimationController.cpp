@@ -36,10 +36,8 @@ void AnimationController::Update()
 {
 	auto dt = SceneManager::GetInstance().GetDeltaTime();
 
-	using namespace std;
-
 	PARTS upperLv = FULL_BODY, armLv = FULL_BODY, lowerLv = FULL_BODY;
-	map<PARTS, pair<float, vector<AnimationController::Animation*>>>
+	std::map<PARTS, std::pair<float, std::vector<AnimationController::Animation*>>>
 		upperArr, armArr, lowerArr;
 
 	// ※現状、速度は二の次でアニメーションのブレンドと遷移に全能力を注いで制作しています
@@ -406,9 +404,9 @@ void AnimationController::ForceStop(ResourceManager::SRC res, int anim_index)
 
 void AnimationController::StopAll()
 {
-	for (auto it = playData_.begin(); it != playData_.end(); ++it)
+	for (auto it = playData_.begin(); it != playData_.end(); )
 	{
-		_Stop(it);
+		it = _Detach(it);
 	}
 }
 

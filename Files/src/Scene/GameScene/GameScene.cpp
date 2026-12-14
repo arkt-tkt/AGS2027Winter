@@ -48,6 +48,8 @@ bool GameScene::Init()
     player_->GetInventoryPtr()->Init();
 
     buyMenu_ = std::make_unique<BuyMenu>(player_);
+    
+    uiPoly_.handle_ = MakeScreen(512, 512, TRUE);
 
     // 敵マネージャ
     EnemyManager::CreateInstance(this);
@@ -92,8 +94,6 @@ bool GameScene::Init()
     filteredRingNId_ = MakeGraph(w, h);
     GraphFilterBlt(ResourceManager::GetInstance().Load(ResourceManager::SRC::IMAGE_RING_N).handleId_,
         filteredRingNId_, DX_GRAPH_FILTER_HSB, 0, 0, 0, -0x60);
-    
-    uiScreen_ = MakeScreen(512, 512, TRUE);
 
     shadowStaticMap_ = MakeShadowMap(SHADOW_MAP_SIZE, SHADOW_MAP_SIZE);
     SetShadowMapDrawArea(shadowStaticMap_, VGet(-3000, -500, -3000), VGet(3000, 2000, 3000));
@@ -177,7 +177,7 @@ void GameScene::LateUpdate()
 
 void GameScene::Draw()
 {
-    Draw3DUI();
+    DrawUI3D();
 
     ShadowMap_DrawSetup(shadowMap_);
 
@@ -263,17 +263,6 @@ void GameScene::DrawUI()
 
 	auto fId = ResourceManager::GetInstance().Load(ResourceManager::SRC::FONT_GAME).handleId_;
 
-    auto& cam = scnMng_.GetCameraPtr();
-    auto zoom = cam.GetZoom().first;
-    auto& rot = cam.GetAngles();
-    uiPoly_.pos_ = cam.GetPosition() + Quaternion().EulerZXY(rot) * (Vector3(-8 / zoom, -3 / zoom, 12));
-    uiPoly_.size_ = Vector3(7, 7, 0) / zoom;
-    uiPoly_.rot_ = rot;
-    uiPoly_.rot_.x += 15.0f * MathUtil::PI_F / 180.0f;
-    uiPoly_.rot_.y -= 15.0f * MathUtil::PI_F / 180.0f;
-    uiPoly_.rot_.z += 5.0f * MathUtil::PI_F / 180.0f;
-    uiPoly_.handle_ = uiScreen_;
-
     SetUseZBuffer3D(FALSE); SetUseLighting(FALSE);
     uiPoly_.Draw();
     SetUseZBuffer3D(TRUE); SetUseLighting(TRUE);
@@ -299,7 +288,7 @@ bool GameScene::Release()
     DeleteGraph(effectScreen1Id_);
     DeleteGraph(effectScreen2Id_);
 
-    DeleteGraph(uiScreen_);
+    DeleteGraph(uiPoly_.handle_);
     DeleteGraph(filteredRingNId_);
 	DeleteShadowMap(shadowMap_);
 
@@ -324,12 +313,17 @@ void GameScene::ActivateVendorMenu()
     if (buyMenu_) buyMenu_->Activate();
 }
 
-void GameScene::Draw3DUI()
+void GameScene::DrawUI3D()
 {
-    SetDrawScreen(uiScreen_);
+    SetDrawScreen(uiPoly_.handle_);
     ClearDrawScreen();
 
+    SetDrawBlendMode(DX_BLENDMODE_ALPHA, 0xa0);
+    DrawCircleAA(256, 256, 256, 32, 0x101010u);
+    SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0x0);
+
     auto fId = ResourceManager::GetInstance().Load(ResourceManager::SRC::FONT_GAME).handleId_;
+    auto fSId = ResourceManager::GetInstance().Load(ResourceManager::SRC::FONT_SYSTEM).handleId_;
 
     std::map<float, unsigned int> colorMap;
     colorMap.emplace(0.0f, 0xff0000u);
@@ -341,23 +335,45 @@ void GameScene::Draw3DUI()
     auto healthCol = LerpColorMap(colorMap,
         MathUtil::Saturate(player_->GetHP() / CharacterBase3D::STATS_INIT.hp));
 
+    colorMap.clear();
+    colorMap.emplace(0.0f, 0x808080u);
+    colorMap.emplace(0.01f, 0xffc040u);
+    colorMap.emplace(0.5f, 0xc0ffffu);
+    colorMap.emplace(1.0f, 0x40ffffu);
+    auto shieldCol = LerpColorMap(colorMap,
+        MathUtil::Saturate(player_->GetShield() / CharacterBase3D::STATS_INIT.shield));
+
     auto& iDat = player_->GetInventoryPtr()->GetData();
     auto ammo = player_->GetInventoryPtr()->GetAmmo();
 
+    // タイマー
     DrawFormatStringToHandle(100, 125, 0xffffffu, fId, "空間安定度\n%3d",
         MathUtil::Round(stage_->GetSpStability()));
 
-    DrawFormatStringToHandle(100, 250, 0xffffffu, fId, "HP");
-    DrawFormatStringToHandle(100, 250, healthCol, fId, "　　 %3d",
-        MathUtil::Round(player_->GetHP()));
-    
-    auto width = GetDrawStringWidthToHandle(iDat.name.c_str(), -1, fId);
-    double scale = 312.0 / width;
+    // HP
+    auto plHp = MathUtil::Round(player_->GetHP());
+    DrawStringC(60, 256, "HP", 0xffffffu, fId);
+    DrawStringC(160, 256, std::to_string(plHp).c_str(), healthCol, fSId);
 
-    DrawExtendStringToHandle(100, 360, scale, 1.0, iDat.name.c_str(),
+    // シールド
+    auto plSl = MathUtil::Round(player_->GetShield());
+    DrawStringC(512 - 60, 256, "バリア", 0xffffffu, fId);
+    DrawStringC(512 - 160, 256, std::to_string(plSl).c_str(), shieldCol, fSId);
+    
+    // 武器
+    auto width = GetDrawStringWidthToHandle(iDat.name.c_str(), -1, fId);
+    if (width > 512 - 200)
+    {
+        double scale = 312.0 / width;
+        DrawExtendStringToHandle(100, 400, scale, 1.0, iDat.name.c_str(),
+            0xffffffu, fId);
+    }
+    else
+    {
+        DrawStringC(256, 414, iDat.name.c_str(), 0xffffffu, fId);
+    }
+    DrawStringC(256, 414 + 30, player_->GetInventoryPtr()->GetFiremodeLabel().c_str(),
         0xffffffu, fId);
-    DrawFormatStringToHandle(100, 360 + 30, 0xffffffu, fId, "%s",
-        player_->GetInventoryPtr()->GetFiremodeLabel().c_str());
 
     // リング部分
     double nowAmmo = double(ammo.first - iDat.chambering) / iDat.clipSize;
@@ -369,6 +385,13 @@ void GameScene::Draw3DUI()
     prevReserve_ = MathUtil::Lerp(prevReserve_, nowAmmo, 0.14f);
     DrawCircleGauge(256, 256, 100.0 * prevReserve_,
         filteredRingNId_);
+
+    auto& cam = scnMng_.GetCameraPtr();
+    auto zoom = cam.GetZoom().first;
+    auto& rot = cam.GetAngles();
+    uiPoly_.pos_ = cam.GetPosition() + Quaternion().EulerZXY(rot) * (Vector3(-8.5f / zoom, -3.5f / zoom, 12));
+    uiPoly_.size_ = Vector3(7, 7, 0) / zoom;
+    uiPoly_.rot_ = rot + UI3D_ROT;
 
     SetDrawScreen(Application::GetInstance().GetPreDrawScreen());
     scnMng_.GetCameraPtr().BeforeDraw();
@@ -385,7 +408,8 @@ void GameScene::_StageProgress()
         godMode_ = !godMode_;
     }
 
-    if (input.CheckDownKey(KEY_INPUT_P))
+    if (input.CheckNowKey(KEY_INPUT_LCONTROL) && input.CheckNowKey(KEY_INPUT_LSHIFT) &&
+        input.CheckDownKey(KEY_INPUT_P))
     {
         stage_->SetSpStability(14.0f);
     }
@@ -408,7 +432,7 @@ void GameScene::_StageProgress()
                 
                 auto spatialDmg = (SPATIAL_DAMAGE_START - stability) * SPATIAL_DAMAGE_MULT;
 
-                player_->CalcHP(-spatialDmg);
+                player_->CalcDamage(spatialDmg, true);
             }
         }
         else

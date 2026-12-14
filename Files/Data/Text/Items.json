@@ -340,9 +340,11 @@
 		"RPM": 60.0,
 		"Script": 0
 	},
-	"Batt_Standard": {
+	"Batt_Standard": {	
 		"Slot": "Battery",
 		"Model": 60,
+		"Scale": 0.004,
+		"Offset": [ 0.0, 2.5, 2.0 ],
 		"Price": 100,
 		"Movement": 1.12,
 		"OneHanded": true,

@@ -90,7 +90,7 @@ void Player::InitParam()
 	
 	invincible_ = 3.0f;
 
-	hp_ = baseStats_.hp;
+	stats_.hp = baseStats_.hp;
 }
 
 void Player::InitModel()
@@ -273,20 +273,12 @@ void Player::Move()
 	velocity_.x *= decaySpeed;
 	velocity_.z *= decaySpeed;
 
-	// 移動方向をカメラの向きに同期
-	if (moveDir_.XZ().LengthSquare() > 0.0f)
+	// 移動速度を加算、ただし移動速度上限に接触している場合は無効
+	if (velocity_.XZ().LengthSquare() < std::powf(maxSpd_, 2.0f) &&
+		moveDir_.XZ().LengthSquare() > 0.0f)
 	{
 		velocity_.x += moveSpeed.x;
 		velocity_.z += moveSpeed.z;
-	}
-
-	// 最大速度
-	if (velocity_.XZ().LengthSquare() > std::powf(maxSpd_, 2.0f))
-	{
-		float mult = (std::min)(maxSpd_ / velocity_.XZ().Length(), 1.0f);
-
-		velocity_.x *= mult;
-		velocity_.z *= mult;
 	}
 
 	auto fov = scnMng_.GetCameraPtr().GetSpeedFOV();
@@ -337,7 +329,7 @@ void Player::AnimationSwitch()
 	auto& ins = InputManager::GetInstance();
 	using tag = InputManager::TAGS;
 
-	if (hp_ <= 0.0f)
+	if (GetHP() <= 0.0f)
 	{
 		animation_->Play(ResourceManager::SRC::ANIME_UN_DEATH, 0, false, 1.0f, 1.0f, false);
 
@@ -461,7 +453,7 @@ void Player::LateProc()
 
 void Player::TurnVisual()
 {
-	if (hp_ > 0.0f)
+	if (GetHP() > 0.0f)
 	{
 		// キャラクターから注視点へのベクトル
 		auto toTarget = scnMng_.GetCameraPtr().GetTargetPosition() - transform_.position;

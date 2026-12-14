@@ -1,6 +1,5 @@
 #include <DxLib.h>
 #include "../../Manager/InputManager.h"
-#include "../../Manager/ItemManager.h"
 #include "../../Object/Actor/Character/Player.h"
 #include "../../Application.h"
 #include "BuyMenu.h"
@@ -64,7 +63,8 @@ void BuyMenu::Update()
 		{
 			player_.lock()->GetInventoryPtr()->Add(buySlot_, buyItemId_, true);
 
-			_Deactive();
+			buyItemId_.clear();
+			buyItemName_.clear();
 		}
 
 		if (cancelButton_.CheckHit(mPos))
@@ -122,7 +122,7 @@ void BuyMenu::Draw()
 	buyButton_.label = buyItemId_.empty() ? "アイテムを選択して下さい" : "購入";
 	buyButton_.Draw();
 
-	cancelButton_.label = "キャンセル";
+	cancelButton_.label = "閉じる";
 	cancelButton_.Draw();
 
 	lineupFrame_.Draw();
@@ -173,6 +173,13 @@ void BuyMenu::_ChangeSlot(Inventory::SLOT slot)
 		slotType = ItemManager::SLOT::AUXILIARY;
 		break;
 	}
+
+	if (prevItemSlot_ != slotType)
+	{
+		buyItemId_.clear();
+		buyItemName_.clear();
+	}
+	prevItemSlot_ = slotType;
 
 	auto font = ResourceManager::GetInstance().Load(ResourceManager::SRC::FONT_GAME).handleId_;
 	auto& items = ItemManager::GetInstance().GetSlotItemsData(slotType);
