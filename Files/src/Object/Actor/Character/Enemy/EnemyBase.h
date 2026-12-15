@@ -58,6 +58,7 @@ private:
 	void AnimationSwitch() override;
 
 	void CollisionMove() override;
+	void Dead() override;
 
 	void TurnVisual() override;
 

@@ -31,6 +31,7 @@ public:
 	int GetCaptureCount();
 	float GetSpStability() const { return stability_; }
 	void SetSpStability(float stability) { stability_ = stability; }
+	float GetSpStabChangeRate() const { return stabChanceRate_; }
 
 	void SetPlayerPtr(std::weak_ptr<Player> player) { player_ = player; }
 	Player* GetPlayerPtr() const { return player_.lock().get(); }
@@ -39,8 +40,8 @@ public:
 
 private:
 	static constexpr int CAPTURE_POINT_NUM = 5;
-	static constexpr float LOSS_STABILITY_PER_SECOND = -1.0f;
-	static constexpr float GAIN_STABILITY_PER_SECOND = -LOSS_STABILITY_PER_SECOND / 3.3f;
+	static constexpr float LOSS_STABILITY_PER_SECOND = -0.667f;
+	static constexpr float GAIN_STABILITY_PER_SECOND = 0.24f;
 	static constexpr float MAX_STABILITY = 100.0f;
 
 	static constexpr Vector3 CAPTURE_POINT_POS[CAPTURE_POINT_NUM] = 
@@ -62,5 +63,6 @@ private:
 	std::vector<std::shared_ptr<CapturePoint>> capturePoints_;
 
 	float stability_ = MAX_STABILITY;
+	float stabChanceRate_ = 0.0f;
 
 };

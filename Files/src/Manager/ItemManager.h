@@ -61,6 +61,11 @@ public:
 	{
 		"AR", "SMG", "SG", "SR", "MG", "HG", "Other"
 	};
+	static constexpr const char* CATEGORY_NAME_JP[] =
+	{
+		"アサルトライフル", "サブマシンガン", "ショットガン",
+		"スナイパーライフル", "マシンガン", "ハンドガン", "その他"
+	};
 
 	enum class SLOT : int
 	{
@@ -77,15 +82,15 @@ public:
 	};
 
 	void LoadItemData();
-	const std::map<std::string, ItemBase::ItemData>& GetItemsData() const { return data_; }
+	const std::map<int, ItemBase::ItemData>& GetItemsData() const { return data_; }
 	ItemBase::ItemData GetItemData(const std::string& name) const;
-	const std::map<std::string, ItemBase::ItemData*>& GetSlotItemsData(SLOT slot) const;
+	const std::map<int, ItemBase::ItemData*>& GetSlotItemsData(SLOT slot) const;
 
 	const CharacterBase3D::StatEffects& GetScriptData(int num) const;
 
 private:
-	std::map<std::string, ItemBase::ItemData> data_;
-	std::map<SLOT, std::map<std::string, ItemBase::ItemData*>> slotData_;
+	std::map<int, ItemBase::ItemData> data_;
+	std::map<SLOT, std::map<int, ItemBase::ItemData*>> slotData_;
 
 	// 効果スクリプト(添え字アクセス必須のため、listは禁止)
 	std::vector<CharacterBase3D::StatEffects> script_;

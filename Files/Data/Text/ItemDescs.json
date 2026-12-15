@@ -25,6 +25,7 @@
 	},
 	"Weap_Scout": {
 		"Name": "RE-CON 762",
+		"Category": "スナイパーライフル",
 		"Description": "軽量で取り回しの良いスカウト小銃。連射は効かない。"
 	},
 	"Weap_GM6": {
@@ -39,9 +40,17 @@
 		"Name": "T&A Madness DMG",
 		"Description": "汎用機関銃。射撃レートを調整可能。"
 	},
-	"Weap_Glock": {
+	"Weap_Glock17": {
 		"Name": "DX10 Sidearm",
 		"Description": "標準的なサイドアーム拳銃。"
+	},
+	"Weap_Glock18": {
+		"Name": "DX10-F 'Spray'",
+		"Description": "非正規改造品。弾丸をばら撒くマシンピストル。"
+	},
+	"Weap_M1911": {
+		"Name": "SPP-2035",
+		"Description": "ハイパワー拳銃。マガジンサイズはかなり小さい。"
 	},
 	"Auxi_ShotHP": {
 		"Name": "N3-A Regenerative Stim",

@@ -83,9 +83,19 @@ void CharacterBase3D::Draw()
 #endif
 }
 
+bool CharacterBase3D::ConsumeScore(int num)
+{
+	if (score_ < num) return false;
+
+	score_ -= num;
+	return true;
+}
+
 void CharacterBase3D::CalcDamage(float num, bool ignore_shield, bool ignore_hp)
 {
 	if (ignore_shield && ignore_hp) return;
+
+	auto pHp = hp_;
 
 	if (num > 0.0f)
 	{
@@ -126,6 +136,11 @@ void CharacterBase3D::CalcDamage(float num, bool ignore_shield, bool ignore_hp)
 
 			stats_.hp = baseStats_.hp;
 		}
+	}
+
+	if (pHp > 0.0f && hp_ <= 0.0f)
+	{
+		Dead();
 	}
 }
 
@@ -428,6 +443,9 @@ void CharacterBase3D::CollisionProjectile()
 
 					auto finalDmg = p->GetData().damage * dMult;
 
+					auto logDmg = finalDmg;
+					if (hp_ < finalDmg) logDmg -= hp_;
+					WriteHitLog(p->GetData().parent, logDmg);
 					CalcDamage(finalDmg);
 
 					ProjectileManager::GetInstance().CreateDamagePopUp(
@@ -447,9 +465,9 @@ void CharacterBase3D::CollisionProjectile()
 
 bool CharacterBase3D::CheckLOS(int away_model_id)
 {
-	// 頭(フレーム[5])同士で線を結べるかどうか
-	auto headPos = MV1GetFramePosition(transform_.modelId, 5);
-	auto awayHeadPos = MV1GetFramePosition(away_model_id, 5);
+	// 頭(フレーム[6])同士で線を結べるかどうか
+	auto headPos = MV1GetFramePosition(transform_.modelId, 6);
+	auto awayHeadPos = MV1GetFramePosition(away_model_id, 6);
 
 	for (const auto& c : awayColliders_)
 	{
@@ -468,4 +486,17 @@ bool CharacterBase3D::CheckLOS(int away_model_id)
 	}
 
 	return true;
+}
+
+void CharacterBase3D::WriteHitLog(CharacterBase3D* ptr, float dmg)
+{
+	auto it = hitLog_.find(ptr);
+
+	if (it == hitLog_.end())
+	{
+		hitLog_.emplace(ptr, dmg);
+		return;
+	}
+
+	(*it).second += dmg;
 }

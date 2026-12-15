@@ -266,6 +266,23 @@ void EnemyBase::CollisionMove()
 	hitWall_ = true;
 }
 
+void EnemyBase::Dead()
+{
+	float totalDmg = 0.0f;
+
+	for (auto& hitData : hitLog_)
+	{
+		totalDmg += hitData.second;
+	}
+
+	if (totalDmg == 0.0f) return;
+
+	for (auto& hitData : hitLog_)
+	{
+		hitData.first->AddScore(baseStats_.bounty * hitData.second / totalDmg);
+	}
+}
+
 void EnemyBase::TurnVisual()
 {
 	if (velocity_.XZ().LengthSquare() == 0.0f) return;

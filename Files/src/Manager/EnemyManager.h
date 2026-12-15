@@ -45,6 +45,8 @@ public:
 	void Spawn();
 	// サウンドイベントを発生、敵を誘導する
 	void TriggerSoundEvent(const Position3& pos, SOUND_EVENT event);
+	// サウンドイベントを発生、敵を誘導する
+	void TriggerSoundEvent(const Position3& pos, float range);
 
 	// 衝突判定を取る相手を追加
 	void AddAwayCollider(std::weak_ptr<Collider3D> col) { awayColliders_.push_back(col); }

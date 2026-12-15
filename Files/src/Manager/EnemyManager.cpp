@@ -1,3 +1,4 @@
+#include "../Object/Actor/Character/Player.h"
 #include "../Scene/GameScene/GameScene.h"
 #include "../Scene/SceneBase.h"
 #include "../Utility/RNG.h"
@@ -105,6 +106,17 @@ void EnemyManager::TriggerSoundEvent(const Position3& pos, SOUND_EVENT event)
 {
 	float range = static_cast<float>(event);
 
+	for (auto& cell : active_)
+	{
+		if ((cell->GetTransform().position - pos).LengthSquare() <= range * range)
+		{
+			cell->GetSoundPos(pos);
+		}
+	}
+}
+
+void EnemyManager::TriggerSoundEvent(const Position3& pos, float range)
+{
 	for (auto& cell : active_)
 	{
 		if ((cell->GetTransform().position - pos).LengthSquare() <= range * range)

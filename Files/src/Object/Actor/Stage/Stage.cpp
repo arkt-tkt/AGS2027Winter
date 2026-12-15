@@ -54,8 +54,8 @@ void Stage::Update()
 
 	vendor_->Update();
 
-	auto spStabChange = (LOSS_STABILITY_PER_SECOND + GAIN_STABILITY_PER_SECOND * GetCaptureCount()) * dt;
-	stability_ = MathUtil::Clamp(stability_ + spStabChange, 0.0f, MAX_STABILITY);
+	stabChanceRate_ = (LOSS_STABILITY_PER_SECOND + GAIN_STABILITY_PER_SECOND * GetCaptureCount()) * dt;
+	stability_ = MathUtil::Clamp(stability_ + stabChanceRate_, 0.0f, MAX_STABILITY);
 }
 
 void Stage::DrawStatic()

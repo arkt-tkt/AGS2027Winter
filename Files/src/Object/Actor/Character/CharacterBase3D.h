@@ -53,8 +53,8 @@ public:
 	void LateUpdate() override final;
 
 	void Draw() override;
-
-	//
+	
+	// アニメーションコントローラを取得
 	const std::unique_ptr<AnimationController>& GetAnimControl() const { return animation_; }
 	// 生存フラグを取得
 	virtual const bool& IsAlive() const { return isAlive_; }
@@ -74,14 +74,21 @@ public:
 	// 最大シールド値を取得
 	float GetMaxShield() const { return stats_.shield; }
 
+	// スコア加算
+	void AddScore(int num) { score_ += num; }
+	// スコア加算
+	bool ConsumeScore(int num);
+	// スコア取得
+	const int GetScore() const { return score_; }
+
 	// ダメージを計算
 	virtual void CalcDamage(float num, bool ignore_shield = false, bool ignore_hp = false);
+	// 死亡時真っ先に一度だけ走る処理
+	virtual void Dead() {}
 	// ダメージタイマを取得
 	float GetDamageTimer() const { return damageTimer_; }
 	// 無敵状態を取得
 	bool IsInvincible() const { return invincible_ < 0.0f; }
-	// スコアの値を取得
-	const int GetScoreValue() const { return scoreValue_; }
 	//
 	void GainStatEffect(int num);
 	//
@@ -97,6 +104,8 @@ protected:
 	std::unique_ptr<AnimationController> animation_;
 	// 地面用線分コライダ
 	std::pair<Vector3, Vector3> lineCollider_;
+	// 発射物のヒットログ(ほぼ敵専用)
+	std::map<CharacterBase3D*, float> hitLog_;
 
 	// 基礎ステータス
 	Stats baseStats_;
@@ -121,7 +130,7 @@ protected:
 	// 無敵状態タイマー
 	float invincible_ = 0.0f;
 	// スコア
-	int scoreValue_ = 0;
+	int score_ = 0;
 
 	// ローカル移動方向
 	Vector3 moveDir_;
@@ -149,11 +158,13 @@ protected:
 	// 発射物の衝突判定
 	void CollisionProjectile();
 
-	// 視線判定
-	bool CheckLOS(int away_model_id);
-
 	// Move関数直後に走る処理
 	virtual void AfterMove() {}
 	// その他下位クラスの処理
 	virtual void LateProc() {}
+
+	// 視線判定
+	bool CheckLOS(int away_model_id);
+	// ヒットログ書き込み
+	void WriteHitLog(CharacterBase3D* ptr, float dmg);
 };

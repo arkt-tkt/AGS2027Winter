@@ -85,7 +85,7 @@ public:
 private:
 	static constexpr float FOG_START_RANGE = 1333.0f;
 	static constexpr float FOG_END_RANGE = 2000.0f;
-	static constexpr int FOG_COLOR[3] = { 0x08, 0x00, 0x10 };
+	static constexpr int FOG_COLOR[3] = { 0x18, 0x00, 0x30 };
 
 	static constexpr float CAMERA_FOV = 70.0f * MathUtil::PI_F / 180.0f;
 	static constexpr float SPEED_FOV_MULT = 0.075f * MathUtil::PI_F / 180.0f;

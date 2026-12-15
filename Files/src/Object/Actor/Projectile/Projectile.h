@@ -19,6 +19,7 @@ public:
 		int penetration = 0;
 		float radius = 1.0f;
 		float gravity = 0.1f;
+		CharacterBase3D* parent = nullptr;
 	};
 
 	Projectile(ProjectileManager& mng);

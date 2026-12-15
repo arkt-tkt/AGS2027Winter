@@ -17,17 +17,15 @@ void ItemManager::LoadItemData()
 
 ItemBase::ItemData ItemManager::GetItemData(const std::string& name) const
 {
-	auto it = data_.find(name);
-
-	if (it != data_.end())
+	for (auto& [key, value] : data_)
 	{
-		return it->second;
+		if (value.key == name) return value;
 	}
 
 	return ItemBase::ItemData();
 }
 
-const std::map<std::string, ItemBase::ItemData*>&
+const std::map<int, ItemBase::ItemData*>&
 ItemManager::GetSlotItemsData(SLOT slot) const
 {
 	auto it = slotData_.find(slot);
@@ -37,7 +35,7 @@ ItemManager::GetSlotItemsData(SLOT slot) const
 		return it->second;
 	}
 
-	static const std::map<std::string, ItemBase::ItemData*> EMPTY_MAP;
+	static const std::map<int, ItemBase::ItemData*> EMPTY_MAP;
 	return EMPTY_MAP;
 }
 
@@ -76,7 +74,16 @@ void ItemManager::_LoadValue()
 	for (auto& [key, data] : rawData.items())
 	{
 		ItemBase::ItemData item;
-		int ci;
+		int id, ci;
+
+		std::string keyName = "ID";
+		if (data.contains(keyName))
+			id = data[keyName].get<int>();
+		else if (data.contains("Model"))
+			id = data["Model"].get<int>();
+		else continue;
+
+		item.key = key;
 
 		for (ci = 0; ci < _countof(TYPE_NAME); ++ci)
 		{
@@ -85,30 +92,7 @@ void ItemManager::_LoadValue()
 		if (ci == _countof(TYPE_NAME)) continue;
 		item.type = ci;
 
-		if (!data.contains("Slot")) continue;
-		auto slot = data["Slot"].get<std::string>();
-		for (ci = 0; ci < _countof(SLOT_NAME); ++ci)
-		{
-			if (slot.find(SLOT_NAME[ci]) != std::string::npos) break;
-		}
-		if (ci == _countof(SLOT_NAME)) continue;
-		item.slot = ci;
-
-		if (data.contains("Category"))
-		{
-			auto category = data["Category"].get<std::string>();
-			for (ci = 0; ci < _countof(CATEGORY_NAME) - 1; ++ci)
-			{
-				if (category.find(CATEGORY_NAME[ci]) != std::string::npos) break;
-			}
-			item.category = ci;
-		}
-		else
-		{
-			item.category = _countof(CATEGORY_NAME) - 1;
-		}
-
-		std::string keyName = "Model";
+		keyName = "Model";
 		if (data.contains(keyName))
 			item.model = data[keyName].get<int>();
 
@@ -175,6 +159,38 @@ void ItemManager::_LoadValue()
 				item.sight = data[keyName].get<float>();
 			}
 		}
+
+		keyName = "SoundEffect";
+		if (data.contains(keyName))
+			item.soundEffect = data[keyName].get<int>();
+
+		if (!data.contains("Slot")) continue;
+		auto slot = data["Slot"].get<std::string>();
+		for (ci = 0; ci < _countof(SLOT_NAME); ++ci)
+		{
+			if (slot.find(SLOT_NAME[ci]) != std::string::npos) break;
+		}
+		if (ci == _countof(SLOT_NAME)) continue;
+		item.slot = ci;
+
+		if (data.contains("Category"))
+		{
+			auto category = data["Category"].get<std::string>();
+			for (ci = 0; ci < _countof(CATEGORY_NAME) - 1; ++ci)
+			{
+				if (category.find(CATEGORY_NAME[ci]) != std::string::npos) break;
+			}
+			item.category = ci;
+		}
+		else
+		{
+			ci = _countof(CATEGORY_NAME) - 1;
+			item.category = ci;
+		}
+
+		keyName = "Dexterity";
+		if (data.contains(keyName))
+			item.dexterity = data[keyName].get<int>();
 
 		keyName = "Price";
 		if (data.contains(keyName))
@@ -301,9 +317,9 @@ void ItemManager::_LoadValue()
 			}
 		}
 
-		auto ins = data_.emplace(key, item);
+		auto [it, ok] = data_.emplace(id, item);
 
-		slotData_[(SLOT)item.slot].emplace(key, &ins.first->second);
+		slotData_[(SLOT)item.slot].emplace(id, &it->second);
 	}
 }
 
@@ -313,9 +329,9 @@ void ItemManager::_LoadDesc()
 
 	for (auto& [key, value] : data_)
 	{
-		if (rawData.contains(key.c_str()))
+		if (rawData.contains(value.key))
 		{
-			auto& data = rawData[key.c_str()];
+			auto& data = rawData[value.key];
 
 			if (data.contains("Name"))
 				value.name = Utility::UTF8toSJIS(
@@ -324,6 +340,8 @@ void ItemManager::_LoadDesc()
 			if (data.contains("Description"))
 				value.description = Utility::UTF8toSJIS(
 					data["Description"].get<std::string>());
+
+			value.viewCategory = CATEGORY_NAME_JP[value.category];
 		}
 	}
 }

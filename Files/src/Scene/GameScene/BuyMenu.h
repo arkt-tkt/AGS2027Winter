@@ -6,6 +6,7 @@
 #include "../../Manager/ItemManager.h"
 #include "../../Object/Actor/Item/ItemBase.h"
 #include "../../Object/Actor/Character/Inventory.h"
+#include "../../Application.h"
 #include "../Button.h"
 
 class Player;
@@ -31,20 +32,19 @@ private:
 		"ï‚èïëïîı 2",
 	};
 
-	static constexpr Vector2 TEXT_OFFSET = { 8, 8 };
-
-	static constexpr Vector2 INVENTORY_BUTTON_POS = { 300, 490 };
-	static constexpr Vector2 BASKET_BUTTON_POS = { 300, 590 };
-	static constexpr Vector2 BUY_BUTTON_POS = { 1620, 490 };
-	static constexpr Vector2 CANCEL_BUTTON_POS = { 1620, 590 };
-
 	static constexpr Vector2 STANDARD_BUTTON_SIZE = { 480, 100 };
+	static constexpr Vector2 INVENTORY_BUTTON_POS = { 1100, 120 };
+	static constexpr Vector2 BASKET_BUTTON_POS = { 1100, 220 };
+	static constexpr Vector2 BUY_BUTTON_POS = { 1580, 120 };
+	static constexpr Vector2 CANCEL_BUTTON_POS = { 1580, 220 };
 
-	static constexpr Vector2 LINEUP_BUTTON_OFFSET = { 1920 / 2, 110 };
-	static constexpr Vector2 LINEUP_BUTTON_SIZE = { 800, 180 };
+	static constexpr Vector2 LINEUP_FRAME_SIZE = { 580, 1080 };
+	static constexpr Vector2 LINEUP_FRAME_OFFSET = {
+		LINEUP_FRAME_SIZE.x / 2, Application::RESOLUTION_HEIGHT / 2 };
 
-	static constexpr Vector2 LINEUP_FRAME_OFFSET = { 1920 / 2, 1080 / 2 };
-	static constexpr Vector2 LINEUP_FRAME_SIZE = { 820, 1080 };
+	static constexpr Vector2 LINEUP_BUTTON_SIZE = { LINEUP_FRAME_SIZE.x - 20 * 2, 130 };
+	static constexpr Vector2 LINEUP_BUTTON_OFFSET = { LINEUP_FRAME_SIZE.x / 2, LINEUP_BUTTON_SIZE.y / 2 + 20 };
+
 
 	std::weak_ptr<Player> player_;
 

@@ -112,15 +112,6 @@ void GameScene::Update()
 {
     const auto& input = InputManager::GetInstance();
 
-    if (input.CheckDownMap(1, InputManager::TAGS::SYSTEM_PAUSE))
-    {
-        nextScene_ = SceneBase::SCENE::PAUSE;
-    }
-    else if (!player_->IsAlive())
-    {
-        nextScene_ = SceneBase::SCENE::END;
-    }
-
     _StageProgress();
 
     if (player_->GetHP() > 0.0f)
@@ -154,6 +145,15 @@ void GameScene::Update()
     player_->Update();
 
     buyMenu_->Update();
+
+    if (input.CheckDownMap(1, InputManager::TAGS::SYSTEM_PAUSE))
+    {
+        nextScene_ = SceneBase::SCENE::PAUSE;
+    }
+    else if (!player_->IsAlive())
+    {
+        nextScene_ = SceneBase::SCENE::END;
+    }
 
     UpdateEffekseer3D();
 
@@ -345,21 +345,51 @@ void GameScene::DrawUI3D()
 
     auto& iDat = player_->GetInventoryPtr()->GetData();
     auto ammo = player_->GetInventoryPtr()->GetAmmo();
-
-    // タイマー
-    DrawFormatStringToHandle(100, 125, 0xffffffu, fId, "空間安定度\n%3d",
-        MathUtil::Round(stage_->GetSpStability()));
+    int y = 200;
 
     // HP
     auto plHp = MathUtil::Round(player_->GetHP());
-    DrawStringC(60, 256, "HP", 0xffffffu, fId);
-    DrawStringC(160, 256, std::to_string(plHp).c_str(), healthCol, fSId);
+    DrawRotaGraph(60, y, 0.2, 0.0,
+        ResourceManager::GetInstance().Load(ResourceManager::SRC::IMAGE_HEALTH).handleId_, TRUE);
+    DrawStringC(160, y, std::to_string(plHp).c_str(), healthCol, fSId);
 
     // シールド
     auto plSl = MathUtil::Round(player_->GetShield());
-    DrawStringC(512 - 60, 256, "バリア", 0xffffffu, fId);
-    DrawStringC(512 - 160, 256, std::to_string(plSl).c_str(), shieldCol, fSId);
+    DrawRotaGraph(512 - 60, y, 0.2, 0.0,
+        ResourceManager::GetInstance().Load(ResourceManager::SRC::IMAGE_SHIELD).handleId_, TRUE);
+    DrawStringC(512 - 160, y, std::to_string(plSl).c_str(), shieldCol, fSId);
+
+    y = 280;
+    // クレジット
+    DrawRotaGraph(72, y, 0.14, 0.0,
+        ResourceManager::GetInstance().Load(ResourceManager::SRC::IMAGE_CREDIT).handleId_, TRUE);
+    DrawStringC(280, y,
+        ("$ " + std::to_string(player_->GetScore())).c_str(),
+        0xffffffu, fId);
+
+    y = 350;
+    // タイマー
+    DrawRotaGraph(72, y, 0.14, 0.0,
+        ResourceManager::GetInstance().Load(ResourceManager::SRC::IMAGE_BALANCE).handleId_, TRUE);
+
+    DrawStringC(172, y,
+        (std::to_string(MathUtil::Round(stage_->GetSpStability())) + "%").c_str(),
+        0xffffffu, fId);
+
+    auto strVal = std::to_string(stage_->GetSpStabChangeRate() / scnMng_.GetDeltaTime());
+    if (strVal.find("-") != std::string::npos)
+    {
+        strVal.resize(5);
+    }
+    else
+    {
+        strVal.resize(4);
+        strVal = "+" + strVal;
+    }
+    DrawStringC(512 - 172, y, ("(" + strVal + "%/秒)").c_str(), 0xffffffu, fId);
+
     
+
     // 武器
     auto width = GetDrawStringWidthToHandle(iDat.name.c_str(), -1, fId);
     if (width > 512 - 200)
@@ -370,7 +400,7 @@ void GameScene::DrawUI3D()
     }
     else
     {
-        DrawStringC(256, 414, iDat.name.c_str(), 0xffffffu, fId);
+        DrawStringC(256, 413, iDat.name.c_str(), 0xffffffu, fId);
     }
     DrawStringC(256, 414 + 30, player_->GetInventoryPtr()->GetFiremodeLabel().c_str(),
         0xffffffu, fId);
@@ -389,7 +419,17 @@ void GameScene::DrawUI3D()
     auto& cam = scnMng_.GetCameraPtr();
     auto zoom = cam.GetZoom().first;
     auto& rot = cam.GetAngles();
-    uiPoly_.pos_ = cam.GetPosition() + Quaternion().EulerZXY(rot) * (Vector3(-8.5f / zoom, -3.5f / zoom, 12));
+
+    if (cam.GetCameraMode() == Camera::MODE::FOLLOW_TP)
+    {
+        uiPoly_.pos_ = cam.GetPosition() + Quaternion().EulerZXY(rot) *
+            Vector3(-8.5f / (1.0f + (zoom - 1.0f) * 1.5f), -3.5f / zoom, 12);
+    }
+    else
+    {
+        uiPoly_.pos_ = cam.GetPosition() + Quaternion().EulerZXY(rot) *
+            Vector3(-8.5f / zoom, -3.5f / zoom, 12);
+    }
     uiPoly_.size_ = Vector3(7, 7, 0) / zoom;
     uiPoly_.rot_ = rot + UI3D_ROT;
 

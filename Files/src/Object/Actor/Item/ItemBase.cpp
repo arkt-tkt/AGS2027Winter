@@ -237,6 +237,12 @@ void ItemBase::Main(int pad_num, InputManager::TAGS tag)
 		break;
 	}
 
+	if (baseData_.soundEffect != -1)
+	{
+		AudioManager::GetInstance().Play(static_cast<ResourceManager::SRC>(
+			static_cast<int>(ResourceManager::SRC::SE_USE_RF) + baseData_.soundEffect));
+	}
+
 	ActUpdate(ret);
 }
 
@@ -360,9 +366,6 @@ void ItemBase::InitParam()
 
 	drawTimer_ = baseData_.drawTime;
 
-	fireSoundSrc_ = baseData_.category == 1 || baseData_.category == 5 ?
-		ResourceManager::SRC::SE_FIRE_HG : ResourceManager::SRC::SE_FIRE_RF;
-
 	_SetFiremodeLabel();
 }
 
@@ -477,8 +480,6 @@ void ItemBase::_Shoot()
 
 	scnMng_.GetCameraPtr().Kick((baseData_.recoilKick + recShake) * kMult);
 
-	AudioManager::GetInstance().Play(fireSoundSrc_);
-
 	Vector3 dirBase = !parent_.GetSprintPower() ?
 		(scnMng_.GetCameraPtr().GetTargetPosition() - muzzlePos_).Normalized() : (muzzleFrontPos_ - muzzlePos_).Normalized();
 	Vector3 dir;
@@ -515,6 +516,7 @@ void ItemBase::_Shoot()
 		dir = (LookRotation(dirBase) * localDir).Normalized();
 
 		Projectile::Data dat;
+		dat.parent = &parent_;
 		dat.type = Collider3D::TYPE::PROJECTILE_PLAYER;
 		dat.position = muzzlePos_;
 		dat.velocity = dir * baseData_.velocity;
@@ -526,7 +528,7 @@ void ItemBase::_Shoot()
 			muzzleFlash_.emplace_back(
 				PlayEffekseer3DEffect(resMng_.Load(ResourceManager::SRC::EFFEKSEER_MUZZLE).handleId_));
 
-			EnemyManager::GetInstance().TriggerSoundEvent(transform_.position, EnemyManager::SOUND_EVENT::GUNFIRE);
+			EnemyManager::GetInstance().TriggerSoundEvent(transform_.position, baseData_.loudness);
 		}
 		else
 		{

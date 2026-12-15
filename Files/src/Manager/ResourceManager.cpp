@@ -58,7 +58,17 @@ void ResourceManager::Init()
 	resourcesMap_.emplace(SRC::IMAGE_RING_T, std::move(res));
 	res = std::make_unique<RES>(RES_T::IMAGE, "RingN.png");
 	resourcesMap_.emplace(SRC::IMAGE_RING_N, std::move(res));
-
+	res = std::make_unique<RES>(RES_T::IMAGE, "ハートの心電図のアイコン素材 1.png");
+	resourcesMap_.emplace(SRC::IMAGE_HEALTH, std::move(res));
+	res = std::make_unique<RES>(RES_T::IMAGE, "盾の線画アイコン.png");
+	resourcesMap_.emplace(SRC::IMAGE_SHIELD, std::move(res));
+	res = std::make_unique<RES>(RES_T::IMAGE, "ハートの心電図のアイコン素材 1.png");
+	resourcesMap_.emplace(SRC::IMAGE_HEALTH, std::move(res));
+	res = std::make_unique<RES>(RES_T::IMAGE, "コインの無料アイコン.png");
+	resourcesMap_.emplace(SRC::IMAGE_CREDIT, std::move(res));
+	res = std::make_unique<RES>(RES_T::IMAGE, "天秤アイコン1.png");
+	resourcesMap_.emplace(SRC::IMAGE_BALANCE, std::move(res));
+	
 	// モデル
 	res = std::make_unique<RES>(RES_T::MODEL, "Stage/fruzer-city/city.mv1");
 	resourcesMap_.emplace(SRC::MODEL_STAGE, std::move(res));
@@ -182,9 +192,13 @@ void ResourceManager::Init()
 	res = std::make_unique<RES>(RES_T::SE, "拳銃の弾切れ.mp3", 0.7f, false);
 	resourcesMap_.emplace(SRC::SE_AMMO_OUT, std::move(res));
 	res = std::make_unique<RES>(RES_T::SE, "拳銃を撃つ.mp3", 1.0f, false);
-	resourcesMap_.emplace(SRC::SE_FIRE_HG, std::move(res));
+	resourcesMap_.emplace(SRC::SE_USE_HG, std::move(res));
 	res = std::make_unique<RES>(RES_T::SE, "狙撃銃発射.mp3", 1.0f, false);
-	resourcesMap_.emplace(SRC::SE_FIRE_RF, std::move(res));
+	resourcesMap_.emplace(SRC::SE_USE_RF, std::move(res));
+	res = std::make_unique<RES>(RES_T::SE, "大型狙撃銃を発射.mp3", 1.0f, false);
+	resourcesMap_.emplace(SRC::SE_USE_AMR, std::move(res));
+	res = std::make_unique<RES>(RES_T::SE, "ElevenLabs_MP5SD.mp3", 0.675f, false);
+	resourcesMap_.emplace(SRC::SE_USE_SUPRESSED, std::move(res));
 	
 	// シェーダ
 	res = std::make_unique<RES>(RES_T::PIXEL_SHADER, "GaussianCustom.pso", 2u);
@@ -213,7 +227,7 @@ void ResourceManager::Init()
 	resourcesMap_.emplace(SRC::MODEL_WEAP_AR_SG553, std::move(res));
 	res = std::make_unique<RES>(RES_T::MODEL, "Weapon/qbz-95-low-poly/QBZ-95.mv1");
 	resourcesMap_.emplace(SRC::MODEL_WEAP_AR_QBZ95, std::move(res));
-	res = std::make_unique<RES>(RES_T::MODEL, "Weapon/low-poly-sig-mcx/Sig MCX.mv1");
+	res = std::make_unique<RES>(RES_T::MODEL, "Weapon/mcx-rattler-lt/mcx kitbash publish.mv1");
 	resourcesMap_.emplace(SRC::MODEL_WEAP_AR_MCX, std::move(res));
 	res = std::make_unique<RES>(RES_T::MODEL, "Weapon/low-poly-colt-9mm/Colt 9mm.mv1");
 	resourcesMap_.emplace(SRC::MODEL_WEAP_SMG_COLT9MM, std::move(res));
@@ -231,7 +245,11 @@ void ResourceManager::Init()
 	resourcesMap_.emplace(SRC::MODEL_WEAP_MG_MG3, std::move(res));
 	res = std::make_unique<RES>(RES_T::MODEL, "Weapon/low-poly-g17/G17.mv1");
 	resourcesMap_.emplace(SRC::MODEL_WEAP_HG_G17, std::move(res));
+	res = std::make_unique<RES>(RES_T::MODEL, "Weapon/low-poly-m1911/M1911.mv1");
+	resourcesMap_.emplace(SRC::MODEL_WEAP_HG_M1911, std::move(res));
 
+	res = std::make_unique<RES>(RES_T::MODEL, "Weapon/syringe-gun/syringe_gun_low.mv1");
+	resourcesMap_.emplace(SRC::MODEL_BATT_STANDARD, std::move(res));
 	res = std::make_unique<RES>(RES_T::MODEL, "Weapon/syringe-gun/syringe_gun_low.mv1");
 	resourcesMap_.emplace(SRC::MODEL_AUXI_SHOT, std::move(res));
 }

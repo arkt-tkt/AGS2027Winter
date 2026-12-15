@@ -15,15 +15,9 @@
 
 Camera::Camera()
 {
-	mode_ = MODE::FIXED;
-
-	prevPos_ = pos_ = FIXED_CAMERA_LOCAL_POS;
-	prevTargetPos_ = targetPos_ = FIXED_TARGET_POS;
-	prevAngles_ = angles_ = INIT_ANGLES;
-
 	mouseCamControl_ = !InputManager::GetInstance().GetMouseVisibility();
 
-	followTarget_ = nullptr;
+	Reset();
 }
 
 Camera::~Camera()
@@ -35,6 +29,9 @@ Camera::~Camera()
 
 void Camera::Reset()
 {
+	mode_ = MODE::FIXED;
+	followTarget_ = nullptr;
+
 	prevPos_ = pos_ = FIXED_CAMERA_LOCAL_POS;
 	prevTargetPos_ = targetPos_ = FIXED_TARGET_POS;
 	prevAngles_ = angles_ = INIT_ANGLES;
@@ -48,6 +45,8 @@ void Camera::Reset()
 		MathUtil::PI_F / 180.0f * 15.0f, // 15度
 		1000.0f,
 		0.8f, 0.0001f, 5.0e-6f); // 内部的には「100.0f / 初期、距離比例、距離二乗比例の減衰率」
+
+	SetBackgroundColor(FOG_COLOR[0], FOG_COLOR[1], FOG_COLOR[2]);
 
 	//SetLightUseShadowMap(0, TRUE);
 	SetLightUseShadowMapHandle(cameraLightId_, 0, FALSE);
@@ -301,6 +300,12 @@ void Camera::UpdateFollowTP()
 	targetPos_ = fPos + qRot * Position3(posLocalX_, FOLLOW_TP_LOCAL_POS_Y, FOLLOW_TP_LOCAL_TARGET_POS_Z);
 
 	pos_ = fPos + qRot * Position3(posLocalX_, FOLLOW_TP_LOCAL_POS_Y, FOLLOW_TP_LOCAL_CAMERA_POS_Z);
+
+	pos_ = fPos + qRot *
+		Position3(
+			posLocalX_ * 0.1f + posLocalX_ * 0.9f / zoomRatio_,
+			FOLLOW_TP_LOCAL_POS_Y,
+			FOLLOW_TP_LOCAL_CAMERA_POS_Z);
 }
 
 void Camera::UpdateFollowFP()

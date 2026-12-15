@@ -16,6 +16,9 @@ bool SceneManager::Init()
 {
 	InitClass();
 	InitParam();
+
+	camera_->Reset();
+
 	return true;
 }
 
@@ -159,6 +162,9 @@ void SceneManager::ChangeScene(SceneBase::SCENE scene)
 		// 次回のシーン遷移用の変数をリセット（念のため）
 		waitSceneId_ = SceneBase::SCENE::NONE;
 
+		// フェードモードをフェードインに
+		fader_->ForceSetMode(Fader::FADE_MODE::FADE_OUT);
+		fader_->SetFadeMode(Fader::FADE_MODE::FADE_IN, 0.5f);
 		return;
 	}
 

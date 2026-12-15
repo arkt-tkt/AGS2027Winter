@@ -15,18 +15,22 @@ class ItemBase : public ActorBase3D
 public:
 	struct ItemData
 	{
+		std::string key = "";
 		std::string name = "[アイテム無し]";
 		std::string description = "";
+		std::string viewCategory = "";
 
-		int type = 0; // アイテムタイプ
-		int slot = 0; // 対応するスロット
-		int category = 0; // タイプ内カテゴリ
+		int dexterity = 0; // タイプ内カテゴリ
 		int model = 0; // モデルのリソース番号
 		Vector3 scale = { 1.0f, 1.0f, 1.0f };
 		Vector3 offset = { 0.0f, 0.0f, 0.0f };
 		Vector3 muzzle = { 0.0f, 0.0f, 0.0f };
 		Vector3 sight = { 0.0f, 0.0f, 0.0f };
+		int soundEffect = -1; // 使用音のリソース番号
 
+		int type = 0; // アイテムタイプ
+		int category = 0; // タイプ内カテゴリ
+		int slot = 0; // 対応するスロット
 		int price = 200;
 		float movement = 1.0f;
 		float sprintTrans = 1.0f;
@@ -34,7 +38,7 @@ public:
 
 		std::vector<int> fireMode = { 1 };
 		int chambering = 0;
-		float damage = 30;
+		float damage = 0;
 		int penetration = 0;
 		int shots = 1;
 		int clipSize = 40;

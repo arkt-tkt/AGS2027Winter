@@ -57,6 +57,15 @@ void Player::Release()
 	CharacterBase3D::Release();
 }
 
+#ifdef _DEBUG
+void Player::CalcDamage(float num, bool ignore_shield, bool ignore_hp)
+{
+	if (godMode_) return;
+
+	CharacterBase3D::CalcDamage(num, ignore_shield, ignore_hp);
+}
+#endif
+
 float Player::GetInteract(INTERACT_TYPE type) const
 {
 	auto it = interact_.find(type);
@@ -212,8 +221,6 @@ void Player::Move()
 	// 右移動の処理
 	moveDir_.x += INS.CheckNowMap(INPUT_NUM, tag::MOVE_RIGHT);
 
-	// 移動方向の長さを得ておく
-	auto len = moveDir_.Length() / Gamepad::DINPUT_STICK_MAX;
 	// 先の処理のために正規化
 	moveDir_.Normalize();
 
@@ -244,7 +251,7 @@ void Player::Move()
 		Quaternion quaMat = AngleAxis(Vector3(0, 1, 0), CAMERA.GetAngles().y);
 
 		// 移動方向をカメラの向きに合わせて回転
-		moveSpeed = (quaMat * moveDir_).Normalized() * len * stats_.accel * dt;
+		moveSpeed = (quaMat * moveDir_).Normalized() * stats_.accel * dt;
 
 		// 移動方向と速度の内積を計算して、減速率を調整
 		dotRate = (Dot(moveSpeed.XZ(), velocity_.XZ()) + 1.0f) * 0.5f;
@@ -265,7 +272,9 @@ void Player::Move()
 	// スプリント姿勢による移動速度倍率
 	auto maxSpd_ = stats_.movement * DIR_MOVE_MULT * SPRINT_MULT * dt * ITEM_DAT.movement;
 #ifdef _DEBUG
-	maxSpd_ *= (godMode_ ? 1.75f : 1.0f);
+	const float GOD_SPEED = (godMode_ ? 1.334f : 1.0f);
+	moveSpeed *= GOD_SPEED;
+	maxSpd_ *= GOD_SPEED;
 #endif
 
 	// 緩やかに減速、多少滑る

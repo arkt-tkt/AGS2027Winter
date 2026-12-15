@@ -19,7 +19,7 @@ Inventory::~Inventory()
 void Inventory::Init()
 {
 	Add(SLOT::SLOT_PRIMARY1, "Weap_SG553");
-	Add(SLOT::SLOT_SECONDARY, "Weap_Glock");
+	Add(SLOT::SLOT_SECONDARY, "Weap_Glock17");
 	Add(SLOT::SLOT_BATTERY, "Batt_Standard");
 	Add(SLOT::SLOT_AUXILIARY1, "Auxi_ShotHP");
 

@@ -1,7 +1,6 @@
 #include <DxLib.h>
 #include "../../Manager/InputManager.h"
 #include "../../Object/Actor/Character/Player.h"
-#include "../../Application.h"
 #include "BuyMenu.h"
 
 BuyMenu::BuyMenu(std::weak_ptr<Player> player)
@@ -44,6 +43,9 @@ void BuyMenu::Update()
 	if (input.CheckDownMap(
 		player_.lock()->GetInputNumber(), InputManager::TAGS::SYSTEM_NG))
 	{
+		InputManager::GetInstance().LockMap(player_.lock()->GetInputNumber(),
+			InputManager::TAGS::SYSTEM_PAUSE, InputManager::UNLOCK::UP);
+
 		_Deactive();
 	}
 
@@ -69,6 +71,9 @@ void BuyMenu::Update()
 
 		if (cancelButton_.CheckHit(mPos))
 		{
+			InputManager::GetInstance().LockMap(player_.lock()->GetInputNumber(),
+				InputManager::TAGS::ATTACK_MAIN, InputManager::UNLOCK::UP);
+
 			_Deactive();
 		}
 
@@ -189,9 +194,10 @@ void BuyMenu::_ChangeSlot(Inventory::SLOT slot)
 	{
 		auto& elem = buyList_.emplace_back();
 
-		elem.id = key;
+		elem.id = value->key;
 		elem.label = value->name;
-		elem.text = "$ " + std::to_string(value->price) + "\n\n" + value->description;
+		elem.text = value->viewCategory + "\n$ " + std::to_string(value->price);
+		//elem.text = "$ " + std::to_string(value->price) + "\n\n" + value->description;
 
 		elem.pos = LINEUP_BUTTON_OFFSET;
 		elem.size = LINEUP_BUTTON_SIZE;
@@ -205,6 +211,4 @@ void BuyMenu::_Deactive()
 	player_.lock()->SetStop(false);
 
 	InputManager::GetInstance().SetMouseVisibility(false);
-	InputManager::GetInstance().LockMap(player_.lock()->GetInputNumber(),
-		InputManager::TAGS::ATTACK_MAIN, InputManager::UNLOCK::UP);
 }
