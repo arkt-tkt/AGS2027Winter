@@ -76,6 +76,14 @@ public:
 		MAX
 	};
 
+	enum class MOUSE_POINTER
+	{
+		FREE,
+		PADCTRL,
+		LOCK,
+		MAX
+	};
+
 	using KEY_STATE_ARRAY = std::array<char, 256ULL>;
 	// 欠番 + Dxライブラリの8ボタン + マウスホイール上下 = 11スロット
 	using MOUSE_STATE_ARRAY = std::array<int, 11ULL>;
@@ -93,8 +101,8 @@ public:
 	void Update();
 	bool Release();
 
-	const bool& GetMouseVisibility() const;
-	void SetMouseVisibility(bool flag);
+	const bool GetMouseVisibility() const;
+	void SetMousePointerMode(MOUSE_POINTER mode);
 
 	void AddorReplaceMap(int padNum, TAGS tag, INPUT_MAP map);
 	void AddMap(int padNum, TAGS tag, INPUT_MAP map);
@@ -153,7 +161,7 @@ private:
 	KEY_STATE_ARRAY nowKey_; // 現在のキー情報
 	KEY_STATE_ARRAY prevKey_; // 直前のキー情報
 
-	bool mousePtrDisp_ = true; // マウスポインタ表示フラグ
+	MOUSE_POINTER mousePtrMode_ = MOUSE_POINTER::FREE;
 
 	Vector2 prevMousePos_; // マウスポインタの座標
 	Vector2 nowMousePos_; // マウスポインタの座標

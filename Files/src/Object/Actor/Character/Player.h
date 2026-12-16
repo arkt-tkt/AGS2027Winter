@@ -46,7 +46,6 @@ public:
 
 	// ダメージを計算
 	void CalcDamage(float num, bool ignore_shield = false, bool ignore_hp = false) override;
-
 #endif
 
 	Inventory* GetInventoryPtr() const { return inv_.get(); }

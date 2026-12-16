@@ -303,9 +303,11 @@ void SceneManager::DoChangeScene(SceneBase::SCENE scene)
 void SceneManager::_MouseDisp()
 {
 	if (sceneList_.back()->GetMyScene() == SceneBase::SCENE::GAME)
-		InputManager::GetInstance().SetMouseVisibility(false);
+		InputManager::GetInstance().SetMousePointerMode(
+			InputManager::MOUSE_POINTER::LOCK);
 	else
-		InputManager::GetInstance().SetMouseVisibility(true);
+		InputManager::GetInstance().SetMousePointerMode(
+			InputManager::MOUSE_POINTER::FREE);
 }
 
 unsigned int SceneManager::GetNextSceneVariable() const

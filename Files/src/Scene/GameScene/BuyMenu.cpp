@@ -148,7 +148,8 @@ void BuyMenu::Activate()
 	isActive_ = true;
 	player_.lock()->SetStop(true);
 
-	InputManager::GetInstance().SetMouseVisibility(true);
+	InputManager::GetInstance().SetMousePointerMode(
+		InputManager::MOUSE_POINTER::PADCTRL);
 }
 
 void BuyMenu::_Init()
@@ -210,5 +211,6 @@ void BuyMenu::_Deactive()
 	isActive_ = false;
 	player_.lock()->SetStop(false);
 
-	InputManager::GetInstance().SetMouseVisibility(false);
+	InputManager::GetInstance().SetMousePointerMode(
+		InputManager::MOUSE_POINTER::LOCK);
 }

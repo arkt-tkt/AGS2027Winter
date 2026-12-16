@@ -29,7 +29,7 @@ InputManager::InputManager(int pad_max)
 		gamepads_[i] = std::make_unique<Gamepad>(i);
 	}
 
-	SetMouseVisibility(true);
+	SetMousePointerMode(MOUSE_POINTER::FREE);
 
 	InitInputMap();
 
@@ -56,23 +56,30 @@ bool InputManager::Release()
 	return true;
 }
 
-const bool& InputManager::GetMouseVisibility() const
+const bool InputManager::GetMouseVisibility() const
 {
-	return mousePtrDisp_;
+	return mousePtrMode_ != MOUSE_POINTER::LOCK;
 }
 
-void InputManager::SetMouseVisibility(bool flag)
+void InputManager::SetMousePointerMode(MOUSE_POINTER mode)
 {
-	SetMouseDispFlag(int(flag));
-
-	if (mousePtrDisp_ != flag)
+	switch (mode)
 	{
-		nowMousePos_ = { Application::RESOLUTION_WIDTH / 2, Application::RESOLUTION_HEIGHT / 2 };
+	case MOUSE_POINTER::FREE:
+	case MOUSE_POINTER::PADCTRL:
+		SetMouseDispFlag(true);
 
+		break;
+	default:
+		SetMouseDispFlag(false);
+
+		nowMousePos_ = { Application::RESOLUTION_WIDTH / 2, Application::RESOLUTION_HEIGHT / 2 };
 		SetMousePoint(Application::RESOLUTION_WIDTH / 2, Application::RESOLUTION_HEIGHT / 2);
+
+		break;
 	}
 
-	mousePtrDisp_ = flag;
+	mousePtrMode_ = mode;
 }
 
 void InputManager::AddorReplaceMap(int padNum, TAGS tag, INPUT_MAP map)
@@ -456,9 +463,20 @@ void InputManager::UpdateMouse()
 	GetMousePoint(&intX, &intY);
 	nowMousePos_ = { static_cast<float>(intX), static_cast<float>(intY) };
 
-	if (!mousePtrDisp_)
+	switch (mousePtrMode_)
 	{
+	case MOUSE_POINTER::PADCTRL:
+	{
+		Vector2 vec;
+		if (CheckNowMap(1, TAGS::MOVE_UP, false)) vec.y--;
+		if (CheckNowMap(1, TAGS::MOVE_UP, false)) vec.y++;
+		if (CheckNowMap(1, TAGS::MOVE_UP, false)) vec.x++;
+		if (CheckNowMap(1, TAGS::MOVE_UP, false)) vec.x++;
+		break;
+	}
+	case MOUSE_POINTER::LOCK:
 		SetMousePoint(Application::RESOLUTION_WIDTH / 2, Application::RESOLUTION_HEIGHT / 2);
+		break;
 	}
 
 	prevMouse_ = nowMouse_;

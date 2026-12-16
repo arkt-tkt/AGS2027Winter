@@ -10,6 +10,9 @@ Gamepad::Gamepad(int pad_num)
 	prevButton_.fill(0);
 	
 	padTypeNum_ = GetJoypadType(PAD_NUM);
+	buttonName_.reserve(int(PAD_INPUT::END));
+	AssignButtonName();
+
 	SetJoypadDeadZone(PAD_NUM, 0.0);
 }
 
@@ -19,7 +22,14 @@ Gamepad::~Gamepad()
 
 void Gamepad::Update()
 {
-	padTypeNum_ = GetJoypadType(PAD_NUM);
+	auto nxtPadNum = GetJoypadType(PAD_NUM);
+
+	if (padTypeNum_ != nxtPadNum)
+	{
+		AssignButtonName();
+
+		padTypeNum_ = nxtPadNum;
+	}
 
 	// ñ¢ê⁄ë±èÛë‘Ç»ÇÁèàóùÇÃñ≥ë Ç»ÇÃÇ≈ëÅä˙return
 	if (padTypeNum_ == -1) return;
@@ -325,6 +335,49 @@ int Gamepad::GetPadTypeModel() const
 bool Gamepad::IsNintendoJoypad() const
 {
 	return GetPadTypeModel() == static_cast<int>(PAD_MODEL::NINTENDO);
+}
+
+const std::string& Gamepad::GetButtonName(PAD_INPUT in) const
+{
+	return buttonName_[int(in)];
+}
+
+void Gamepad::AssignButtonName()
+{
+	buttonName_.clear();
+
+	for (auto& dir : DIR_NAME)
+	{
+		buttonName_.emplace_back(dir);
+	}
+
+	switch (PAD_MODEL(GetPadTypeModel()))
+	{
+	case PAD_MODEL::NINTENDO:
+	{
+		for (auto& btn : BTN_NAME_NTD)
+		{
+			buttonName_.emplace_back(btn);
+		}
+		break;
+	}
+	case PAD_MODEL::PLAY_STATION:
+	{
+		for (auto& btn : BTN_NAME_PS)
+		{
+			buttonName_.emplace_back(btn);
+		}
+		break;
+	}
+	case PAD_MODEL::XBOX:
+	{
+		for (auto& btn : BTN_NAME_XBOX)
+		{
+			buttonName_.emplace_back(btn);
+		}
+		break;
+	}
+	}
 }
 
 int Gamepad::_DZFunc(int in, bool xin)

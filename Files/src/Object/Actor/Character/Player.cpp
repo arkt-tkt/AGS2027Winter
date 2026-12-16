@@ -221,6 +221,8 @@ void Player::Move()
 	// 右移動の処理
 	moveDir_.x += INS.CheckNowMap(INPUT_NUM, tag::MOVE_RIGHT);
 
+	auto len = (std::min)(1.0f, moveDir_.Length() / Gamepad::DINPUT_STICK_MAX);
+
 	// 先の処理のために正規化
 	moveDir_.Normalize();
 
@@ -251,7 +253,7 @@ void Player::Move()
 		Quaternion quaMat = AngleAxis(Vector3(0, 1, 0), CAMERA.GetAngles().y);
 
 		// 移動方向をカメラの向きに合わせて回転
-		moveSpeed = (quaMat * moveDir_).Normalized() * stats_.accel * dt;
+		moveSpeed = (quaMat * moveDir_) * len * stats_.accel * dt;
 
 		// 移動方向と速度の内積を計算して、減速率を調整
 		dotRate = (Dot(moveSpeed.XZ(), velocity_.XZ()) + 1.0f) * 0.5f;

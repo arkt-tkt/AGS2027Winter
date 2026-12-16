@@ -1,5 +1,7 @@
 #pragma once
 #include <array>
+#include <string>
+#include <vector>
 
 class Gamepad
 {
@@ -18,7 +20,7 @@ public:
 	// 一律で規格化した生のボタン入力
 	enum class PAD_INPUT
 	{
-		NONE,
+		NONE = 0,
 
 		LSTICK_L, // 左ジョイスティック・左
 		LSTICK_R, // 左ジョイスティック・右
@@ -61,10 +63,12 @@ public:
 	static constexpr const char* NOT_ENOUGH_BUTTON_NUM =
 		"警告：接続しているゲームパッドのボタンの数が不足しています";
 
-	static constexpr int PAD_INPUT_DIR_SIZE = 12;
+	static constexpr int PAD_INPUT_DIR_SIZE = 13;
 
-	static constexpr const char* PAD_INPUT_DIR_NAME[PAD_INPUT_DIR_SIZE]
+	static constexpr const char* DIR_NAME[PAD_INPUT_DIR_SIZE]
 	{
+		"なし",
+
 		"Lスティック左",
 		"Lスティック右",
 		"Lスティック上",
@@ -81,16 +85,23 @@ public:
 		"方向キー下"
 	};
 
-	static constexpr int PAD_INPUT_BTN_SIZE = 12;
+	static constexpr int BTN_SIZE = 16;
 
-	static constexpr const char* PAD_INPUT_BTN_NAME[PAD_INPUT_BTN_SIZE]
+	static constexpr const char* BTN_NAME_NTD[BTN_SIZE]
 	{
 		"Aボタン",
 		"Bボタン",
 		"Xボタン",
 		"Yボタン",
+
+		"Xボタン",
+		"Bボタン",
+		"Yボタン",
+		"Aボタン",
+
 		"SELECTボタン",
 		"STARTボタン",
+
 		"Lボタン",
 		"Rボタン",
 		"ZLボタン",
@@ -99,14 +110,21 @@ public:
 		"Rスティックボタン"
 	};
 
-	static constexpr const char* PAD_INPUT_BTN_NAME_PS[PAD_INPUT_BTN_SIZE]
+	static constexpr const char* BTN_NAME_PS[BTN_SIZE]
 	{
 		"○ボタン",
 		"×ボタン",
 		"△ボタン",
 		"□ボタン",
+
+		"△ボタン",
+		"×ボタン",
+		"□ボタン",
+		"○ボタン",
+
 		"SELECTボタン",
 		"STARTボタン",
+
 		"L1ボタン",
 		"R1ボタン",
 		"L2ボタン",
@@ -115,14 +133,21 @@ public:
 		"R3ボタン"
 	};
 
-	static constexpr const char* PAD_INPUT_BTN_NAME_XBOX[PAD_INPUT_BTN_SIZE]
+	static constexpr const char* BTN_NAME_XBOX[BTN_SIZE]
 	{
 		"Aボタン",
 		"Bボタン",
 		"Xボタン",
 		"Yボタン",
+
+		"Yボタン",
+		"Aボタン",
+		"Xボタン",
+		"Bボタン",
+
 		"SHAREボタン",
 		"OPTIONボタン",
+
 		"LBボタン",
 		"RBボタン",
 		"LTボタン",
@@ -155,6 +180,8 @@ public:
 
 	bool IsNintendoJoypad() const;
 
+	const std::string& GetButtonName(PAD_INPUT in) const;
+
 private:
 	// スティック入力のデッドゾーン割合
 	static constexpr double DEADZONE = 0.1f;
@@ -173,6 +200,9 @@ private:
 	BUTTON_STATE_ARRAY nowButton_;
 	BUTTON_STATE_ARRAY prevButton_;
 
+	std::vector<std::string> buttonName_;
+
+	void AssignButtonName();
 	int _DZFunc(int in, bool xin = true);
 
 };

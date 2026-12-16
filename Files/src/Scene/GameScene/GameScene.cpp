@@ -93,7 +93,7 @@ bool GameScene::Init()
         &w, &h);
     filteredRingNId_ = MakeGraph(w, h);
     GraphFilterBlt(ResourceManager::GetInstance().Load(ResourceManager::SRC::IMAGE_RING_N).handleId_,
-        filteredRingNId_, DX_GRAPH_FILTER_HSB, 0, 0, 0, -0x60);
+        filteredRingNId_, DX_GRAPH_FILTER_HSB, 0, 0, 0, -0x80);
 
     shadowStaticMap_ = MakeShadowMap(SHADOW_MAP_SIZE, SHADOW_MAP_SIZE);
     SetShadowMapDrawArea(shadowStaticMap_, VGet(-3000, -500, -3000), VGet(3000, 2000, 3000));
@@ -376,19 +376,27 @@ void GameScene::DrawUI3D()
         (std::to_string(MathUtil::Round(stage_->GetSpStability())) + "%").c_str(),
         0xffffffu, fId);
 
-    auto strVal = std::to_string(stage_->GetSpStabChangeRate() / scnMng_.GetDeltaTime());
-    if (strVal.find("-") != std::string::npos)
+    auto strVal = std::to_string(stage_->GetSpStabChangeRate());
+    std::string subStr = "-";
+
+    if (strVal.find(subStr) != std::string::npos)
     {
-        strVal.resize(5);
+        std::size_t pos = 0;
+        while ((pos = strVal.find(subStr, pos)) != std::string::npos)
+        {
+            strVal.erase(pos, subStr.size());
+        }
+        strVal.resize(4);
+        strVal = "Å•" + strVal;
     }
     else
     {
         strVal.resize(4);
-        strVal = "+" + strVal;
-    }
-    DrawStringC(512 - 172, y, ("(" + strVal + "%/ïb)").c_str(), 0xffffffu, fId);
 
-    
+        if (strVal != "0.00")
+            strVal = "Å£" + strVal;
+    }
+    DrawStringC(512 - 172, y, ("(" + strVal + "%)").c_str(), 0xffffffu, fId);
 
     // ïêäÌ
     auto width = GetDrawStringWidthToHandle(iDat.name.c_str(), -1, fId);
