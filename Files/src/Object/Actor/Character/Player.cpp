@@ -235,13 +235,14 @@ void Player::Move()
 	auto sprintPowTrans = stats_.sprintTrans * ITEM_DAT.sprintTrans * dt;
 	if (sprintFlag_ && moveDir_.XZ().LengthSquare())
 	{
-		sprintStance_ = (std::min)(sprintStance_ + sprintPowTrans, 1.0f);
+		sprintStance_ += sprintPowTrans;
 	}
 	else
 	{
-		sprintStance_ = (std::max)(sprintStance_ - sprintPowTrans, 0.0f);
+		sprintStance_ -= sprintPowTrans;
 		sprintFlag_ = false;
 	}
+	sprintStance_ = MathUtil::Saturate(sprintStance_);
 
 	Vector3 moveSpeed;
 	float dotRate = 0.0f;
@@ -260,12 +261,12 @@ void Player::Move()
 	}
 
 	// 自身の足元～カメラの向き先
-	auto toTarget = scnMng_.GetCameraPtr().GetTargetPosition() - transform_.position;
+	auto toTarget = scnMng_.GetCameraPtr().GetTargetVector();
 
 	// 移動方向とカメラ方向で内積を取る
 	const auto DOT = Dot(
-		Vector2(moveSpeed.x, moveSpeed.z).Normalized(),
-		Vector2(toTarget.x, toTarget.z).Normalized());
+		Vector2(moveSpeed.x, moveSpeed.z),
+		Vector2(toTarget.x, toTarget.z));
 
 	// 移動方向による移動速度倍率
 	const auto DIR_MOVE_MULT = 1.0f - 0.1f + DOT * 0.1f;
@@ -285,11 +286,17 @@ void Player::Move()
 	velocity_.z *= decaySpeed;
 
 	// 移動速度を加算、ただし移動速度上限に接触している場合は無効
-	if (velocity_.XZ().LengthSquare() < std::powf(maxSpd_, 2.0f) &&
-		moveDir_.XZ().LengthSquare() > 0.0f)
+	if (moveDir_.XZ().LengthSquare() > 0.0f)
 	{
-		velocity_.x += moveSpeed.x;
-		velocity_.z += moveSpeed.z;
+		Vector3 tmpVel = velocity_;
+
+		tmpVel.x += moveSpeed.x;
+		tmpVel.z += moveSpeed.z;
+
+		if (velocity_.XZ().Length() <= maxSpd_)
+		{
+			velocity_ = tmpVel;
+		}
 	}
 
 	auto fov = scnMng_.GetCameraPtr().GetSpeedFOV();

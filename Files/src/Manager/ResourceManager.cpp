@@ -64,8 +64,6 @@ void ResourceManager::Init()
 	resourcesMap_.emplace(SRC::IMAGE_HEALTH, std::move(res));
 	res = std::make_unique<RES>(RES_T::IMAGE, "盾の線画アイコン.png");
 	resourcesMap_.emplace(SRC::IMAGE_SHIELD, std::move(res));
-	res = std::make_unique<RES>(RES_T::IMAGE, "ハートの心電図のアイコン素材 1.png");
-	resourcesMap_.emplace(SRC::IMAGE_HEALTH, std::move(res));
 	res = std::make_unique<RES>(RES_T::IMAGE, "コインの無料アイコン.png");
 	resourcesMap_.emplace(SRC::IMAGE_CREDIT, std::move(res));
 	res = std::make_unique<RES>(RES_T::IMAGE, "天秤アイコン1.png");

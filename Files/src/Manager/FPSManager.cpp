@@ -26,9 +26,15 @@ void FPSManager::Update(bool show_key)
 void FPSManager::Draw() const
 {
     if (showFlag_)
+    {
         DrawFormatString(5, 5, 0xFFFFFFU,
             "AVG FPS: %.2f\nMIN FPS: %.2f\nMAX FPS: %.2f",
             averageFPS_, minFPS_, maxFPS_);
+
+        DrawFormatString(165, 5, 0xFFFFFFU,
+            "DELTA TIME: %f",
+            GetDeltaTime<double>());
+    }
 }
 
 void FPSManager::CheckWait()
