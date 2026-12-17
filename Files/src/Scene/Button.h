@@ -4,6 +4,7 @@
 
 struct Button
 {
+public:
 	enum class DRAW_PATT
 	{
 		LEFT_UP,
@@ -21,9 +22,10 @@ struct Button
 	unsigned int outline = 0xffffffu;
 	int alpha = 0x80;
 	int font = -1;
+	int subFont = -1;
 
 	bool CheckHit(Vector2 point, Vector2 offset = { 0.0f, 0.0f }) const;
-	void Draw(Vector2 offset = { 0.0f, 0.0f }) const;
+	void Draw(Vector2 offset = { 0.0f, 0.0f });
 
 	void ChangeDrawPattern(DRAW_PATT pat);
 

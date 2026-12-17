@@ -169,6 +169,31 @@ VECTOR DxLibUtil::GetScreenPosToWorldPos(const VECTOR& worldPos, int scr_x, int 
 	return screenPos;
 }
 
+std::vector<std::pair<int, int>>
+DxLibUtil::GetPolygonalCorners(int x, int y, int max_length,
+	const std::vector<float>& length_rate, unsigned int color)
+{
+	float radian = 0.0f;
+	std::vector<std::pair<int, int>> ret;
+	auto size = length_rate.size();
+
+	float add = DX_PI_F * 2.0f / size;
+
+	for (int i = 0; i < size; ++i)
+	{
+		auto lenR = MathUtil::Clamp(length_rate[i], 0.0f, 1.0f);
+
+		int xx = x + int(std::sin(radian) * max_length * lenR);
+		int yy = y + int(-std::cos(radian) * max_length * lenR);
+
+		ret.emplace_back(xx, yy);
+
+		radian += add;
+	}
+
+	return ret;
+}
+
 unsigned int DxLibUtil::LerpColor(const unsigned int& a, const unsigned int& b, float t)
 {
 	using namespace MathUtil;
@@ -287,7 +312,7 @@ void DxLibUtil::DrawStringC(int x, int y, const char* string, unsigned int color
 	if (handleId == -1) handleId = GetDefaultFontHandle();
 
 	int width = GetDrawStringWidthToHandle(string, -1, handleId);
-	int height = GetFontAscentToHandle(handleId) * 1.2f;
+	int height = GetFontSizeToHandle(handleId);
 
 	DrawStringToHandle(x - width / 2, y - height / 2,
 		string, color, handleId);

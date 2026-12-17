@@ -83,7 +83,7 @@ public:
 
 	void LoadItemData();
 	const std::map<int, ItemBase::ItemData>& GetItemsData() const { return data_; }
-	ItemBase::ItemData GetItemData(const std::string& name) const;
+	ItemBase::ItemData GetItemData(const std::string& key) const;
 	const std::map<int, ItemBase::ItemData*>& GetSlotItemsData(SLOT slot) const;
 
 	const CharacterBase3D::StatEffects& GetScriptData(int num) const;

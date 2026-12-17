@@ -48,11 +48,13 @@ void ResourceManager::Init()
 	//resourcesMap_.emplace(SRC::IMAGE, std::move(res));
 
 	// フォント
-	res = std::make_unique<RES>(RES_T::FONT, "851Gkktt_005.ttf", "851ゴチカクット", 50, 5, 1);
+	res = std::make_unique<RES>(RES_T::DXFONT, "851ゴチカクット_50px_t5_AA.dft", 1);
 	resourcesMap_.emplace(SRC::FONT_SYSTEM, std::move(res));
-	res = std::make_unique<RES>(RES_T::FONT, "851Gkktt_005.ttf", "851ゴチカクット", 28, 5, 1);
+	res = std::make_unique<RES>(RES_T::DXFONT, "851ゴチカクット_32px_t5_AA.dft", 1);
 	resourcesMap_.emplace(SRC::FONT_GAME, std::move(res));
-
+	res = std::make_unique<RES>(RES_T::DXFONT, "851ゴチカクット_24px_t5_AA.dft", 1);
+	resourcesMap_.emplace(SRC::FONT_GAME_S, std::move(res));
+	
 	// 画像
 	res = std::make_unique<RES>(RES_T::IMAGE, "RingT.png");
 	resourcesMap_.emplace(SRC::IMAGE_RING_T, std::move(res));
@@ -248,7 +250,7 @@ void ResourceManager::Init()
 	res = std::make_unique<RES>(RES_T::MODEL, "Weapon/low-poly-m1911/M1911.mv1");
 	resourcesMap_.emplace(SRC::MODEL_WEAP_HG_M1911, std::move(res));
 
-	res = std::make_unique<RES>(RES_T::MODEL, "Weapon/syringe-gun/syringe_gun_low.mv1");
+	res = std::make_unique<RES>(RES_T::MODEL, "Weapon/low-poly-battery-unit/source/BatteryLP.mv1");
 	resourcesMap_.emplace(SRC::MODEL_BATT_STANDARD, std::move(res));
 	res = std::make_unique<RES>(RES_T::MODEL, "Weapon/syringe-gun/syringe_gun_low.mv1");
 	resourcesMap_.emplace(SRC::MODEL_AUXI_SHOT, std::move(res));

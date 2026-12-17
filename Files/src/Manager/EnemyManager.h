@@ -1,4 +1,5 @@
 #pragma once
+#include <list>
 #include <memory>
 #include <vector>
 #include "../Object/Actor/Character/Enemy/EnemyBase.h"
@@ -59,8 +60,10 @@ public:
 	Player* GetPlayerPtr() const { return player_.lock().get(); }
 
 private:
-	static constexpr int POOL_SIZE = 12;
-	static constexpr float SPAWN_INTERVAL = 5.0f;
+	static constexpr int POOL_SIZE = 20;
+	static constexpr float SPAWN_INTERVAL_MIN = 1.0f;
+	static constexpr float SPAWN_INTERVAL_MAX = 7.0f;
+	static constexpr float BASE_SIN_SPEED = 2.0f / 30; // ƒTƒCƒ“‚ÌŽüŠú
 
 	GameScene* gameScene_;
 	std::weak_ptr<Player> player_;
@@ -68,12 +71,14 @@ private:
 	
 	std::vector<std::weak_ptr<Collider3D>> awayColliders_;
 
-	std::vector<std::unique_ptr<EnemyBase>> pool_;
+	std::list<std::unique_ptr<EnemyBase>> pool_;
 	std::vector<EnemyBase*> active_;
 
 	std::vector<CharacterBase3D::Stats> data_;
 
 	float spawnTimer_ = 0.0f;
+	float sinRate_ = 0.0f;
+	float sin_ = 0.0f;
 
 	void _LoadValue();
 

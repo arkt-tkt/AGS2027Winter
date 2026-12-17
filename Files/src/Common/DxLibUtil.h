@@ -1,5 +1,6 @@
 #pragma once
 #include <DxLib.h>
+#include <vector>
 #include "Geometry.h"
 
 namespace DxLibUtil
@@ -59,6 +60,10 @@ namespace DxLibUtil
 	MATRIX Multiplication(const MATRIX& child, const MATRIX& parent);
 
 	VECTOR GetScreenPosToWorldPos(const VECTOR& worldPos, int scr_x, int scr_y);
+
+	// 多角形の頂点座標を返す
+	std::vector<std::pair<int, int>> GetPolygonalCorners(int x, int y, int max_length,
+		const std::vector<float>& length_rate, unsigned int color = 0xffffffu);
 
 	// 色線形補間
 	unsigned int LerpColor(const unsigned int& a, const unsigned int& b, float t);

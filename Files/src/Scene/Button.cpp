@@ -13,8 +13,11 @@ bool Button::CheckHit(Vector2 point, Vector2 offset) const
 		point.y <= posOffset.y + size.y * 0.5f);
 }
 
-void Button::Draw(Vector2 offset) const
+void Button::Draw(Vector2 offset)
 {
+	if (font == -1) font = GetDefaultFontHandle();
+	if (subFont == -1) subFont = font;
+
 	(this->*draw_)(offset);
 }
 
@@ -33,8 +36,7 @@ void Button::ChangeDrawPattern(DRAW_PATT pat)
 
 void Button::_DrawLeftUp(Vector2 offset) const
 {
-	auto tmpFont = font;
-	if (tmpFont == -1) tmpFont = GetDefaultFontHandle();
+	auto txtPosY = GetFontSizeToHandle(font);
 
 	Vector2 posOffsetMinus = pos + offset - size * 0.5f;
 
@@ -60,17 +62,23 @@ void Button::_DrawLeftUp(Vector2 offset) const
 	Vector2 textPosOffset = posOffsetMinus + textPos;
 
 	DrawStringFToHandle(textPosOffset.x, textPosOffset.y,
-		(label).c_str(), outline, tmpFont);
+		(label).c_str(), outline, font);
 
-	DrawStringFToHandle(textPosOffset.x, textPosOffset.y + textPos.y,
-		("\n" + text).c_str(), outline, tmpFont);
+	if (font == subFont)
+	{
+		DrawRotaStringFToHandle(textPosOffset.x, textPosOffset.y + txtPosY,
+			0.8, 0.8, 0.0, 0.0, 0.0,
+			outline, subFont, 0u, 0, (text).c_str());
+	}
+	else
+	{
+		DrawStringFToHandle(textPosOffset.x, textPosOffset.y + txtPosY,
+			(text).c_str(), outline, subFont);
+	}
 }
 
 void Button::_DrawCenter(Vector2 offset) const
 {
-	auto tmpFont = font;
-	if (tmpFont == -1) tmpFont = GetDefaultFontHandle();
-
 	Vector2 posOffsetMinus = pos + offset - size * 0.5f;
 
 	if (alpha > 0u)
@@ -93,8 +101,8 @@ void Button::_DrawCenter(Vector2 offset) const
 	}
 
 	using namespace MathUtil;
-	int height = GetFontAscentToHandle(tmpFont);
-	int width = GetDrawStringWidthToHandle((label).c_str(), -1, tmpFont);
+	int height = GetFontAscentToHandle(font);
+	int width = GetDrawStringWidthToHandle((label).c_str(), -1, font);
 	height = Round(height * 1.2f);
 
 	if (text.size() == 0)
@@ -102,19 +110,19 @@ void Button::_DrawCenter(Vector2 offset) const
 		DrawStringToHandle(
 			Round((pos + offset).x - width / 2.0f),
 			Round((pos + offset).y - height * 0.5f),
-			(label).c_str(), outline, tmpFont);
+			(label).c_str(), outline, font);
 	}
 	else
 	{
 		DrawStringToHandle(
 			Round((pos + offset).x - width / 2.0f),
 			Round((pos + offset).y - height * 1.25f),
-			(label).c_str(), outline, tmpFont);
+			(label).c_str(), outline, font);
 
-		width = GetDrawStringWidthToHandle((text).c_str(), -1, tmpFont);
+		width = GetDrawStringWidthToHandle((text).c_str(), -1, subFont);
 		DrawStringToHandle(
 			Round((pos + offset).x - width / 2.0f),
 			Round((pos + offset).y + height * 0.25f),
-			(text).c_str(), outline, tmpFont);
+			(text).c_str(), outline, subFont);
 	}
 }

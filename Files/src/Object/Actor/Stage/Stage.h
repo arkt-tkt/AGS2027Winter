@@ -29,9 +29,10 @@ public:
 	std::vector<std::shared_ptr<Collider3D>> GetColliders() const;
 	std::vector<std::weak_ptr<Collider3D>> GetWeakColliders() const;
 	int GetCaptureCount();
+	float GetProgress() const { return progress_; }
 	float GetSpStability() const { return stability_; }
 	void SetSpStability(float stability) { stability_ = stability; }
-	float GetSpStabChangeRate() const { return stabChanceRate_; }
+	float GetSpStabChangeRate() const { return stabChangeRate_; }
 
 	void SetPlayerPtr(std::weak_ptr<Player> player) { player_ = player; }
 	Player* GetPlayerPtr() const { return player_.lock().get(); }
@@ -43,6 +44,11 @@ private:
 	static constexpr float LOSS_STABILITY_PER_SECOND = -0.667f;
 	static constexpr float GAIN_STABILITY_PER_SECOND = 0.24f;
 	static constexpr float MAX_STABILITY = 100.0f;
+
+	static constexpr float PROGRESS_TIME = 180.0f;
+	static constexpr float PROGRESS_MIN_MULT = 0.5f;
+	static constexpr float PROGRESS_MAX_MULT = 1.0f;
+	static constexpr float PROGRESS_MAX_BONUS = 2.0f;
 
 	static constexpr Vector3 CAPTURE_POINT_POS[CAPTURE_POINT_NUM] = 
 	{
@@ -62,7 +68,8 @@ private:
 	std::shared_ptr<Vendor> vendor_;
 	std::vector<std::shared_ptr<CapturePoint>> capturePoints_;
 
-	float stability_ = MAX_STABILITY;
-	float stabChanceRate_ = 0.0f;
+	float stability_ = MAX_STABILITY; // タイマー
+	float stabChangeRate_ = 0.0f; // タイマーの秒間変動量
+	float progress_; // ゲームの進行度
 
 };

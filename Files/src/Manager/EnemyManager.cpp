@@ -3,7 +3,7 @@
 #include "../Scene/SceneBase.h"
 #include "../Utility/RNG.h"
 #include "../Application.h"
-#include "SceneManager.h"
+#include "FPSManager.h"
 #include "EnemyManager.h"
 
 EnemyManager* EnemyManager::instance_ = nullptr;
@@ -48,10 +48,16 @@ void EnemyManager::Update()
 		++it;
 	}
 
-	spawnTimer_ += SceneManager::GetInstance().GetDeltaTime();
-	if (spawnTimer_ >= SPAWN_INTERVAL)
+	sinRate_ += FPSManager::GetInstance().GetDeltaTime<float>() * BASE_SIN_SPEED;
+	sin_ = std::sin(sinRate_);
+
+
+	spawnTimer_ += FPSManager::GetInstance().GetDeltaTime<float>();
+	// ƒTƒCƒ“(-1`1)‚ð0`1‚É’²®
+	auto spawnTime = MathUtil::Lerp(SPAWN_INTERVAL_MIN, SPAWN_INTERVAL_MAX, (sin_ + 1.0f) * 0.5f);
+	while (spawnTimer_ >= spawnTime)
 	{
-		spawnTimer_ = 0.0f;
+		spawnTimer_ -= spawnTime;
 		Spawn();
 	}
 }
@@ -70,6 +76,9 @@ void EnemyManager::Draw()
 	{
 		cell->Draw();
 	}
+#ifdef _DEBUG
+	DrawFormatString(200, 200, 0xffffffu, "sin rate: %.2f", sin_);
+#endif
 }
 
 void EnemyManager::Spawn()
@@ -77,7 +86,6 @@ void EnemyManager::Spawn()
 	auto ret = Application::GetInstance().GetRNGPointer().GetRandUInt(
 		(uint32_t)data_.size() - 1);
 
-	// ‚Æ‚è‚ ‚¦‚¸1Ží—Þ‚ð’èŠú“I‚É¶¬‚·‚é
 	for (auto& cell : pool_)
 	{
 		if (!cell->IsAlive())

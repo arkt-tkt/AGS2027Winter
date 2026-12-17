@@ -28,6 +28,10 @@ private:
 	InputManager& operator=(InputManager&&) = delete;
 
 public:
+	static constexpr float MOUSE_SENSITIVITY = 0.07f;
+	static constexpr float PAD_POINTER_SENSITIVITY = 320.0f;
+	static constexpr float PAD_POINTER_REEL_SPEED = PAD_POINTER_SENSITIVITY * 1.5f;
+
 	enum class TAGS
 	{
 		NONE,
@@ -73,6 +77,7 @@ public:
 	{
 		DOWN,
 		UP,
+		NNOW_UP,
 		MAX
 	};
 
@@ -102,6 +107,7 @@ public:
 	bool Release();
 
 	const bool GetMouseVisibility() const;
+	MOUSE_POINTER GetMousePointerMode() const { return mousePtrMode_; }
 	void SetMousePointerMode(MOUSE_POINTER mode);
 
 	void AddorReplaceMap(int padNum, TAGS tag, INPUT_MAP map);
@@ -124,12 +130,13 @@ public:
 	bool CheckDownKey(int DxLib_KEYcode) const;
 	bool CheckUpKey(int DxLib_KEYcode) const;
 
-	// マウスポインタの座標を取得
-	Vector2 GetMousePos() const;
-	// マウスポインタの移動距離を取得 ※マウスロック中専用
-	Vector2 GetMouseMoveLength() const;
-	// マウスポインタが移動したかどうか
-	bool IsMouseMoved() const;
+	float GetStickMult(int num) const { return gamepads_[num]->GetStickMult(); }
+
+	// マウス系関数
+	Vector2 GetMousePos() const; // マウスポインタの座標を取得
+	float GetMouseSensitivity() const { return mouseSense_; }
+	Vector2 GetMouseMoveLength() const; // マウスポインタの移動距離(画面中央からの距離)を取得
+	bool IsMouseMoved() const; // マウスポインタが移動したかどうか
 
 	bool CheckNowMouse(int mouse_button_num) const;
 	bool CheckPrevMouse(int mouse_button_num) const;
@@ -162,6 +169,7 @@ private:
 	KEY_STATE_ARRAY prevKey_; // 直前のキー情報
 
 	MOUSE_POINTER mousePtrMode_ = MOUSE_POINTER::FREE;
+	float mouseSense_ = MOUSE_SENSITIVITY;
 
 	Vector2 prevMousePos_; // マウスポインタの座標
 	Vector2 nowMousePos_; // マウスポインタの座標

@@ -333,21 +333,26 @@ void Camera::UpdateAngles()
 	auto& ins = InputManager::GetInstance();
 	const float dt = SceneManager::GetInstance().GetDeltaTime();
 
-	Vector2 mVec(0, 0);
+	Vector2 mVec;
 	if (mouseCamControl_)
 	{
-		mVec = ins.GetMouseMoveLength() * mouseSensitivity_ * dt;
+		mVec = ins.GetMouseMoveLength() * ins.GetMouseSensitivity() * dt;
 	}
 
-	const float stickSensitivity = 1.8f / float(Gamepad::DINPUT_STICK_MAX) * dt;
-	Vector2 pVec(0, 0);
-	pVec.y -= ins.CheckNowMap(1, InputManager::TAGS::VIEW_UP) * stickSensitivity;
-	pVec.y += ins.CheckNowMap(1, InputManager::TAGS::VIEW_DOWN) * stickSensitivity;
-	pVec.x -= ins.CheckNowMap(1, InputManager::TAGS::VIEW_LEFT) * stickSensitivity;
-	pVec.x += ins.CheckNowMap(1, InputManager::TAGS::VIEW_RIGHT) * stickSensitivity;
-	float pLen = pVec.Length();
-	pVec.Normalize();
-	pVec *= pLen;
+	const float stickSensitivity = ins.GetStickMult(1) / float(Gamepad::DINPUT_STICK_MAX) * dt;
+	Vector2 pVec;
+	if (ins.GetMousePointerMode() != InputManager::MOUSE_POINTER::PADCTRL)
+	{
+		pVec.y -= ins.CheckNowMap(1, InputManager::TAGS::VIEW_UP);
+		pVec.y += ins.CheckNowMap(1, InputManager::TAGS::VIEW_DOWN);
+		pVec.x -= ins.CheckNowMap(1, InputManager::TAGS::VIEW_LEFT);
+		pVec.x += ins.CheckNowMap(1, InputManager::TAGS::VIEW_RIGHT);
+		pVec *= stickSensitivity;
+
+		float pLen = pVec.Length();
+		pVec.Normalize();
+		pVec *= pLen;
+	}
 
 	angles_.x += (pVec.y + mVec.y) / zoomRatio_;
 	angles_.y += (pVec.x + mVec.x) / zoomRatio_;

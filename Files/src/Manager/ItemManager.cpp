@@ -15,11 +15,11 @@ void ItemManager::LoadItemData()
 	_LoadDesc();
 }
 
-ItemBase::ItemData ItemManager::GetItemData(const std::string& name) const
+ItemBase::ItemData ItemManager::GetItemData(const std::string& key) const
 {
-	for (auto& [key, value] : data_)
+	for (auto& [k, value] : data_)
 	{
-		if (value.key == name) return value;
+		if (value.key == key) return value;
 	}
 
 	return ItemBase::ItemData();

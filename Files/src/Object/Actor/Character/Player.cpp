@@ -414,7 +414,7 @@ void Player::AnimationSwitch()
 			{
 				float dot = (Dot(moveDir_, dirs[i].Normalized()) - DOT_RATE) / (1.0f - DOT_RATE);
 
-				if (dot > 0.0f)
+				if (dot >= 0.0f)
 					animation_->Play(ResourceManager::SRC(srcR + i), 0, true, dot, dot * speed / baseStats_.sprint);
 				else
 					animation_->Stop(ResourceManager::SRC(srcR + i), 0);
@@ -430,7 +430,7 @@ void Player::AnimationSwitch()
 
 				float dot = (Dot(moveDir_, dirs[i].Normalized()) - DOT_RATE) / (1.0f - DOT_RATE);
 
-				if (dot > 0.0f)
+				if (dot >= 0.0f)
 					animation_->Play(ResourceManager::SRC(srcW + i), 0, true, dot, dot * speed);
 				else
 					animation_->Stop(ResourceManager::SRC(srcW + i), 0);

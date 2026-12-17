@@ -440,8 +440,8 @@
 	"Batt_Standard": {
 		"ID": 60,
 		"Model": 60,
-		"Scale": 0.004,
-		"Offset": [ 0.0, 2.5, 2.0 ],
+		"Scale": 0.04,
+		"Offset": [ -1.5, 0.0, 0.5 ],
 
 		"Slot": "Battery",
 		"Price": 100,
@@ -450,12 +450,13 @@
 		"ClipSize": 1,
 		"ReserveClip": 0,
 		"RPM": 60.0,
+		"DrawTime": 0.3,
 		"Script": 1 
 	},
 	"Auxi_ShotHP": {
 		"ID": 61,
 		"Model": 61,
-		"Scale": 0.004,
+		"Scale": 0.0032,
 		"Offset": [ 0.0, 2.5, 2.0 ],
 
 		"Slot": "Auxiliary",
@@ -465,6 +466,7 @@
 		"ClipSize": 3,
 		"ReserveClip": 0,
 		"RPM": 60.0,
+		"DrawTime": 0.3,
 		"Script": 0
 	}
 }

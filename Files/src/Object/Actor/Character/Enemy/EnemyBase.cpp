@@ -34,6 +34,9 @@ void EnemyBase::Draw()
 		Vec3ToVEC(transform_.position + vecZ),
 		0x0000ffu);
 #endif
+
+	if (Dot(transform_.position - scnMng_.GetCameraPtr().GetPosition(),
+		scnMng_.GetCameraPtr().GetTargetVector()) < 0.0f) return;
 	
 	CharacterBase3D::Draw();
 }
@@ -301,7 +304,8 @@ void EnemyBase::TurnVisual()
 void EnemyBase::AttackPlayer()
 {
 	if ((enmMng_.GetPlayerPtr()->GetTransform().position.XZ() - transform_.position.XZ()).LengthSquare() <=
-		ATTACK_RANGE * ATTACK_RANGE && !animation_->IsPlaying(ResourceManager::SRC::ANIME_EN_PUNCH, 0))
+		ATTACK_RANGE * ATTACK_RANGE &&
+		chasing_ && !animation_->IsPlaying(ResourceManager::SRC::ANIME_EN_PUNCH, 0))
 	{
 		animation_->Play(ResourceManager::SRC::ANIME_EN_PUNCH, 0, false);
 
@@ -329,6 +333,8 @@ void EnemyBase::AttackPlayer()
 
 				break;
 			}
+
+			MV1CollResultPolyDimTerminate(hit);
 		}
 	}
 }

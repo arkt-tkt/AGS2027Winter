@@ -258,7 +258,7 @@ void GameScene::DrawUI()
     player_->DrawUI();
 
     DrawFormatString(20, 200, 0xffffffu, "起動中の装置: %1d\n作戦進行度: %.1f%%",
-        stage_->GetCaptureCount(), surviveTime_ / SURVIVAL_TIME * 100.0f);
+        stage_->GetCaptureCount(), stage_->GetProgress() * 100.0f);
 #endif
 
 	auto fId = ResourceManager::GetInstance().Load(ResourceManager::SRC::FONT_GAME).handleId_;
@@ -290,7 +290,8 @@ bool GameScene::Release()
 
     DeleteGraph(uiPoly_.handle_);
     DeleteGraph(filteredRingNId_);
-	DeleteShadowMap(shadowMap_);
+	DeleteShadowMap(shadowStaticMap_);
+    DeleteShadowMap(shadowMap_);
 
     AudioManager::GetInstance().Stop(ResourceManager::SRC::BGM_GAME);
 
@@ -345,8 +346,15 @@ void GameScene::DrawUI3D()
 
     auto& iDat = player_->GetInventoryPtr()->GetData();
     auto ammo = player_->GetInventoryPtr()->GetAmmo();
-    int y = 200;
+    int y = 48;
 
+    // 進行度
+    auto prog = std::to_string(stage_->GetProgress());
+    prog.resize(4);
+    DrawStringC(256, y, "危険度", 0xff8000u, fId);
+    DrawStringC(256, y + 30, prog.c_str(), 0xffffffu, fId);
+
+    y = 200;
     // HP
     auto plHp = MathUtil::Round(player_->GetHP());
     DrawRotaGraph(60, y, 0.2, 0.0,
@@ -408,9 +416,9 @@ void GameScene::DrawUI3D()
     }
     else
     {
-        DrawStringC(256, 413, iDat.name.c_str(), 0xffffffu, fId);
+        DrawStringC(256, 416, iDat.name.c_str(), 0xffffffu, fId);
     }
-    DrawStringC(256, 414 + 30, player_->GetInventoryPtr()->GetFiremodeLabel().c_str(),
+    DrawStringC(256, 416 + 30, player_->GetInventoryPtr()->GetFiremodeLabel().c_str(),
         0xffffffu, fId);
 
     // リング部分
@@ -491,9 +499,7 @@ void GameScene::_StageProgress()
 
     // ステージ進行
     {
-        surviveTime_ += stability >= 100.0f ? dt * 2.0f : dt;
-
-        if (surviveTime_ >= SURVIVAL_TIME)
+        if (stage_->GetProgress() >= 1.0f)
         {
             scnMng_.SetNextSceneVariable(1);
 

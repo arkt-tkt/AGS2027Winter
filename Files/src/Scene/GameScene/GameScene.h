@@ -16,6 +16,8 @@ public:
     void Draw() override;
     void DrawUI() override;
     bool Release() override;
+
+    // w“üƒƒjƒ…[‚ğŠJ‚­
     void ActivateVendorMenu();
 
 #ifdef _DEBUG
@@ -65,9 +67,6 @@ private:
     // UIŒn
     double prevAmmo_;
     double prevReserve_;
-
-    // ‚¢‚¸‚êÁ‚·
-    float surviveTime_ = 0.0f;
 
 #ifdef _DEBUG
     bool godMode_ = false;

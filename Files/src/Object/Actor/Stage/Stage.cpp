@@ -54,8 +54,14 @@ void Stage::Update()
 
 	vendor_->Update();
 
-	stabChanceRate_ = (LOSS_STABILITY_PER_SECOND + GAIN_STABILITY_PER_SECOND * GetCaptureCount());
-	stability_ = MathUtil::Clamp(stability_ + stabChanceRate_ * dt, 0.0f, MAX_STABILITY);
+	stabChangeRate_ = (LOSS_STABILITY_PER_SECOND + GAIN_STABILITY_PER_SECOND * GetCaptureCount());
+	stability_ = MathUtil::Clamp(stability_ + stabChangeRate_ * dt, 0.0f, MAX_STABILITY);
+
+	auto prog = MathUtil::Lerp(PROGRESS_MIN_MULT, PROGRESS_MAX_MULT, stability_ / MAX_STABILITY) *
+		dt / PROGRESS_TIME;
+	prog *= stability_ == MAX_STABILITY ? prog * PROGRESS_MAX_BONUS : 1.0f;
+
+	progress_ += prog;
 }
 
 void Stage::DrawStatic()

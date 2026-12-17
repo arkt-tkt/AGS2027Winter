@@ -2,6 +2,7 @@
 #include "../Application.h"
 #include "../Common/Geometry.h"
 #include "../Common/MathUtil.h"
+#include "FPSManager.h"
 #include "InputManager.h"
 
 InputManager* InputManager::instance_ = nullptr;
@@ -376,10 +377,7 @@ void InputManager::InitInputMap()
 
 	for (int i = DX_INPUT_PAD1; i <= DX_INPUT_PAD16; ++i)
 	{
-		if (i > PAD_NUM_MAX)
-		{
-			break;
-		}
+		if (i > PAD_NUM_MAX) break;
 
 		AddorReplaceMap(i, TAGS::MOVE_UP,
 			{ { btn::LSTICK_U, btn::NONE }, { KEY_INPUT_W, 0x00 }, 0 });
@@ -468,10 +466,17 @@ void InputManager::UpdateMouse()
 	case MOUSE_POINTER::PADCTRL:
 	{
 		Vector2 vec;
-		if (CheckNowMap(1, TAGS::MOVE_UP, false)) vec.y--;
-		if (CheckNowMap(1, TAGS::MOVE_UP, false)) vec.y++;
-		if (CheckNowMap(1, TAGS::MOVE_UP, false)) vec.x++;
-		if (CheckNowMap(1, TAGS::MOVE_UP, false)) vec.x++;
+		vec.y -= CheckNowMap(1, TAGS::MOVE_UP, false);
+		vec.y += CheckNowMap(1, TAGS::MOVE_DOWN, false);
+		vec.x -= CheckNowMap(1, TAGS::MOVE_LEFT, false);
+		vec.x += CheckNowMap(1, TAGS::MOVE_RIGHT, false);
+
+		vec *= GetStickMult(1) * PAD_POINTER_SENSITIVITY / Gamepad::DINPUT_STICK_MAX *
+			FPSManager::GetInstance().GetDeltaTime<float>();
+
+		intX = MathUtil::Clamp(intX + static_cast<int>(vec.x), 0, Application::RESOLUTION_WIDTH);
+		intY = MathUtil::Clamp(intY + static_cast<int>(vec.y), 0, Application::RESOLUTION_HEIGHT);
+		SetMousePoint(intX, intY);
 		break;
 	}
 	case MOUSE_POINTER::LOCK:
@@ -542,6 +547,13 @@ void InputManager::UpdateMapLock()
 					continue;
 				}
 				break;
+			case UNLOCK::NNOW_UP:
+				if (!InputManager::CheckNowMap(i, map, true, false) ||
+					InputManager::CheckUpMap(i, map, true, false))
+				{
+					it = pad.erase(it);
+					continue;
+				}
 			}
 
 			++it;

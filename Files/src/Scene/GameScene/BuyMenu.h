@@ -15,6 +15,7 @@ class BuyMenu
 {
 public:
 	BuyMenu(std::weak_ptr<Player> player);
+	~BuyMenu();
 
 	void Update();
 	void Draw();
@@ -45,21 +46,30 @@ private:
 	static constexpr Vector2 LINEUP_BUTTON_SIZE = { LINEUP_FRAME_SIZE.x - 20 * 2, 130 };
 	static constexpr Vector2 LINEUP_BUTTON_OFFSET = { LINEUP_FRAME_SIZE.x / 2, LINEUP_BUTTON_SIZE.y / 2 + 20 };
 
+	static constexpr Vector2 STATUS_SCREEN_POS = {
+		LINEUP_FRAME_SIZE.x, 290 };
+	static constexpr Vector2 STATUS_SCREEN_SIZE = {
+		Application::RESOLUTION_WIDTH - STATUS_SCREEN_POS.x - 20,
+		Application::RESOLUTION_HEIGHT - STATUS_SCREEN_POS.y - 20 };
 
 	std::weak_ptr<Player> player_;
 
+	int lineupReelId_;
+	int statusScreenId_;
+
 	Inventory::SLOT buySlot_ = Inventory::SLOT::SLOT_PRIMARY1;
 	ItemManager::SLOT prevItemSlot_ = ItemManager::SLOT::PRIMARY;
-	ItemBase::ItemData slotData_;
+
+	ItemBase::ItemData equipData_;
+	ItemBase::ItemData cartData_;
 	
 	Button slotButton_;
 	Button basketButton_;
 	Button buyButton_;
 	Button cancelButton_;
-	Button lineupFrame_;
 
-	std::string buyItemId_;
-	std::string buyItemName_;
+	Button lineupFrame_;
+	Button statScreen_;
 
 	bool isActive_ = false;
 	float lineUpOffset_;
@@ -69,6 +79,7 @@ private:
 
 	void _Init();
 	void _ChangeSlot(Inventory::SLOT slot);
+	void DrawStatScreen();
 	void _Deactive();
 
 };

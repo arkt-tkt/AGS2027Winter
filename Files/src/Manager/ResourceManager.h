@@ -36,8 +36,9 @@ public:
 	{
 		NONE = -1,
 
-		FONT_GAME,
 		FONT_SYSTEM,
+		FONT_GAME,
+		FONT_GAME_S,
 
 		IMAGE_LOGO = 10,
 		IMAGE_TITLE,

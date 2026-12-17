@@ -103,8 +103,6 @@ private:
 	static constexpr float FOLLOW_TP_LOCAL_TARGET_POS_Z = 500.0f;
 	static constexpr float FOLLOW_TP_LOCAL_CAMERA_POS_Z = -100.0f;
 
-	static constexpr float MOUSE_SENSITIVITY_INIT = 0.1f;
-
 	static constexpr float UP_ANGLE_LIMIT = -64.0f * MathUtil::PI_F / 180.0f;
 	static constexpr float DOWN_ANGLE_LIMIT = 64.0f * MathUtil::PI_F / 180.0f;
 
@@ -143,7 +141,6 @@ private:
 	float zoomLerpRatio_ = 0.0f;
 
 	bool mouseCamControl_;
-	float mouseSensitivity_ = MOUSE_SENSITIVITY_INIT;
 
 	void UpdateDxLibCamera();
 

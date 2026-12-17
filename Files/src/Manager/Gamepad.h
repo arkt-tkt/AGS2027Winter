@@ -49,7 +49,7 @@ public:
 
 		BUTTON_SELECT,
 		BUTTON_START,
-		
+
 		BUTTON_L1,
 		BUTTON_R1,
 		BUTTON_L2,
@@ -180,6 +180,8 @@ public:
 
 	bool IsNintendoJoypad() const;
 
+	float GetStickMult() const { return stickMult_; }
+
 	const std::string& GetButtonName(PAD_INPUT in) const;
 
 private:
@@ -189,12 +191,16 @@ private:
 	static constexpr int DINPUT_DEADZONE = static_cast<int>(DINPUT_STICK_MAX * DEADZONE);
 	// XInputのデッドゾーン実数値
 	static constexpr int XINPUT_DEADZONE = static_cast<int>(XINPUT_STICK_MAX * DEADZONE);
+	// スティック入力の感度倍率初期値
+	static constexpr float STICK_MULT = 4.0f;
 
 	// このGamepadの内部番号
 	const int PAD_NUM;
 
 	// DxLib::GetJoypadType関数で得られたタイプ
 	int padTypeNum_;
+
+	float stickMult_ = STICK_MULT;
 
 	using BUTTON_STATE_ARRAY = std::array<int, static_cast<size_t>(PAD_INPUT::END)>;
 	BUTTON_STATE_ARRAY nowButton_;

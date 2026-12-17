@@ -8,7 +8,7 @@
 		"Description": "堅牢な軍用アサルトライフル。"
 	},
 	"Weap_MCX": {
-		"Name": "MRX.300 Shadow C",
+		"Name": "MRX .300 Shadow C",
 		"Description": "カスタムアサルトライフル。.300亜音速弾を使用。"
 	},
 	"Weap_Colt9mm": {
@@ -53,11 +53,11 @@
 		"Description": "ハイパワー拳銃。マガジンサイズはかなり小さい。"
 	},
 	"Auxi_ShotHP": {
-		"Name": "N3-A Regenerative Stim",
-		"Description": "HPを回復する。"
+		"Name": "N3-A 回復剤",
+		"Description": "HPを2秒かけて50回復する。"
 	},
 	"Batt_Standard": {
-		"Name": "Charged Battery",
-		"Description": "シールドを回復する。"
+		"Name": "シールド用バッテリー",
+		"Description": "シールドを瞬時に200回復する。"
 	}
 }
