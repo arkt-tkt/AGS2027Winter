@@ -115,7 +115,7 @@ VECTOR DxLibUtil::VInverse(const VECTOR& In)
 	return VMinus(In);
 }
 
-bool DxLibUtil::VEquals(const VECTOR& In1, const VECTOR& In2)
+bool DxLibUtil::VEqual(const VECTOR& In1, const VECTOR& In2)
 {
 	return In1.x == In2.x && In1.y == In2.y && In1.z == In2.z;
 }
@@ -137,6 +137,15 @@ MATRIX DxLibUtil::Multiplication(const VECTOR& childEuler, const VECTOR& parentE
 MATRIX DxLibUtil::Multiplication(const MATRIX& child, const MATRIX& parent)
 {
 	return MMult(child, parent);
+}
+
+bool DxLibUtil::MEqual(const MATRIX& In1, const MATRIX& In2)
+{
+	for (int i = 0; i < 4; ++i) for (int j = 0; j < 4; ++j)
+	{
+		if (In1.m[i][j] != In2.m[i][j]) return false;
+	}
+	return true;
 }
 
 VECTOR DxLibUtil::GetScreenPosToWorldPos(const VECTOR& worldPos, int scr_x, int scr_y)

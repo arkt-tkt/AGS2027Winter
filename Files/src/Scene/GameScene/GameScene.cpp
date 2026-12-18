@@ -133,16 +133,16 @@ void GameScene::Update()
         scnMng_.GetCameraPtr().ChangeCameraMode(Camera::MODE::FOLLOW_FP);
     }
 
-    ProjectileManager::GetInstance().Update();
-
     stage_->Update();
-
-	EnemyManager::GetInstance().Update();
 
 #ifdef _DEBUG
     player_->SetGodMode(godMode_);
 #endif
     player_->Update();
+
+    EnemyManager::GetInstance().Update();
+
+    ProjectileManager::GetInstance().Update();
 
     buyMenu_->Update();
 

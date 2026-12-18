@@ -61,7 +61,7 @@ public:
 
 private:
 	static constexpr int POOL_SIZE = 20;
-	static constexpr float SPAWN_INTERVAL_MIN = 1.0f;
+	static constexpr float SPAWN_INTERVAL_MIN = 2.0f;
 	static constexpr float SPAWN_INTERVAL_MAX = 7.0f;
 	static constexpr float BASE_SIN_SPEED = 2.0f / 30; // ƒTƒCƒ“‚ÌŽüŠú
 

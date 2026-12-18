@@ -74,12 +74,6 @@ void CharacterBase3D::LateUpdate()
 
 void CharacterBase3D::Draw()
 {
-	if ((scnMng_.GetCameraPtr().GetPosition() - transform_.position).LengthSquare() >
-		std::pow(Camera::CAMERA_FAR_RANGE * 1.12f, 2.0f))
-	{
-		return;
-	}
-
 	transform_.Draw();
 
 #ifdef _DEBUG
@@ -252,8 +246,7 @@ bool CharacterBase3D::CollisionStage()
 
 			// 衝突判定後１度だけ行う分岐
 			auto yDot = VDot(hit.Normal, VGet(0, -1, 0));
-			if (yDot >= 0.8f || // 衝突対象が天井と思しき場合
-				yDot >= 0.8f || // 衝突対象が床と思しき場合
+			if (!MathUtil::Within(yDot, -0.8f, 0.8f) || // 衝突対象が天井or床と思しき場合
 				VDot(hit.Normal, Vec3ToVEC(velocity_)) >= 0.5f) // 衝突対象の法線が移動方向と近しい場合
 			{
 				// 無視
@@ -261,7 +254,7 @@ bool CharacterBase3D::CollisionStage()
 			}
 
 			// 衝突しないギリギリになるまで繰り返す
-			for (int tryCnt = 0; tryCnt < 16; tryCnt++)
+			for (int tryCnt = 0; tryCnt < 8; tryCnt++)
 			{
 				int pHit = HitCheck_Capsule_Triangle(
 					Vec3ToVEC(col->GetColliderData().pos1),
@@ -272,7 +265,7 @@ bool CharacterBase3D::CollisionStage()
 				if (pHit)
 				{
 					// ほんの少しずつ法線方向にズラす
-					transform_.position += VECToVec3(hit.Normal) * 0.125f;
+					transform_.position += VECToVec3(hit.Normal) * 0.25f;
 					UpdateColliders();
 					continue;
 				}
@@ -413,6 +406,10 @@ void CharacterBase3D::CollisionProjectile()
 			{
 				auto& pDat = pCol->GetColliderData();
 
+				// 衝突判定
+				auto root = MV1GetFramePosition(transform_.modelId, 0);
+
+				// 衝突判定
 				auto hits = MV1CollCheck_Capsule(
 					col->GetColliderData().modelId, -1,
 					Vec3ToVEC(pDat.pos1),

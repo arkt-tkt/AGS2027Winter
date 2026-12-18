@@ -2,6 +2,7 @@
 #include "../../Manager/FPSManager.h"
 #include "../../Manager/ResourceManager.h"
 #include "../../Manager/SceneManager.h"
+#include "../Common/Transform3D.h"
 #include "ActorBase3D.h"
 
 ActorBase3D::ActorBase3D()
@@ -27,7 +28,6 @@ void ActorBase3D::Init()
 	InitOther();
 
 	transform_.Update();
-
 	UpdateColliders();
 }
 

@@ -51,10 +51,10 @@ void EnemyManager::Update()
 	sinRate_ += FPSManager::GetInstance().GetDeltaTime<float>() * BASE_SIN_SPEED;
 	sin_ = std::sin(sinRate_);
 
-
 	spawnTimer_ += FPSManager::GetInstance().GetDeltaTime<float>();
 	// ƒTƒCƒ“(-1`1)‚ð0`1‚É’²®
 	auto spawnTime = MathUtil::Lerp(SPAWN_INTERVAL_MIN, SPAWN_INTERVAL_MAX, (sin_ + 1.0f) * 0.5f);
+
 	while (spawnTimer_ >= spawnTime)
 	{
 		spawnTimer_ -= spawnTime;

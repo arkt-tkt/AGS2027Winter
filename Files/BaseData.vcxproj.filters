@@ -48,6 +48,7 @@
     <ClCompile Include="src\Scene\Button.cpp" />
     <ClCompile Include="src\Setting.cpp" />
     <ClCompile Include="src\Object\Common\Polygon3D.cpp" />
+    <ClCompile Include="src\Scene\GuideScene\GuideScene.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\Object\Actor\ActorBase3D.h" />
@@ -98,6 +99,7 @@
     <ClInclude Include="src\Scene\Button.h" />
     <ClInclude Include="src\Setting.h" />
     <ClInclude Include="src\Object\Common\Polygon3D.h" />
+    <ClInclude Include="src\Scene\GuideScene\GuideScene.h" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="src\Shader\PostEffect\ScreenEffect.hlsl" />

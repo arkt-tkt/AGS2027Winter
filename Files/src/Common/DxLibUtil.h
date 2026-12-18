@@ -49,7 +49,7 @@ namespace DxLibUtil
 	VECTOR VInverse(const VECTOR& In);
 
 	// VECTOR 型の等価演算
-	bool VEquals(const VECTOR& In1, const VECTOR& In2);
+	bool VEqual(const VECTOR& In1, const VECTOR& In2);
 
 	// オイラー角からXYZ順の回転行列を取得
 	MATRIX MGetRotXYZ(const VECTOR& euler);
@@ -58,6 +58,8 @@ namespace DxLibUtil
 	MATRIX Multiplication(const VECTOR& childEuler, const VECTOR& parentEuler);
 	// 親子の回転行列を合成する
 	MATRIX Multiplication(const MATRIX& child, const MATRIX& parent);
+
+	bool MEqual(const MATRIX& In1, const MATRIX& In2);
 
 	VECTOR GetScreenPosToWorldPos(const VECTOR& worldPos, int scr_x, int scr_y);
 

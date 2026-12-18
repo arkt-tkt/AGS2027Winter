@@ -34,9 +34,6 @@ void EnemyBase::Draw()
 		Vec3ToVEC(transform_.position + vecZ),
 		0x0000ffu);
 #endif
-
-	if (Dot(transform_.position - scnMng_.GetCameraPtr().GetPosition(),
-		scnMng_.GetCameraPtr().GetTargetVector()) < 0.0f) return;
 	
 	CharacterBase3D::Draw();
 }
@@ -183,7 +180,7 @@ void EnemyBase::LateProc()
 			chasePos_ = playerPos;
 
 			auto growl = Application::GetInstance().GetRNGPointer().GetRandUInt(
-				MathUtil::Round(1000 * 60 * scnMng_.GetDeltaTime()));
+				MathUtil::Round(100 / scnMng_.GetDeltaTime()));
 
 			if (growl < 19u && growlCT_ <= 0.0f)
 			{

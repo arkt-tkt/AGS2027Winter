@@ -70,7 +70,7 @@ Collider3D::Collider3D(TYPE type, int handle_id)
 		handle_id
 	)
 {
-	MV1SetupCollInfo(baseData_.modelId);
+	MV1SetupCollInfo(baseData_.modelId, -1);
 	SharedConstructor();
 }
 
@@ -80,7 +80,17 @@ void Collider3D::Update(const Position3& world_pos, const Vector3& world_rot)
 
 	if (baseData_.shape == SHAPE::MODEL)
 	{
-		MV1RefreshCollInfo(baseData_.modelId);
+		if (baseData_.modelId)
+		{
+			auto mat = MV1GetMatrix(baseData_.modelId);
+
+			if (!MEqual(prevMat_, mat))
+			{
+				MV1RefreshCollInfo(baseData_.modelId);
+			}
+
+			prevMat_ = mat;
+		}
 		return;
 	}
 

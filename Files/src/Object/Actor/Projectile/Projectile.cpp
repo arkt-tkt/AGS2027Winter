@@ -90,9 +90,6 @@ void Projectile::HitEnv()
 
 void Projectile::InitParam()
 {
-	transform_.position = transform_.position2nd = dat_.position;
-	velocity_ = dat_.velocity;
-
 	hp_ = dat_.penetration + 1;
 	aliveTimer_ = 0.0f;
 	effectTimer_ = EFFECT_DRAW_FRAME_MAX;
@@ -100,6 +97,9 @@ void Projectile::InitParam()
 
 void Projectile::InitModel()
 {
+	transform_.position = transform_.position2nd = dat_.position;
+	velocity_ = dat_.velocity;
+
 	effectPId_ = PlayEffekseer3DEffect(
 		resMng_.Load(ResourceManager::SRC::EFFEKSEER_BULLET).handleId_);
 

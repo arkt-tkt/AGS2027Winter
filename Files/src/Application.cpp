@@ -40,7 +40,8 @@ bool Application::Init()
 	AudioManager::GetInstance().RegisterAll();
 
 	// FPSManager
-	FPSManager::CreateInstance(GetRefreshRate());
+	//FPSManager::CreateInstance(GetRefreshRate());
+	FPSManager::CreateInstance();
 
 	// InputManager
 	InputManager::CreateInstance(DX_INPUT_PAD1);

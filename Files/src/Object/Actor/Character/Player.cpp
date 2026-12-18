@@ -221,6 +221,7 @@ void Player::Move()
 	// 右移動の処理
 	moveDir_.x += INS.CheckNowMap(INPUT_NUM, tag::MOVE_RIGHT);
 
+	// 入力強度を別で取っておく
 	auto len = (std::min)(1.0f, moveDir_.Length() / Gamepad::DINPUT_STICK_MAX);
 
 	// 先の処理のために正規化
@@ -257,23 +258,24 @@ void Player::Move()
 		moveSpeed = (quaMat * moveDir_) * len * stats_.accel * dt;
 
 		// 移動方向と速度の内積を計算して、減速率を調整
-		dotRate = (Dot(moveSpeed.XZ(), velocity_.XZ()) + 1.0f) * 0.5f;
+		dotRate = (Dot(moveSpeed.XZ().Normalized(), velocity_.XZ().Normalized()) + 1.0f) * 0.5f;
 	}
 
 	// 自身の足元～カメラの向き先
-	auto toTarget = scnMng_.GetCameraPtr().GetTargetVector();
+	auto toTarget = scnMng_.GetCameraPtr().GetTargetPosition() - transform_.position;
 
 	// 移動方向とカメラ方向で内積を取る
 	const auto DOT = Dot(
-		Vector2(moveSpeed.x, moveSpeed.z),
-		Vector2(toTarget.x, toTarget.z));
+		Vector2(moveSpeed.x, moveSpeed.z).Normalized(),
+		Vector2(toTarget.x, toTarget.z).Normalized());
 
 	// 移動方向による移動速度倍率
 	const auto DIR_MOVE_MULT = 1.0f - 0.1f + DOT * 0.1f;
 	// スプリント姿勢による移動速度倍率
 	const auto SPRINT_MULT = 1.0f + sprintStance_ * (stats_.sprint - 1.0f);
-	// スプリント姿勢による移動速度倍率
+	// 移動速度上限
 	auto maxSpd_ = stats_.movement * DIR_MOVE_MULT * SPRINT_MULT * dt * ITEM_DAT.movement;
+
 #ifdef _DEBUG
 	const float GOD_SPEED = (godMode_ ? 1.334f : 1.0f);
 	moveSpeed *= GOD_SPEED;
@@ -281,22 +283,24 @@ void Player::Move()
 #endif
 
 	// 緩やかに減速、多少滑る
-	float decaySpeed = MathUtil::Lerp(std::exp(-stats_.deccel * dt), 1.0f, dotRate);
+	float decaySpeed = MathUtil::Lerp(std::exp(-stats_.deccel * (0.0033f / dt)), 1.0f, dotRate);
 	velocity_.x *= decaySpeed;
 	velocity_.z *= decaySpeed;
 
 	// 移動速度を加算、ただし移動速度上限に接触している場合は無効
-	if (moveDir_.XZ().LengthSquare() > 0.0f)
+	if (moveDir_.XZ().LengthSquare() > 0.0f &&
+		velocity_.XZ().Length() < maxSpd_)
 	{
-		Vector3 tmpVel = velocity_;
-
-		tmpVel.x += moveSpeed.x;
-		tmpVel.z += moveSpeed.z;
-
-		if (velocity_.XZ().Length() <= maxSpd_)
-		{
-			velocity_ = tmpVel;
-		}
+		velocity_.x += moveSpeed.x;
+		velocity_.z += moveSpeed.z;
+	}
+	// 移動速度上限超過時の補正
+	else if (velocity_.XZ().Length() > maxSpd_)
+	{
+		auto maxLen = velocity_.XZ().Length();
+		auto mul = (std::min)(maxSpd_ / maxLen, 1.0f);
+		velocity_.x *= mul;
+		velocity_.z *= mul;
 	}
 
 	auto fov = scnMng_.GetCameraPtr().GetSpeedFOV();

@@ -83,6 +83,8 @@ private:
 	// (基礎データに座標や回転情報をブレンドしたもの)
 	COLLIDER_DATA data_;
 
+	MATRIX prevMat_;
+
 	// 共通コンストラクタ
 	void SharedConstructor();
 

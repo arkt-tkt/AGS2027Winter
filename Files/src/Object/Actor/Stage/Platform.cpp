@@ -35,15 +35,14 @@ void Platform::Draw()
 
 void Platform::InitParam()
 {
-	transform_.position = 0.0f;
-	transform_.localPosition = Position3(0.0f, 900.0f, 0.0f);
-	transform_.scale = 0.5f;
 }
 
 void Platform::InitModel()
 {
 	// ステージ
 	transform_.modelId = ResourceManager::GetInstance().LoadModelDuplicate(ResourceManager::SRC::MODEL_STAGE);
+	transform_.position = Position3(0.0f, 900.0f, 0.0f);
+	transform_.scale = 0.5f;
 
 	for (const int& IDX : NOHIT_FRAME_ARR)
 	{
@@ -66,7 +65,6 @@ void Platform::InitModel()
 	// スカイドーム
 	skyDome_.modelId = ResourceManager::GetInstance().Load(ResourceManager::SRC::MODEL_SKYDOME).handleId_;
 	skyDome_.position = 0.0f;
-	skyDome_.localPosition = Position3(0.0f, 0.0f, 0.0f);
 	skyDome_.scale = 50.0f;
 	MV1SetMaterialEmiColor(skyDome_.modelId, 0, COLOR_F(0.2f, 0.2f, 0.2f, 1.0f));
 
