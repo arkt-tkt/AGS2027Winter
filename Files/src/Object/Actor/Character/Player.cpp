@@ -282,8 +282,9 @@ void Player::Move()
 	maxSpd_ *= GOD_SPEED;
 #endif
 
-	// ŠÉ‚â‚©‚ÉŒ¸‘¬A‘½­ŠŠ‚é
-	float decaySpeed = MathUtil::Lerp(std::exp(-stats_.deccel * (0.0033f / dt)), 1.0f, dotRate);
+	// ˆÚ“®•ûŒü‚É‰‚¶‚ÄŠÉ‚â‚©‚ÉŒ¸‘¬A‘½­ŠŠ‚é
+	float decaySpeed = MathUtil::Lerp(
+		std::exp(-stats_.deccel * (0.0033f / dt)), 1.0f, std::pow(dotRate, 1.2f));
 	velocity_.x *= decaySpeed;
 	velocity_.z *= decaySpeed;
 
@@ -329,7 +330,9 @@ void Player::AfterMove()
 
 	if (stop_ || !ins.CheckNowMap(INPUT_NUM, tag::INTERACT))
 	{
-		for (auto& [ty, i] : interact_) i.ratio = 0.0f;
+		for (auto& [ty, i] : interact_)
+			i.ratio = 0.0f;
+
 		return;
 	}
 	else

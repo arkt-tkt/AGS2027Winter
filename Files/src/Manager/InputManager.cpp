@@ -440,10 +440,10 @@ void InputManager::InitInputMap()
 			{ { btn::DPAD_R, btn::NONE }, { KEY_INPUT_V, KEY_INPUT_B }, 3 });
 
 		AddorReplaceMap(i, TAGS::WEAPON_SWITCH_F,
-			{ { btn::BUTTON_R1, btn::NONE }, { KEY_INPUT_1, 0x00 }, 10 });
+			{ { btn::BUTTON_R1, btn::NONE }, { KEY_INPUT_2, 0x00 }, 10 });
 
 		AddorReplaceMap(i, TAGS::WEAPON_SWITCH_R,
-			{ { btn::BUTTON_L1, btn::NONE }, { KEY_INPUT_2, 0x00 }, 9 });
+			{ { btn::BUTTON_L1, btn::NONE }, { KEY_INPUT_1, 0x00 }, 9 });
 	}
 }
 

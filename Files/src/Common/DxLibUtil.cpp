@@ -1,3 +1,4 @@
+#include <string>
 #include "MathUtil.h"
 #include "DxLibUtil.h"
 
@@ -316,13 +317,43 @@ COLOR_F DxLibUtil::UInt2ColorF(const unsigned int& color_code)
 	return COLOR_F(float(red) / 255.0f, float(green) / 255.0f, float(blue) / 255.0f, 1.0f);
 }
 
-void DxLibUtil::DrawStringC(int x, int y, const char* string, unsigned int color, int handleId)
+void DxLibUtil::DrawStringC(int x, int y, const char* string, unsigned int color, int handle_id)
 {
-	if (handleId == -1) handleId = GetDefaultFontHandle();
+	if (handle_id == -1) handle_id = GetDefaultFontHandle();
+	int lf = 1; // 改行回数 + 1
+	std::string cStr(string);
+	std::vector<std::string> strs;
+	size_t pos = 0ull, pPos = 0ull; // 文字列分割用の位置を記憶
 
-	int width = GetDrawStringWidthToHandle(string, -1, handleId);
-	int height = GetFontSizeToHandle(handleId);
+	// 改行の回数を数えつつ、改行間で最も長い文字列も取得する
+	while (true)
+	{
+		pos = cStr.find("\n", pPos);
 
-	DrawStringToHandle(x - width / 2, y - height / 2,
-		string, color, handleId);
+		if (pos == std::string::npos)
+		{
+			strs.emplace_back(cStr.substr(pPos, (cStr.size()) - pPos));
+
+			break;
+		}
+
+		strs.emplace_back(cStr.substr(pPos, pos - pPos));
+
+		pPos = pos + 1;
+
+		++lf;
+	}
+
+	// 高さは後から修正
+	int height = GetFontSizeToHandle(handle_id);
+
+	int yOffset = height * int(strs.size()) / 2;
+	for (int i = 0; i < strs.size(); ++i)
+	{
+		// 文字列から幅を計算
+		int width = GetDrawStringWidthToHandle(strs[i].c_str(), -1, handle_id);
+
+		DrawStringToHandle(x - width / 2, y - yOffset + height * i,
+			strs[i].c_str(), color, handle_id);
+	}
 }

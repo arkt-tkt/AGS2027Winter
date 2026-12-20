@@ -59,7 +59,7 @@ void Stage::Update()
 
 	auto prog = MathUtil::Lerp(PROGRESS_MIN_MULT, PROGRESS_MAX_MULT, stability_ / MAX_STABILITY) *
 		dt / PROGRESS_TIME;
-	prog *= stability_ == MAX_STABILITY ? prog * PROGRESS_MAX_BONUS : 1.0f;
+	prog *= stability_ == MAX_STABILITY ? PROGRESS_MAX_BONUS : 1.0f;
 
 	progress_ += prog;
 }

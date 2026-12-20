@@ -24,7 +24,8 @@ public:
 	bool IsActive() const { return isActive_; }
 
 private:
-	static constexpr const char* INV_SLOT_NAME[(int)Inventory::SLOT::MAX] = {
+	static constexpr const char* INV_SLOT_NAME[(int)Inventory::SLOT::MAX] =
+	{
 		"メイン武器 1",
 		"メイン武器 2",
 		"サブ武器",
@@ -33,11 +34,23 @@ private:
 		"補助装備 2",
 	};
 
-	static constexpr Vector2 STANDARD_BUTTON_SIZE = { 480, 100 };
-	static constexpr Vector2 INVENTORY_BUTTON_POS = { 1100, 120 };
-	static constexpr Vector2 BASKET_BUTTON_POS = { 1100, 220 };
-	static constexpr Vector2 BUY_BUTTON_POS = { 1580, 120 };
-	static constexpr Vector2 CANCEL_BUTTON_POS = { 1580, 220 };
+	static constexpr int STATUS_NAME_SIZE = 6;
+	static constexpr const char* STATUS_NAME[STATUS_NAME_SIZE] =
+	{
+		"ダメージ",
+		"貫通力",
+		"連射速度",
+		"弾薬",
+		"リロード時間",
+		"機動性",
+	};
+
+	static constexpr Vector2 STANDARD_BUTTON_SIZE = { 520, 160 };
+	static constexpr Vector2 INVENTORY_BUTTON_POS = { 880, 170 };
+	static constexpr Vector2 BUY_BUTTON_POS = { 1400, 170 };
+
+	static constexpr Vector2 CANCEL_BUTTON_SIZE = { 200, 120 };
+	static constexpr Vector2 CANCEL_BUTTON_POS = { 1780, 170 };
 
 	static constexpr Vector2 LINEUP_FRAME_SIZE = { 580, 1080 };
 	static constexpr Vector2 LINEUP_FRAME_OFFSET = {
@@ -52,6 +65,10 @@ private:
 		Application::RESOLUTION_WIDTH - STATUS_SCREEN_POS.x - 20,
 		Application::RESOLUTION_HEIGHT - STATUS_SCREEN_POS.y - 20 };
 
+	static constexpr Vector2 STATUS_GRAPH_POS_C = {
+		STATUS_SCREEN_SIZE.x * 0.71f, STATUS_SCREEN_SIZE.y / 2 };
+	static constexpr int STATUS_GRAPH_RADIUS = 240;
+
 	std::weak_ptr<Player> player_;
 
 	int lineupReelId_;
@@ -64,7 +81,6 @@ private:
 	ItemBase::ItemData cartData_;
 	
 	Button slotButton_;
-	Button basketButton_;
 	Button buyButton_;
 	Button cancelButton_;
 

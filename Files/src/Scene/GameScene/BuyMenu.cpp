@@ -47,9 +47,11 @@ void BuyMenu::Update()
 			equipData_ = player_.lock()->GetInventoryPtr()->GetSlotData(buySlot_);
 		}
 
-		if (buyButton_.CheckHit(mPos) && !cartData_.key.empty())
+		if (buyButton_.CheckHit(mPos) && !cartData_.key.empty() &&
+			player_.lock()->GetScore() >= cartData_.price)
 		{
 			player_.lock()->GetInventoryPtr()->Add(buySlot_, cartData_.key, true);
+			player_.lock()->ConsumeScore(cartData_.price);
 
 			equipData_ = player_.lock()->GetInventoryPtr()->GetSlotData(buySlot_);
 
@@ -108,22 +110,31 @@ void BuyMenu::Draw()
 		0x202020u, TRUE);
 	SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0x0);
 
-	slotButton_.label = std::string("購入先: ") + INV_SLOT_NAME[(int)buySlot_];
-	slotButton_.text = "  " + equipData_.name;
+	slotButton_.label = std::string("購入先スロット: ") + INV_SLOT_NAME[(int)buySlot_];
+	slotButton_.text = "押してスロットを切り替え\n　" + equipData_.name + "\n　　　　↓\n　" + cartData_.name;
 	slotButton_.Draw();
 
-	basketButton_.label = std::string("購入品: ");
-	basketButton_.text = "  " + cartData_.name;
-	basketButton_.Draw();
-	
-	buyButton_.label = cartData_.key.empty() ? "アイテムを選択して下さい" : "購入";
+	buyButton_.label = "購入不可";
+	buyButton_.text = "　アイテムを選択して下さい";
+	if (!cartData_.key.empty())
+	{
+		if (player_.lock()->GetScore() >= cartData_.price)
+		{
+			buyButton_.label = "購入";
+			buyButton_.text = "　" + cartData_.name + "\n　　　を購入します";
+		}
+		else
+		{
+			buyButton_.text = "　クレジットが足りません";
+		}
+	}
 	buyButton_.Draw();
 
 	cancelButton_.label = "閉じる";
 	cancelButton_.Draw();
 
 	lineupFrame_.Draw();
-	
+
 	float yOffset = lineUpOffset_;
 	for (auto& elem : buyList_)
 	{
@@ -156,17 +167,14 @@ void BuyMenu::_Init()
 	slotButton_.size = STANDARD_BUTTON_SIZE;
 	slotButton_.font = font;
 
-	basketButton_.pos = BASKET_BUTTON_POS;
-	basketButton_.size = STANDARD_BUTTON_SIZE;
-	basketButton_.font = font;
-
 	buyButton_.pos = BUY_BUTTON_POS;
 	buyButton_.size = STANDARD_BUTTON_SIZE;
 	buyButton_.font = font;
 
 	cancelButton_.pos = CANCEL_BUTTON_POS;
-	cancelButton_.size = STANDARD_BUTTON_SIZE;
+	cancelButton_.size = CANCEL_BUTTON_SIZE;
 	cancelButton_.font = font;
+	cancelButton_.ChangeDrawPattern(Button::DRAW_PATT::CENTER);
 
 	lineupFrame_.pos = LINEUP_FRAME_OFFSET;
 	lineupFrame_.size = LINEUP_FRAME_SIZE;
@@ -241,31 +249,39 @@ void BuyMenu::DrawStatScreen()
 
 	auto font = ResourceManager::GetInstance().Load(ResourceManager::SRC::FONT_GAME).handleId_;
 
-	std::vector<std::vector<float>> base;
-	base.emplace_back(std::vector<float>(4, 0.25f));
-	base.emplace_back(std::vector<float>(4, 0.5f));
-	base.emplace_back(std::vector<float>(4, 0.75f));
-	base.emplace_back(std::vector<float>(4, 1.0f));
+	std::vector<std::vector<float>> base =
+	{
+		std::vector<float>(STATUS_NAME_SIZE, 0.25f),
+		std::vector<float>(STATUS_NAME_SIZE, 0.5f),
+		std::vector<float>(STATUS_NAME_SIZE, 0.75f),
+		std::vector<float>(STATUS_NAME_SIZE, 1.0f),
+	};
 
+	// ステータスグラフの基準値
 	std::vector<float> arr =
 	{
 		cartData_.damage * cartData_.shots * 2.0f / 300.0f,
+		cartData_.penetration / 4.0f,
 		60.0f / cartData_.fireRate[0] / 1200.0f,
 		(cartData_.chambering + cartData_.clipSize + cartData_.reserve) / 400.0f,
-		1.2f - cartData_.reloadTime / 4.0f
+		1.2f - cartData_.reloadTime / 4.0f,
+		(cartData_.movement - 0.75f) * 2.0f,
 	};
+
+	// ステータスグラフの描画点
 	std::vector<std::vector<std::pair<int, int>>> baseRet;
+
+	// ステータスグラフのガイド線
 	for (auto& b : base)
 	{
 		baseRet.emplace_back(
 			GetPolygonalCorners(
-				int(STATUS_SCREEN_SIZE.x / 2), int(STATUS_SCREEN_SIZE.y / 2),
-				240, b));
+				int(STATUS_GRAPH_POS_C.x), int(STATUS_GRAPH_POS_C.y),
+				STATUS_GRAPH_RADIUS, b));
 	}
-
 	for (auto& b : baseRet)
 	{
-		for (int i = 0; i < arr.size() - 1; ++i)
+		for (int i = 0; i < b.size() - 1; ++i)
 		{
 			DrawLine(b[i].first, b[i].second,
 				b[i + 1].first, b[i + 1].second, 0x808080u);
@@ -273,25 +289,61 @@ void BuyMenu::DrawStatScreen()
 		DrawLine(b.front().first, b.front().second,
 			b.back().first, b.back().second, 0x808080u);
 	}
-	for (auto& b : baseRet[3])
+	for (int i = 0; i < baseRet.back().size(); ++i)
 	{
-		DrawLine(int(STATUS_SCREEN_SIZE.x / 2), int(STATUS_SCREEN_SIZE.y / 2),
+		auto& b = baseRet.back()[i];
+
+		DrawLine(int(STATUS_GRAPH_POS_C.x), int(STATUS_GRAPH_POS_C.y),
 			b.first, b.second, 0x808080u);
 	}
 
-	auto ret = GetPolygonalCorners(
-		int(STATUS_SCREEN_SIZE.x / 2), int(STATUS_SCREEN_SIZE.y / 2),
-		240, arr);
+	// 実ステータス値グラフ
+	std::string rel = std::to_string(cartData_.reloadTime);
+	rel.resize(4);
 
-	for (int i = 0; i < arr.size() - 1; ++i)
+	std::string statNum[STATUS_NAME_SIZE] =
 	{
-		DrawLine(ret[i].first, ret[i].second,
-			ret[i + 1].first, ret[i + 1].second, 0xffffffu, 3);
+		std::to_string(MathUtil::Round(cartData_.damage) * cartData_.shots),
+		std::to_string(cartData_.penetration),
+		std::to_string(MathUtil::Round(60.0f / cartData_.fireRate[0])) + " 発/秒",
+		std::to_string(cartData_.chambering + cartData_.clipSize) + "/" + std::to_string(cartData_.reserve),
+		rel + " 秒",
+		std::to_string(MathUtil::Round(cartData_.movement * 100.0f)) + " %",
+	};
+
+	auto ret = GetPolygonalCorners(
+		int(STATUS_GRAPH_POS_C.x), int(STATUS_GRAPH_POS_C.y),
+		STATUS_GRAPH_RADIUS, arr);
+
+	for (int i = 0; i < ret.size(); ++i)
+	{
+		if (ret[i] == (*(--ret.end())))
+		{
+			DrawLine(ret.back().first, ret.back().second,
+				ret.front().first, ret.front().second, 0xffffffu, 3);
+		}
+		else
+		{
+			DrawLine(ret[i].first, ret[i].second,
+				ret[i + 1].first, ret[i + 1].second, 0xffffffu, 3);
+		}
 	}
-	DrawLine(ret.front().first, ret.front().second,
-		ret.back().first, ret.back().second, 0xffffffu, 3);
 
+	for (int i = 0; i < baseRet.back().size(); ++i)
+	{
+		Vector2 offset = { float(ret[i].first), float(ret[i].second) };
+		offset -= STATUS_GRAPH_POS_C;
+		offset.Normalize();
+		offset *= 32.0f;
 
+		DrawStringC(baseRet.back()[i].first + MathUtil::Round(offset.x),
+			baseRet.back()[i].second + MathUtil::Round(offset.y),
+			(std::string(STATUS_NAME[i]) + "\n" + statNum[i]).c_str(), 0xffffffu, font);
+	}
+
+	DrawStringToHandle(10, 10, cartData_.description.c_str(), 0xffffffu, font);
+
+	// 最終描画処理
 	SetDrawScreen(Application::GetInstance().GetPreDrawScreen());
 	DrawGraph(int(STATUS_SCREEN_POS.x), int(STATUS_SCREEN_POS.y), statusScreenId_, TRUE);
 }

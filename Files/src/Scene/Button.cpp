@@ -1,4 +1,5 @@
 #include <DxLib.h>
+#include "../Common/DxLibUtil.h"
 #include "../Common/MathUtil.h"
 #include "Button.h"
 
@@ -101,28 +102,9 @@ void Button::_DrawCenter(Vector2 offset) const
 	}
 
 	using namespace MathUtil;
-	int height = GetFontAscentToHandle(font);
-	int width = GetDrawStringWidthToHandle((label).c_str(), -1, font);
-	height = Round(height * 1.2f);
 
-	if (text.size() == 0)
-	{
-		DrawStringToHandle(
-			Round((pos + offset).x - width / 2.0f),
-			Round((pos + offset).y - height * 0.5f),
-			(label).c_str(), outline, font);
-	}
-	else
-	{
-		DrawStringToHandle(
-			Round((pos + offset).x - width / 2.0f),
-			Round((pos + offset).y - height * 1.25f),
-			(label).c_str(), outline, font);
-
-		width = GetDrawStringWidthToHandle((text).c_str(), -1, subFont);
-		DrawStringToHandle(
-			Round((pos + offset).x - width / 2.0f),
-			Round((pos + offset).y + height * 0.25f),
-			(text).c_str(), outline, subFont);
-	}
+	DrawStringC(
+		Round((pos + offset).x),
+		Round((pos + offset).y),
+		(label + text).c_str(), outline, font);
 }

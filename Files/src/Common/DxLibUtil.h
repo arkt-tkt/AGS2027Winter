@@ -1,27 +1,29 @@
 #pragma once
 #include <DxLib.h>
+#include <map>
 #include <vector>
 #include "Geometry.h"
 
 namespace DxLibUtil
 {
-	// Geometry → DxLib変換
+	// Geometry → DxLib 変換
 	FLOAT2 Vec2ToFLT2(const Vector2& v);
-	// DxLib → Geometry変換
+	// DxLib → Geometry 変換
 	Vector2 FLT2ToVec2(const FLOAT2& f);
 
-	// Geometry → DxLib変換
+	// Geometry → DxLib 変換
 	VECTOR Vec3ToVEC(const Vector3& v);
-	// DxLib → Geometry変換
+	// DxLib → Geometry 変換
 	Vector3 VECToVec3(const VECTOR& v);
 
-	// Geometry → DxLib変換(転置含む)
+	// Geometry → DxLib 変換 (転置含む)
 	MATRIX Mat4x4ToMAT(const Matrix4x4& m);
-	// DxLib → Geometry変換(転置含む)
+	// DxLib → Geometry 変換 (転置含む)
 	Matrix4x4 MATToMat4x4(const MATRIX& m);
 
 	// GetRotation関数のオーバーロード
 	Quaternion GetRotation(const MATRIX& m);
+
 	// 暗黙でないゼロベクトル
 	VECTOR VZero();
 	// X方向のみの単位ベクトル
@@ -78,9 +80,11 @@ namespace DxLibUtil
 	unsigned int BlendColor(const std::map<unsigned int, float>& color_weight,
 		unsigned int base_color = 0u);
 
+	// unsigned int → COLOR_F 変換
 	COLOR_F UInt2ColorF(const unsigned int& color_code);
 
-	void DrawStringC(int x, int y, const char* string, unsigned int color, int handleId = -1);
+	// 文字列を中央揃えで描画する(やや動作遅め)
+	void DrawStringC(int x, int y, const char* string, unsigned int color, int handle_id = -1);
 };
 
 using namespace DxLibUtil;
