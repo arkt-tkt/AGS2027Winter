@@ -1,3 +1,4 @@
+#include <cmath>
 #include "../../../Common/DxLibUtil.h"
 #include "../../../Common/MathUtil.h"
 #include "../../../Manager/AudioManager.h"
@@ -11,6 +12,8 @@
 void CharacterBase3D::Update()
 {
 	auto dt = scnMng_.GetDeltaTime();
+
+	invincible_ = (std::max)(invincible_ - dt, 0.0f);
 
 	damageTimer_ = (std::max)(damageTimer_ - dt, 0.0f);
 
@@ -51,7 +54,10 @@ void CharacterBase3D::Update()
 
 		CollisionGravity();
 
-		if (GetHP() > 0.0f) CollisionProjectile();
+		if (GetHP() > 0.0f)
+		{
+			CollisionProjectile();
+		}
 	}
 
 	// 更新
@@ -93,8 +99,10 @@ bool CharacterBase3D::ConsumeScore(int num)
 
 void CharacterBase3D::CalcDamage(float num, bool ignore_shield, bool ignore_hp)
 {
+	// こんな設定にしたらダメージにならないので
 	if (ignore_shield && ignore_hp) return;
 
+	// 死亡判定用
 	auto pHp = hp_;
 
 	if (num > 0.0f)
@@ -288,6 +296,11 @@ bool CharacterBase3D::CollisionStage()
 		// 検出した地面ポリゴン情報の後始末
 		MV1CollResultPolyDimTerminate(hits);
 	}
+
+	// 面が細かい場所に突っ込むと、たまに nan(ind) とか出るので
+	if (!std::isfinite(velocity_.x)) velocity_.x = 0.0f;
+	if (!std::isfinite(velocity_.y)) velocity_.y = 0.0f;
+	if (!std::isfinite(velocity_.z)) velocity_.z = 0.0f;
 
 	return ret;
 }

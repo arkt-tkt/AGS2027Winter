@@ -356,16 +356,14 @@ void GameScene::DrawUI3D()
 
     y = 200;
     // HP
-    auto plHp = MathUtil::Round(player_->GetHP());
     DrawRotaGraph(60, y, 0.2, 0.0,
         ResourceManager::GetInstance().Load(ResourceManager::SRC::IMAGE_HEALTH).handleId_, TRUE);
-    DrawStringC(160, y, std::to_string(plHp).c_str(), healthCol, fSId);
+    DrawStringC(160, y, std::to_string(MathUtil::Round(player_->GetHP())).c_str(), healthCol, fSId);
 
     // シールド
-    auto plSl = MathUtil::Round(player_->GetShield());
     DrawRotaGraph(512 - 60, y, 0.2, 0.0,
         ResourceManager::GetInstance().Load(ResourceManager::SRC::IMAGE_SHIELD).handleId_, TRUE);
-    DrawStringC(512 - 160, y, std::to_string(plSl).c_str(), shieldCol, fSId);
+    DrawStringC(512 - 160, y, std::to_string(MathUtil::Round(player_->GetShield())).c_str(), shieldCol, fSId);
 
     y = 280;
     // クレジット
@@ -422,13 +420,15 @@ void GameScene::DrawUI3D()
         0xffffffu, fId);
 
     // リング部分
+    auto dt = scnMng_.GetDeltaTime();
+
     double nowAmmo = double(ammo.first - iDat.chambering) / iDat.clipSize;
-    prevAmmo_ = MathUtil::Lerp(prevAmmo_, nowAmmo, 0.14f);
+    prevAmmo_ = MathUtil::Lerp(prevAmmo_, nowAmmo, 10.0f * dt);
     DrawCircleGauge(256, 256, 100.0 * prevAmmo_,
         ResourceManager::GetInstance().Load(ResourceManager::SRC::IMAGE_RING_T).handleId_);
 
     nowAmmo = iDat.reserve == 0 ? 0 : double(ammo.second) / iDat.reserve;
-    prevReserve_ = MathUtil::Lerp(prevReserve_, nowAmmo, 0.14f);
+    prevReserve_ = MathUtil::Lerp(prevReserve_, nowAmmo, 10.0f * dt);
     DrawCircleGauge(256, 256, 100.0 * prevReserve_,
         filteredRingNId_);
 
@@ -458,16 +458,20 @@ void GameScene::_StageProgress()
     const auto& input = InputManager::GetInstance();
 
 #ifdef _DEBUG
-    if (input.CheckNowKey(KEY_INPUT_LCONTROL) && input.CheckNowKey(KEY_INPUT_LSHIFT) &&
-        input.CheckDownKey(KEY_INPUT_G))
+    if (input.CheckNowKey(KEY_INPUT_LCONTROL) && input.CheckNowKey(KEY_INPUT_LSHIFT))
     {
-        godMode_ = !godMode_;
-    }
-
-    if (input.CheckNowKey(KEY_INPUT_LCONTROL) && input.CheckNowKey(KEY_INPUT_LSHIFT) &&
-        input.CheckDownKey(KEY_INPUT_P))
-    {
-        stage_->SetSpStability(14.0f);
+        if (input.CheckDownKey(KEY_INPUT_G))
+        {
+            godMode_ = !godMode_;
+        }
+        if (input.CheckDownKey(KEY_INPUT_P))
+        {
+            stage_->SetSpStability(14.0f);
+        }
+        if (input.CheckDownKey(KEY_INPUT_K))
+        {
+            player_->AddScore(1000);
+        }
     }
 #endif
 

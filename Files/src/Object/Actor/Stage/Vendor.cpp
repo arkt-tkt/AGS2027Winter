@@ -24,7 +24,7 @@ void Vendor::DrawUI()
 {
 	auto& font = resMng_.Load(ResourceManager::SRC::FONT_GAME).handleId_;
 
-	Vector3 pos = transform_.position + Vector3(0, 20, 0);
+	Vector3 pos = transform_.position + Vector3(0, 50, 0);
 	auto& cPos = scnMng_.GetCameraPtr().GetPosition();
 	auto vec = (pos - cPos).Normalized();
 
@@ -42,9 +42,10 @@ void Vendor::Activate()
 
 void Vendor::InitModel()
 {
-	transform_.modelId = resMng_.LoadModelDuplicate(ResourceManager::SRC::MODEL_AMMO_CRATE);
+	transform_.modelId = resMng_.LoadModelDuplicate(ResourceManager::SRC::MODEL_VENDOR);
 	transform_.scale = Vector3(SCALE, SCALE, SCALE);
-	transform_.position = Position3(-430, 20, 1550);
+	transform_.position = Position3(-510, 80, 2065);
+	transform_.rotation = INIT_ROTATION;
 
 	int frames = MV1GetFrameNum(transform_.modelId);
 	for (int i = 0; i < frames; ++i)

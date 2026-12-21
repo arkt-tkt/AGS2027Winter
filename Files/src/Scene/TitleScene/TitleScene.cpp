@@ -1,6 +1,7 @@
 #include <DxLib.h>
 #include "../../Application.h"
 #include "../../Common/DxLibUtil.h"
+#include "../../Manager/AudioManager.h"
 #include "../../Manager/InputManager.h"
 #include "../../Manager/ResourceManager.h"
 #include "../Button.h"
@@ -36,8 +37,7 @@ void TitleScene::Update()
 
 void TitleScene::Draw()
 {
-	std::string message = "Project: UNKNOWN\n";
-    message += "  ver. beta\n";
+	std::string message = "Project: UNKNOWN";
 
     DrawStringFToHandle(TITLE_LOGO.x, TITLE_LOGO.y,
         message.c_str(), 0xffffffu,
@@ -57,6 +57,8 @@ bool TitleScene::Release()
 
 void TitleScene::PressMenuBtn()
 {
+    AudioManager::GetInstance().Play(ResourceManager::SRC::SE_CONFIRM);
+
     switch (cursorIdx_)
     {
     case 0:
@@ -71,6 +73,8 @@ void TitleScene::PressMenuBtn()
 void TitleScene::_UpdateMenu()
 {
     auto& input = InputManager::GetInstance();
+
+	auto prevIndex = cursorIdx_;
 
     for (int i = 0; i < menuBtns_.size(); ++i)
     {
@@ -109,6 +113,12 @@ void TitleScene::_UpdateMenu()
     if (input.CheckDownMap(1, InputManager::TAGS::SYSTEM_NG))
     {
         nextScene_ = SceneBase::SCENE::NONE;
+        AudioManager::GetInstance().Play(ResourceManager::SRC::SE_WINDOW_CLOSE);
+    }
+
+    if (prevIndex != cursorIdx_)
+    {
+        AudioManager::GetInstance().Play(ResourceManager::SRC::SE_CURSOR);
     }
 }
 

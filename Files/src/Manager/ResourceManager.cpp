@@ -81,6 +81,9 @@ void ResourceManager::Init()
 
 	res = std::make_unique<RES>(RES_T::MODEL, "Object/low-poly-generator-v1.1/Generator.mv1");
 	resourcesMap_.emplace(SRC::MODEL_GENERATOR, std::move(res));
+
+	res = std::make_unique<RES>(RES_T::MODEL, "Object/terminal/source/Terminal_01.mv1");
+	resourcesMap_.emplace(SRC::MODEL_VENDOR, std::move(res));
 	
 	res = std::make_unique<RES>(RES_T::MODEL, "Chara/Player/character.mv1");
 	resourcesMap_.emplace(SRC::MODEL_PLAYER, std::move(res));
@@ -175,6 +178,16 @@ void ResourceManager::Init()
 	resourcesMap_.emplace(SRC::IGM_CP_ACTIVATE_4, std::move(res));
 
 	// 効果音
+	res = std::make_unique<RES>(RES_T::SE, "メニューを開く4.mp3", 1.0f, false);
+	resourcesMap_.emplace(SRC::SE_WINDOW_OPEN, std::move(res));
+	res = std::make_unique<RES>(RES_T::SE, "メニューを開く2.mp3", 1.0f, false);
+	resourcesMap_.emplace(SRC::SE_WINDOW_CLOSE, std::move(res));
+	res = std::make_unique<RES>(RES_T::SE, "カーソル移動11.mp3", 1.0f, false);
+	resourcesMap_.emplace(SRC::SE_CONFIRM, std::move(res));
+	res = std::make_unique<RES>(RES_T::SE, "キャンセル2.mp3", 1.0f, false);
+	resourcesMap_.emplace(SRC::SE_CANCEL, std::move(res));
+	res = std::make_unique<RES>(RES_T::SE, "カーソル移動5.mp3", 1.0f, false);
+	resourcesMap_.emplace(SRC::SE_CURSOR, std::move(res));
 	res = std::make_unique<RES>(RES_T::SE, "革靴で歩く.mp3", 1.0f, true);
 	resourcesMap_.emplace(SRC::SE_FOOTSTEP, std::move(res));
 	res = std::make_unique<RES>(RES_T::SE, "ゾンビの声3.mp3", 1.2f, false);

@@ -30,6 +30,7 @@ Camera::~Camera()
 void Camera::Reset()
 {
 	mode_ = MODE::FIXED;
+	isReverseX_ = false;
 	followTarget_ = nullptr;
 
 	prevPos_ = pos_ = FIXED_CAMERA_LOCAL_POS;
@@ -44,7 +45,7 @@ void Camera::Reset()
 		CAMERA_FOV * 0.8f,
 		MathUtil::PI_F / 180.0f * 15.0f, // 15度
 		1000.0f,
-		0.8f, 0.0001f, 5.0e-6f); // 内部的には「100.0f / 初期、距離比例、距離二乗比例の減衰率」
+		0.8f, 0.0001f, 5.0e-6f); // 内部的には「100.0f / 初期、距離比例の減衰率、距離二乗比例の減衰率」
 
 	SetBackgroundColor(FOG_COLOR[0], FOG_COLOR[1], FOG_COLOR[2]);
 
@@ -90,7 +91,7 @@ void Camera::DebugDraw()
 
 	const int POS_X = 1200;
 
-	DrawFormatString(POS_X, 100, 0xffffff,
+	DrawFormatString(POS_X, 240, 0xffffff,
 		"Camera: %.1f, %.1f, %.1f\nAngle : %.1f, %.1f, %.1f\nTarget: %.1f, %.1f, %.1f",
 		pos_.x, pos_.y, pos_.z,
 		RadToDeg(angles_.x), RadToDeg(angles_.y), RadToDeg(angles_.z),
@@ -98,11 +99,11 @@ void Camera::DebugDraw()
 
 	if (!followTarget_)
 	{
-		DrawFormatString(POS_X, 240, 0xffffff, "Follow: nil");
+		DrawFormatString(POS_X, 300, 0xffffff, "Follow: nil");
 	}
 	else
 	{
-		DrawFormatString(POS_X, 240, 0xffffff,
+		DrawFormatString(POS_X, 300, 0xffffff,
 			"Follow: %.1f, %.1f, %.1f",
 			followTarget_->position.x, followTarget_->position.y, followTarget_->position.z);
 	}

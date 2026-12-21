@@ -14,10 +14,10 @@ public:
 		int bounty = 0;
 
 		float hp = 100;
-		float regen = 0.5f; // HP©‘R‰ñ•œ—Ê
+		float regen = 1.0f; // HP©‘R‰ñ•œ—Ê
 		float heal = 0; // HP‰ñ•œ—Ê
 		float shield = 100;
-		float recharge = 1.0f;
+		float recharge = 2.0f;
 		float armor = 0; // ‘•b’l(“Gê—p)
 		float damage = 5; // UŒ‚—Í(“Gê—p)
 		float attackSpeed = 1.0f;

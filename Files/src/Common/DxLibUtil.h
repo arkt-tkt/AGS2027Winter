@@ -61,6 +61,7 @@ namespace DxLibUtil
 	// eq‚Ì‰ñ“]s—ñ‚ğ‡¬‚·‚é
 	MATRIX Multiplication(const MATRIX& child, const MATRIX& parent);
 
+	// MATRIX Œ^‚Ì“™‰¿‰‰Z
 	bool MEqual(const MATRIX& In1, const MATRIX& In2);
 
 	VECTOR GetScreenPosToWorldPos(const VECTOR& worldPos, int scr_x, int scr_y);

@@ -1,5 +1,6 @@
 #include <DxLib.h>
 #include "../../Common/DxLibUtil.h"
+#include "../../Manager/AudioManager.h"
 #include "../../Manager/FPSManager.h"
 #include "../../Manager/InputManager.h"
 #include "../../Object/Actor/Character/Player.h"
@@ -45,18 +46,28 @@ void BuyMenu::Update()
 			_ChangeSlot((Inventory::SLOT)(((int)buySlot_ + 1) % (int)Inventory::SLOT::MAX));
 
 			equipData_ = player_.lock()->GetInventoryPtr()->GetSlotData(buySlot_);
+
+			AudioManager::GetInstance().Play(ResourceManager::SRC::SE_CURSOR);
 		}
 
-		if (buyButton_.CheckHit(mPos) && !cartData_.key.empty() &&
-			player_.lock()->GetScore() >= cartData_.price)
+		if (buyButton_.CheckHit(mPos) && !cartData_.key.empty())
 		{
-			player_.lock()->GetInventoryPtr()->Add(buySlot_, cartData_.key, true);
-			player_.lock()->ConsumeScore(cartData_.price);
+			if (player_.lock()->GetScore() >= cartData_.price)
+			{
+				player_.lock()->GetInventoryPtr()->Add(buySlot_, cartData_.key, true);
+				player_.lock()->ConsumeScore(cartData_.price);
 
-			equipData_ = player_.lock()->GetInventoryPtr()->GetSlotData(buySlot_);
+				equipData_ = player_.lock()->GetInventoryPtr()->GetSlotData(buySlot_);
 
-			cartData_.key.clear();
-			cartData_.name.clear();
+				cartData_.key.clear();
+				cartData_.name.clear();
+
+				AudioManager::GetInstance().Play(ResourceManager::SRC::SE_CONFIRM);
+			}
+			else
+			{
+				AudioManager::GetInstance().Play(ResourceManager::SRC::SE_CANCEL);
+			}
 		}
 
 		if (cancelButton_.CheckHit(mPos))
@@ -73,6 +84,9 @@ void BuyMenu::Update()
 			if (elem.CheckHit(mPos, { 0.0f, yOffset }))
 			{
 				cartData_ = ItemManager::GetInstance().GetItemData(elem.id);
+
+				AudioManager::GetInstance().Play(ResourceManager::SRC::SE_CURSOR);
+
 				break;
 			}
 
@@ -114,18 +128,19 @@ void BuyMenu::Draw()
 	slotButton_.text = "押してスロットを切り替え\n　" + equipData_.name + "\n　　　　↓\n　" + cartData_.name;
 	slotButton_.Draw();
 
+	std::string credit = "現在のクレジット: $ " + std::to_string(player_.lock()->GetScore()) + "\n";
 	buyButton_.label = "購入不可";
-	buyButton_.text = "　アイテムを選択して下さい";
+	buyButton_.text = credit + "　アイテムを選択して下さい";
 	if (!cartData_.key.empty())
 	{
 		if (player_.lock()->GetScore() >= cartData_.price)
 		{
 			buyButton_.label = "購入";
-			buyButton_.text = "　" + cartData_.name + "\n　　　を購入します";
+			buyButton_.text = credit + "　" + cartData_.name + "\n　　　を購入します";
 		}
 		else
 		{
-			buyButton_.text = "　クレジットが足りません";
+			buyButton_.text = credit + "　クレジットが足りません";
 		}
 	}
 	buyButton_.Draw();
@@ -159,6 +174,7 @@ void BuyMenu::Activate()
 void BuyMenu::_Init()
 {
 	auto font = ResourceManager::GetInstance().Load(ResourceManager::SRC::FONT_GAME).handleId_;
+	auto fontS = ResourceManager::GetInstance().Load(ResourceManager::SRC::FONT_GAME_S).handleId_;
 
 	cartData_.key.clear();
 	cartData_.name.clear();
@@ -166,14 +182,17 @@ void BuyMenu::_Init()
 	slotButton_.pos = INVENTORY_BUTTON_POS;
 	slotButton_.size = STANDARD_BUTTON_SIZE;
 	slotButton_.font = font;
+	slotButton_.subFont = fontS;
 
 	buyButton_.pos = BUY_BUTTON_POS;
 	buyButton_.size = STANDARD_BUTTON_SIZE;
 	buyButton_.font = font;
+	buyButton_.subFont = fontS;
 
 	cancelButton_.pos = CANCEL_BUTTON_POS;
 	cancelButton_.size = CANCEL_BUTTON_SIZE;
 	cancelButton_.font = font;
+	cancelButton_.subFont = fontS;
 	cancelButton_.ChangeDrawPattern(Button::DRAW_PATT::CENTER);
 
 	lineupFrame_.pos = LINEUP_FRAME_OFFSET;
@@ -329,16 +348,17 @@ void BuyMenu::DrawStatScreen()
 		}
 	}
 
+	float angle = 0.0f, angleAdd = 2.0f * MathUtil::PI_F / baseRet.back().size();
 	for (int i = 0; i < baseRet.back().size(); ++i)
 	{
-		Vector2 offset = { float(ret[i].first), float(ret[i].second) };
-		offset -= STATUS_GRAPH_POS_C;
-		offset.Normalize();
-		offset *= 32.0f;
+		float offY = -std::cos(angle) * 32.0f;
+		float offX = std::sin(angle) * 32.0f;
 
-		DrawStringC(baseRet.back()[i].first + MathUtil::Round(offset.x),
-			baseRet.back()[i].second + MathUtil::Round(offset.y),
+		DrawStringC(baseRet.back()[i].first + MathUtil::Round(offX),
+			baseRet.back()[i].second + MathUtil::Round(offY),
 			(std::string(STATUS_NAME[i]) + "\n" + statNum[i]).c_str(), 0xffffffu, font);
+
+		angle += angleAdd;
 	}
 
 	DrawStringToHandle(10, 10, cartData_.description.c_str(), 0xffffffu, font);
@@ -355,4 +375,6 @@ void BuyMenu::_Deactive()
 
 	InputManager::GetInstance().SetMousePointerMode(
 		InputManager::MOUSE_POINTER::LOCK);
+
+	AudioManager::GetInstance().Play(ResourceManager::SRC::SE_CANCEL);
 }

@@ -24,7 +24,8 @@ public:
 
 private:
 	// Šg‘å—¦
-	static constexpr float SCALE = 0.8f;
+	static constexpr float SCALE = 0.36f;
+	static constexpr Vector3 INIT_ROTATION = { 0, MathUtil::PI_F * 0.5f, 0 };
 
 	Stage& stage_;
 

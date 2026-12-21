@@ -2,6 +2,7 @@
 #include "../../Application.h"
 #include "../../Common/DxLibUtil.h"
 #include "../../Common/MathUtil.h"
+#include "../../Manager/AudioManager.h"
 #include "../../Manager/InputManager.h"
 #include "../../Manager/ResourceManager.h"
 #include "../../Manager/SceneManager.h"
@@ -28,6 +29,8 @@ bool PauseLayer::Init()
     button2.size = BUTTON_SIZE;
     button2.font = fId;
     button2.ChangeDrawPattern(Button::DRAW_PATT::CENTER);
+
+	AudioManager::GetInstance().Play(ResourceManager::SRC::SE_WINDOW_OPEN);
 
 	return true;
 }
@@ -77,6 +80,8 @@ void PauseLayer::_UpdateStandard()
 {
     auto& input = InputManager::GetInstance();
 
+    auto prevIndex = buttonIndex_;
+
     for (int i = 0; i < buttons_.size(); ++i)
     {
         auto& button = buttons_[i];
@@ -121,6 +126,12 @@ void PauseLayer::_UpdateStandard()
     {
         update_ = &PauseLayer::_UpdateFadeOut;
         draw_ = &PauseLayer::_DrawFading;
+        AudioManager::GetInstance().Play(ResourceManager::SRC::SE_WINDOW_CLOSE);
+    }
+
+    if (prevIndex != buttonIndex_)
+    {
+        AudioManager::GetInstance().Play(ResourceManager::SRC::SE_CURSOR);
     }
 }
 
@@ -162,9 +173,11 @@ void PauseLayer::PressButton()
     case 0:
         update_ = &PauseLayer::_UpdateFadeOut;
         draw_ = &PauseLayer::_DrawFading;
+        AudioManager::GetInstance().Play(ResourceManager::SRC::SE_WINDOW_CLOSE);
         break;
     case 1:
         nextScene_ = SceneBase::SCENE::TITLE;
+        AudioManager::GetInstance().Play(ResourceManager::SRC::SE_CONFIRM);
         break;
     }
 }
